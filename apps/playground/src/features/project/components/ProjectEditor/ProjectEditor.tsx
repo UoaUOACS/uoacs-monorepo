@@ -26,6 +26,7 @@ import { type EditorMode, ProjectEditorToolbar } from "./ProjectEditorToolbar"
 import { ProjectHeaderEditor } from "./ProjectHeaderEditor/ProjectHeaderEditor"
 import { ProjectLinksEditor } from "./ProjectLinksEditor/ProjectLinksEditor"
 import { ProjectPreview } from "./ProjectPreview"
+import { UnsavedChangesGuard } from "./UnsavedChangesGuard"
 
 const SAVE_ERROR_MESSAGES: Record<Extract<SaveProjectResult, { ok: false }>["error"], string> = {
   invalid: "Fix the highlighted fields",
@@ -176,12 +177,6 @@ export const ProjectEditor = ({
   }, [])
 
   const isDirty = useSelector(form.store, (state) => state.isDirty)
-  useEffect(() => {
-    if (!isDirty) return
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
-    window.addEventListener("beforeunload", warn)
-    return () => window.removeEventListener("beforeunload", warn)
-  }, [isDirty])
 
   return (
     <form
@@ -221,6 +216,7 @@ export const ProjectEditor = ({
             </Activity>
           </div>
         </Activity>
+        <UnsavedChangesGuard isDirty={isDirty} />
       </form.AppForm>
     </form>
   )
