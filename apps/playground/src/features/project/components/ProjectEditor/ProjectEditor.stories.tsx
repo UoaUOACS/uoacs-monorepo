@@ -79,7 +79,10 @@ const meta = {
   title: "Project/ProjectEditor",
   component: ProjectEditor,
   parameters: { layout: "padded", nextjs: { appDirectory: true } },
-  args: { initialValues: projectFormOptions.defaultValues },
+  args: {
+    initialValues: projectFormOptions.defaultValues,
+    author: { firstName: "Jane", lastName: "Smith", username: "janesmith" },
+  },
   decorators: [
     (Story) => (
       <div className="mx-auto max-w-6xl">
