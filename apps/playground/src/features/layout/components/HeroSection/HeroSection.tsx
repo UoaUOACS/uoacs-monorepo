@@ -5,10 +5,10 @@ import { Routes } from "@/lib/routes"
 
 export const HeroSection = () => {
   return (
-    <div className="mx-auto flex w-full max-w-full flex-col items-center justify-center gap-0 px-2 pt-4 text-left md:gap-0 md:px-0 md:pt-8 lg:flex-row">
-      <div className="z-10 flex w-min max-w-full flex-col items-start gap-3 md:gap-6">
-        <div className="flex w-max max-w-full flex-col items-start justify-start font-cartograph whitespace-nowrap sm:flex-row sm:gap-2">
-          <Heading className="pr-6 font-cartograph font-bold tracking-[-10%]" h={2}>
+    <div className="mx-auto flex w-full max-w-full flex-col items-center justify-center gap-0 px-2 pt-5 text-left md:gap-0 md:px-0 md:pt-15 lg:flex-row lg:pt-0">
+      <div className="z-10 flex w-min max-w-full flex-col items-start gap-3">
+        <div className="flex w-max max-w-full flex-row items-start justify-start font-cartograph whitespace-nowrap sm:gap-2">
+          <Heading className="pr-4 font-cartograph font-bold tracking-[-10%]" h={2}>
             Project
           </Heading>
           <Heading className="font-cartograph font-bold tracking-[-10%] text-primary" h={2} period>
@@ -16,7 +16,7 @@ export const HeroSection = () => {
           </Heading>
         </div>
 
-        <p className="flex items-baseline gap-2 text-left text-sm text-pretty text-secondary md:text-xl">
+        <p className="flex items-baseline gap-2 text-left font-cartograph text-xs text-pretty text-secondary md:text-base">
           <span className="shrink-0 font-semibold text-primary">/*</span>
           <span className="flex-1">
             {" "}
@@ -29,7 +29,7 @@ export const HeroSection = () => {
         <div className="flex w-max max-w-full flex-row items-center justify-center gap-2 whitespace-nowrap">
           <Link href={Routes.PROJECTS.CREATE}>
             <Button
-              className="whitespace-nowrap"
+              className="text-xs whitespace-nowrap md:text-base"
               font="cartograph"
               shape="pill"
               size="md"
@@ -42,7 +42,7 @@ export const HeroSection = () => {
 
           <Link href={Routes.SEARCH}>
             <Button
-              className="whitespace-nowrap"
+              className="text-xs whitespace-nowrap md:text-base"
               font="cartograph"
               shape="pill"
               size="md"
@@ -54,11 +54,11 @@ export const HeroSection = () => {
           </Link>
         </div>
 
-        <div className="hidden h-1.5 w-full bg-linear-to-r from-[#FF307C] to-[#2134FF] mask-[linear-gradient(to_right,white,transparent)] md:block" />
+        <div className="h-1.5 w-full bg-linear-to-r from-[#FF307C] to-[#2134FF] mask-[linear-gradient(to_right,white,transparent)]" />
 
         <div className="flex flex-col items-start justify-start gap-4 md:w-full">
           <a
-            className="group text-base text-black underline decoration-transparent decoration-1 underline-offset-4 transition-colors duration-300 hover:text-secondary hover:decoration-current md:text-xl"
+            className="group text-xs text-black underline decoration-transparent decoration-1 underline-offset-4 transition-colors duration-300 hover:text-secondary hover:decoration-current md:text-base"
             href={process.env.NEXT_PUBLIC_WEBSITE_URL}
           >
             Return to the{" "}
@@ -70,7 +70,7 @@ export const HeroSection = () => {
         </div>
       </div>
 
-      <div className="pointer-events-none relative hidden h-120 w-70 shrink-0 lg:flex">
+      <div className="pointer-events-none relative hidden h-120 w-80 shrink-0 lg:flex">
         <Image alt="" className="object-contain" fill src="/hero-gradient-assets.webp" />
       </div>
     </div>
