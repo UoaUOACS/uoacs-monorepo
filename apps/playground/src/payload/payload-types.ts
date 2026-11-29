@@ -182,6 +182,8 @@ export interface Project {
   summary: string;
   author: string | Member;
   collaborators?: string[] | null;
+  github?: string | null;
+  website?: string | null;
   coverImage: string | ProjectMedia;
   /**
    * Number of likes. Kept up to date by the Like collection.
@@ -556,6 +558,8 @@ export interface ProjectSelect<T extends boolean = true> {
   summary?: T;
   author?: T;
   collaborators?: T;
+  github?: T;
+  website?: T;
   coverImage?: T;
   likeCount?: T;
   pageContent?:

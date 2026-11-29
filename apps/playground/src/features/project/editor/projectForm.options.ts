@@ -32,6 +32,8 @@ export type BlockValue = TextBlockValue | ImageGridBlockValue
 export type EditProjectValues = {
   name: string
   summary: string
+  github: string
+  website: string
   coverImage: string | null // Media ID
   pageContent: BlockValue[]
   /**
@@ -43,6 +45,8 @@ export type EditProjectValues = {
 const defaultValues: EditProjectValues = {
   name: "",
   summary: "",
+  github: "",
+  website: "",
   coverImage: null,
   pageContent: [],
   imageTitles: {},
@@ -87,6 +91,8 @@ export const isEmptyBlock = (block: BlockValue) =>
 export const toFormValues = (project: Project): EditProjectValues => ({
   name: project.name,
   summary: project.summary,
+  github: project.github ?? "",
+  website: project.website ?? "",
   coverImage: getRelationID(project.coverImage),
   pageContent: project.pageContent.map((block): BlockValue => {
     const id = block.id ?? undefined

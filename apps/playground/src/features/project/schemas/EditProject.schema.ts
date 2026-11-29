@@ -1,5 +1,6 @@
 import { z } from "zod"
 import {
+  GITHUB_URL_PREFIX,
   IMAGE_TITLE_MAX_LENGTH,
   PROJECT_MAX_BLOCKS,
   PROJECT_SUMMARY_MAX_LENGTH,
@@ -18,6 +19,21 @@ export const editProjectSchema = z.object({
   id: objectIDSchema.optional(), // Omitted when the project is new
   name: z.string().trim().min(1, "Add a title").max(PROJECT_TITLE_MAX_LENGTH),
   summary: z.string().trim().min(1, "Add a summary").max(PROJECT_SUMMARY_MAX_LENGTH),
+  github: z
+    .string()
+    .trim()
+    .refine((url) => !url || url.startsWith(GITHUB_URL_PREFIX), "Enter a GitHub repo URL")
+    .transform((url) => url || null),
+  website: z
+    .string()
+    .trim()
+    .pipe(
+      z.union([
+        z.literal(""),
+        z.url({ protocol: /^https$/, error: "Enter a link starting with https://" }),
+      ]),
+    )
+    .transform((url) => url || null),
   coverImage: z.string("Add a cover image").pipe(objectIDSchema),
   pageContent: z
     .array(z.discriminatedUnion("blockType", [textBlockSchema, imageGridBlockSchema]))

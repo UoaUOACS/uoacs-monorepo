@@ -92,3 +92,8 @@ export const MEDIA_MAX_ASPECT_RATIO = 3
  * Longest side, in px, that the editor scales an image down to before it uploads it
  */
 export const MEDIA_UPLOAD_MAX_DIMENSION = 2400
+
+/**
+ * What a project's GitHub repo link must start with.
+ */
+export const GITHUB_URL_PREFIX = "https://github.com/"

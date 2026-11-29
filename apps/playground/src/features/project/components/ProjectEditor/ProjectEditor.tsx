@@ -23,6 +23,7 @@ import { blockElementID } from "./Blocks/BlockFrame"
 import { BlockList } from "./Blocks/BlockList"
 import { ProjectEditorToolbar } from "./ProjectEditorToolbar"
 import { ProjectHeaderEditor } from "./ProjectHeaderEditor/ProjectHeaderEditor"
+import { ProjectLinksEditor } from "./ProjectLinksEditor/ProjectLinksEditor"
 
 const SAVE_ERROR_MESSAGES: Record<Extract<SaveProjectResult, { ok: false }>["error"], string> = {
   invalid: "Fix the highlighted fields",
@@ -172,6 +173,7 @@ export const ProjectEditor = ({
             onActiveKeyChange={setActiveKey}
             onUpload={(image) => setMedia((current) => ({ ...current, [image.id]: image }))}
           />
+          <ProjectLinksEditor form={form} />
         </div>
       </form.AppForm>
     </form>

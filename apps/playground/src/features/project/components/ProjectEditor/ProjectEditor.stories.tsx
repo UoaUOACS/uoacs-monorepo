@@ -67,6 +67,8 @@ const imageGridBlock = (n: number, images: number[]): BlockValue => ({
 const header = {
   name: "UOACS Socials",
   summary: "Posters and social media posts for UOACS events.",
+  github: "https://github.com/UoaUOACS/uoacs-monorepo",
+  website: "https://uoacs.co.nz/",
   coverImage: objectID(100),
   imageTitles: Object.fromEntries(Object.values(media).map((image) => [image.id, image.alt])),
 }
