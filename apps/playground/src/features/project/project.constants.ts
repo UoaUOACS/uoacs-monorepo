@@ -94,6 +94,17 @@ export const MEDIA_MAX_ASPECT_RATIO = 3
 export const MEDIA_UPLOAD_MAX_DIMENSION = 2400
 
 /**
- * What a project's GitHub repo link must start with.
+ * A GitHub repo link, e.g. `https://github.com/owner/repo`. Owners are letters, digits and
+ * hyphens; repos may also have `.` and `_`.
  */
-export const GITHUB_URL_PREFIX = "https://github.com/"
+export const GITHUB_REPO_URL_PATTERN = /^https:\/\/github\.com\/[a-z\d-]+\/[\w.-]+\/?$/i
+
+/**
+ * A website's domain ending, e.g. `.com` or `.nz`, or `xn--…` for an internationalised one
+ */
+export const WEBSITE_TLD_PATTERN = /\.([a-z]{2,}|xn--[a-z\d-]+)$/i
+
+/**
+ * Max length of a link a user can add to a project
+ */
+export const PROJECT_LINK_MAX_LENGTH = 150

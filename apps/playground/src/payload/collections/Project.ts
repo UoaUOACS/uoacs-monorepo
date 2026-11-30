@@ -1,6 +1,7 @@
 import type { CollectionConfig, TextFieldSingleValidation } from "payload"
+import { validateGithubURL, validateWebsiteURL } from "@/features/project/helpers/links"
 import {
-  GITHUB_URL_PREFIX,
+  PROJECT_LINK_MAX_LENGTH,
   PROJECT_MAX_BLOCKS,
   PROJECT_SUMMARY_MAX_LENGTH,
   PROJECT_TITLE_MAX_LENGTH,
@@ -22,18 +23,9 @@ const { afterChange, afterDelete } = makeRevalidateHooks((doc: ProjectDoc) => [
   CacheTags.PROJECTS.AUTHOR(getRelationID(doc.author)),
 ])
 
-const validateGithub: TextFieldSingleValidation = (value) => {
-  return !value || value.startsWith(GITHUB_URL_PREFIX) || "Enter a GitHub repo URL"
-}
+const validateGithub: TextFieldSingleValidation = (value) => !value || validateGithubURL(value)
 
-const validateWebsite: TextFieldSingleValidation = (value) => {
-  if (!value) return true
-  try {
-    return new URL(value).protocol === "https:" || "Enter a link starting with https://"
-  } catch {
-    return "Enter a valid link"
-  }
-}
+const validateWebsite: TextFieldSingleValidation = (value) => !value || validateWebsiteURL(value)
 
 export const Project: CollectionConfig = {
   slug: Slugs.Collections.PROJECT,
@@ -72,12 +64,14 @@ export const Project: CollectionConfig = {
       name: "github",
       type: "text",
       required: false,
+      maxLength: PROJECT_LINK_MAX_LENGTH,
       validate: validateGithub,
     },
     {
       name: "website",
       type: "text",
       required: false,
+      maxLength: PROJECT_LINK_MAX_LENGTH,
       validate: validateWebsite,
     },
     {

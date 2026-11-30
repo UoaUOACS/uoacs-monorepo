@@ -1,7 +1,8 @@
 import { z } from "zod"
+import { validateGithubURL, validateWebsiteURL } from "@/features/project/helpers/links"
 import {
-  GITHUB_URL_PREFIX,
   IMAGE_TITLE_MAX_LENGTH,
+  PROJECT_LINK_MAX_LENGTH,
   PROJECT_MAX_BLOCKS,
   PROJECT_SUMMARY_MAX_LENGTH,
   PROJECT_TITLE_MAX_LENGTH,
@@ -9,6 +10,20 @@ import {
 import { imageGridBlockSchema } from "./imageGridBlock.schema"
 import { objectIDSchema } from "./objectID.schema"
 import { textBlockSchema } from "./textBlock.schema"
+
+/**
+ * An optional link checked by one of the `helpers/links` validators. Empty saves as no link.
+ */
+const optionalLink = (validate: (url: string) => true | string) =>
+  z
+    .string()
+    .trim()
+    .max(PROJECT_LINK_MAX_LENGTH)
+    .superRefine((url, ctx) => {
+      const result = url ? validate(url) : true
+      if (result !== true) ctx.addIssue({ code: "custom", message: result })
+    })
+    .transform((url) => url || null)
 
 /**
  * What a member may save on their own project, mirroring the collection's rules. Runs on the
@@ -19,21 +34,8 @@ export const editProjectSchema = z.object({
   id: objectIDSchema.optional(), // Omitted when the project is new
   name: z.string().trim().min(1, "Add a title").max(PROJECT_TITLE_MAX_LENGTH),
   summary: z.string().trim().min(1, "Add a summary").max(PROJECT_SUMMARY_MAX_LENGTH),
-  github: z
-    .string()
-    .trim()
-    .refine((url) => !url || url.startsWith(GITHUB_URL_PREFIX), "Enter a GitHub repo URL")
-    .transform((url) => url || null),
-  website: z
-    .string()
-    .trim()
-    .pipe(
-      z.union([
-        z.literal(""),
-        z.url({ protocol: /^https$/, error: "Enter a link starting with https://" }),
-      ]),
-    )
-    .transform((url) => url || null),
+  github: optionalLink(validateGithubURL),
+  website: optionalLink(validateWebsiteURL),
   coverImage: z.string("Add a cover image").pipe(objectIDSchema),
   pageContent: z
     .array(z.discriminatedUnion("blockType", [textBlockSchema, imageGridBlockSchema]))

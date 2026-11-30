@@ -3,6 +3,7 @@
 import { PlusIcon, XMarkIcon } from "@heroicons/react/24/outline"
 import { Button } from "@uoacs/ui"
 import { useState } from "react"
+import { PROJECT_LINK_MAX_LENGTH } from "@/features/project/project.constants"
 import { TextField } from "@/lib/form/fields/TextField"
 import { useFieldContext } from "@/lib/form/formContext"
 
@@ -40,6 +41,7 @@ export const LinkField = ({ label, placeholder }: LinkFieldProps) => {
           aria-label={label}
           autoFocus={open}
           className="min-h-11 bg-white font-sans text-sm"
+          maxLength={PROJECT_LINK_MAX_LENGTH}
           placeholder={placeholder}
           type="url"
         />
