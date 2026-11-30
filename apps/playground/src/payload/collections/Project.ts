@@ -50,9 +50,13 @@ export const Project: CollectionConfig = {
     },
     {
       name: "collaborators",
-      type: "text", // TODO: update to relationship once member collection set up
+      type: "relationship",
+      relationTo: Slugs.Collections.MEMBER,
       hasMany: true,
       required: false,
+      // The author is already credited
+      filterOptions: ({ data }) =>
+        data?.author ? { id: { not_equals: getRelationID(data.author) } } : true,
     },
     {
       name: "coverImage",

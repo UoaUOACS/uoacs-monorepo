@@ -181,7 +181,7 @@ export interface Project {
   name: string;
   summary: string;
   author: string | Member;
-  collaborators?: string[] | null;
+  collaborators?: (string | Member)[] | null;
   coverImage: string | ProjectMedia;
   /**
    * Number of likes. Kept up to date by the Like collection.

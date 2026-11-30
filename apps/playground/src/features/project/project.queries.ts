@@ -60,7 +60,11 @@ export const getProjectsCached = async (state: DiscoverState) => {
 }
 
 export const getProjects = ({ tab, sort, page }: DiscoverState) =>
-  findProjects({ where: PROJECT_TABS.find((option) => option.value === tab)?.where, sort, page })
+  findProjects({
+    where: PROJECT_TABS.find((option) => option.value === tab)?.where,
+    sort,
+    page,
+  })
 
 /**
  * Not cached: open-ended queries rarely repeat, so caching them would only evict useful entries.
@@ -69,7 +73,11 @@ export const searchProjects = async ({ q, sort, page }: SearchState) => {
   // Payload reads the current time in find, so wait for a real request instead of prerendering
   await connection()
 
-  return findProjects({ where: q ? { name: { contains: q } } : undefined, sort, page })
+  return findProjects({
+    where: q ? { name: { contains: q } } : undefined,
+    sort,
+    page,
+  })
 }
 
 export const getProjectByID = async (id: string) => {
@@ -104,7 +112,12 @@ export const getProjectByIDCached = async (id: string) => {
   cacheLife("max")
   const project = await getProjectByID(id)
   if (!project) return null
-  cacheTag(CacheTags.MEMBERS.ID(getRelationID(project.author)))
+  // Collaborators show with their names and pictures thus refresh when any of them change
+  cacheTag(
+    ...[project.author, ...(project.collaborators ?? [])].map((member) =>
+      CacheTags.MEMBERS.ID(getRelationID(member)),
+    ),
+  )
   return project
 }
 
