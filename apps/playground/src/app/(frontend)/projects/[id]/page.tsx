@@ -1,7 +1,9 @@
 import { AnimatedSuspense, Skeleton } from "@uoacs/ui"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
+import { toMemberSummaries } from "@/features/member/helpers/toMemberSummaries"
 import { BlockView } from "@/features/project/components/BlockViews/BlockView"
+import { ProjectCollaborators } from "@/features/project/components/ProjectCollaborators/ProjectCollaborators"
 import {
   ProjectHeader,
   ProjectHeaderActionsSkeleton,
@@ -32,6 +34,7 @@ const ProjectContent = async ({ params }: Pick<PageProps<"/projects/[id]">, "par
           <BlockView block={block} key={block.id ?? index} />
         ))}
       </div>
+      <ProjectCollaborators collaborators={toMemberSummaries(project.collaborators)} />
     </article>
   )
 }
