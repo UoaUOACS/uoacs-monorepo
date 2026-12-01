@@ -13,6 +13,7 @@ sb.mock(import("../src/features/member/actions/editMember.ts"))
 sb.mock(import("../src/features/member/actions/uploadProfilePicture.ts"))
 // The real queries read the session and Payload
 sb.mock(import("../src/features/member/member.queries.ts"))
+sb.mock(import("../src/features/member/actions/searchMembers.ts"))
 
 const preview: Preview = {
   decorators: [

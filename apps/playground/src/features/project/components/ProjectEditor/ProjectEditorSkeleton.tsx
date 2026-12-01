@@ -45,6 +45,7 @@ export const ProjectEditorSkeleton = ({ create }: ProjectEditorSkeletonProps) =>
         <div className={content({ className: "md:justify-center" })}>
           <FieldSkeleton inputClassName="h-9.25 md:h-10.5" labelClassName="w-14" />
           <FieldSkeleton inputClassName="h-16" labelClassName="w-18" />
+          <Skeleton className="h-10 w-44 self-end rounded-full" />
         </div>
       </div>
       <Skeleton className="min-h-80 w-full" />

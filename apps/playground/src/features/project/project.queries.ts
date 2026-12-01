@@ -167,10 +167,18 @@ export const getEditableProject = async (id: string): Promise<EditableProjectRes
   const project = await payload.findByID({
     collection: Slugs.Collections.PROJECT,
     id,
-    depth: 1,
+    // 2 so the collaborators' profile pictures are populated too
+    depth: 2,
     disableErrors: true,
-    // The editor needs the media, not the member
-    populate: { [Slugs.Collections.MEMBER]: { username: true } },
+    // The editor shows each collaborator's name and picture
+    populate: {
+      [Slugs.Collections.MEMBER]: {
+        username: true,
+        firstName: true,
+        lastName: true,
+        profilePicture: true,
+      },
+    },
   })
   if (!project || getRelationID(project.author) !== current.member.id) {
     return { status: "not-found" }

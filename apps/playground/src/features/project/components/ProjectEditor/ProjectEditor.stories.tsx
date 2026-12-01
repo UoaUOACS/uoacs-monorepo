@@ -3,6 +3,7 @@ import type { RichTextValue } from "@uoacs/shared/payload"
 import type { GalleryImage } from "@uoacs/ui"
 import { Toaster } from "@uoacs/ui/toast"
 import { mocked } from "storybook/test"
+import { mockMemberSummaries } from "@/features/member/mocks/MemberSummary.mock"
 import { saveProject } from "@/features/project/actions/saveProject"
 import {
   type BlockValue,
@@ -68,6 +69,7 @@ const header = {
   name: "UOACS Socials",
   summary: "Posters and social media posts for UOACS events.",
   coverImage: objectID(100),
+  collaborators: mockMemberSummaries.slice(0, 5),
   imageTitles: Object.fromEntries(Object.values(media).map((image) => [image.id, image.alt])),
 }
 
