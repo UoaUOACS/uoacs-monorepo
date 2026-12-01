@@ -76,7 +76,21 @@ export const Project: CollectionConfig = {
         update: () => false,
       },
     },
-    // TODO: add link to awards once collection is set up
+    {
+      name: "awardType",
+      type: "text",
+      admin: {
+        description: 'Award name, e.g. "Best Design". Shows on the project\'s cards.',
+      },
+    },
+    {
+      name: "awardEvent",
+      type: "text",
+      admin: {
+        description: 'Where the award was granted, shown as "Awarded at …".',
+        condition: (data) => Boolean(data.awardType),
+      },
+    },
     {
       name: "pageContent",
       type: "blocks",

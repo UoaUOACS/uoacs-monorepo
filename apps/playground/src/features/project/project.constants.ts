@@ -45,7 +45,12 @@ export const PROJECT_TABS: ProjectTabOption[] = [
   { value: ProjectTab.DISCOVER, label: "Discover", enabled: true },
   { value: ProjectTab.FEATURED, label: "Featured", enabled: false },
   { value: ProjectTab.HACKATHON, label: "Hackathon", enabled: false },
-  { value: ProjectTab.AWARDS, label: "Awards", enabled: false },
+  {
+    value: ProjectTab.AWARDS,
+    label: "Awards",
+    enabled: true,
+    where: { awardType: { exists: true } },
+  },
   { value: ProjectTab.STAFF_PICKS, label: "Staff-picks", enabled: false },
 ]
 
