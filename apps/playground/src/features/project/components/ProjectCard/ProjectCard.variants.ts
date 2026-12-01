@@ -10,7 +10,7 @@ export const projectCardVariants = tv({
     footer: "flex min-w-0 items-center justify-between px-2 py-3",
     authorGroup: "flex min-w-0 items-center gap-2",
     avatarIcon: "shrink-0 stroke-2 text-gray-900",
-    authorName: "font-neulis truncate text-sm font-semibold text-gray-900",
+    authorName: "truncate font-inter text-sm font-semibold text-gray-900",
     statsGroup: "flex shrink-0 items-center gap-3",
     awardIcon: "shrink-0 stroke-2 text-gray-900",
     likesGroup: "flex items-center gap-1",
