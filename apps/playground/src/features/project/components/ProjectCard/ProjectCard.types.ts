@@ -5,6 +5,7 @@ export interface Project {
   title: string
   imageURL?: string
   imageFocalPoint?: FocalPoint
+  authorID?: string
   authorName: string
   likes: number
   liked?: boolean | Promise<boolean>
@@ -16,4 +17,9 @@ export interface Project {
 export interface ProjectCardVariantProps {
   project: Project
   className?: string
+  /**
+   * Whether the signed-in member owns the project, which shows the actions menu on hover.
+   * Ownership is still checked by the server actions.
+   */
+  isOwner?: Promise<boolean>
 }
