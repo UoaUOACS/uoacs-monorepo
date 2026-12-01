@@ -33,6 +33,7 @@ export const validateWebsiteURL = (url: string): true | string => {
   if (parsed.username || parsed.password) return "Enter a link without a username or password"
   // The parser allows hosts like `localhost`, `mysite` and `a..com`, so check the whole hostname
   return (
-    WEBSITE_HOSTNAME_PATTERN.test(parsed.hostname) || "Enter a valid link, like https://example.com"
+    WEBSITE_HOSTNAME_PATTERN.test(parsed.hostname) ||
+    "Please enter a valid URL e.g. https://example.com"
   )
 }
