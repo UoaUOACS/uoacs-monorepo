@@ -7,6 +7,16 @@ export type CurrentMemberResult =
   | { status: "unauthenticated" }
   | { status: "unavailable" }
 
+/**
+ * What a list of members shows for each one, like a project's collaborators
+ */
+export interface MemberSummary {
+  id: string
+  username: string
+  name: string
+  profilePictureURL?: string
+}
+
 /* Details for a UOACS member not a Playground member. */
 export type AuthMemberDetailsResult =
   | { status: "authenticated"; member: Member }
