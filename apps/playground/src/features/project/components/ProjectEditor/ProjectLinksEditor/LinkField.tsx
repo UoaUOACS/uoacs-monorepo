@@ -41,6 +41,7 @@ export const LinkField = ({ label, placeholder }: LinkFieldProps) => {
           aria-label={label}
           autoFocus={open}
           className="min-h-11 bg-white font-sans text-sm"
+          hint=""
           maxLength={PROJECT_LINK_MAX_LENGTH}
           placeholder={placeholder}
           type="url"

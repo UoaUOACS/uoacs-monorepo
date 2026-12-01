@@ -2,7 +2,6 @@ import { z } from "zod"
 import { validateGithubURL, validateWebsiteURL } from "@/features/project/helpers/links"
 import {
   IMAGE_TITLE_MAX_LENGTH,
-  PROJECT_LINK_MAX_LENGTH,
   PROJECT_MAX_BLOCKS,
   PROJECT_SUMMARY_MAX_LENGTH,
   PROJECT_TITLE_MAX_LENGTH,
@@ -18,7 +17,6 @@ const optionalLink = (validate: (url: string) => true | string) =>
   z
     .string()
     .trim()
-    .max(PROJECT_LINK_MAX_LENGTH)
     .superRefine((url, ctx) => {
       const result = url ? validate(url) : true
       if (result !== true) ctx.addIssue({ code: "custom", message: result })

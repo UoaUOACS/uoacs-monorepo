@@ -1,7 +1,6 @@
 import type { CollectionConfig, TextFieldSingleValidation } from "payload"
 import { validateGithubURL, validateWebsiteURL } from "@/features/project/helpers/links"
 import {
-  PROJECT_LINK_MAX_LENGTH,
   PROJECT_MAX_BLOCKS,
   PROJECT_SUMMARY_MAX_LENGTH,
   PROJECT_TITLE_MAX_LENGTH,
@@ -64,14 +63,12 @@ export const Project: CollectionConfig = {
       name: "github",
       type: "text",
       required: false,
-      maxLength: PROJECT_LINK_MAX_LENGTH,
       validate: validateGithub,
     },
     {
       name: "website",
       type: "text",
       required: false,
-      maxLength: PROJECT_LINK_MAX_LENGTH,
       validate: validateWebsite,
     },
     {
