@@ -26,7 +26,14 @@ export interface ProjectsPage {
 
 // Card fields only, with just the author's username
 const projectCardQuery = {
-  select: { name: true, author: true, coverImage: true, likeCount: true },
+  select: {
+    name: true,
+    author: true,
+    coverImage: true,
+    likeCount: true,
+    awardType: true,
+    awardEvent: true,
+  },
   populate: { [Slugs.Collections.MEMBER]: { username: true } },
 } as const
 
