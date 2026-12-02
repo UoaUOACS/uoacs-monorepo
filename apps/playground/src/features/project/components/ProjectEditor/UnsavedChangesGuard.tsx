@@ -47,7 +47,13 @@ export const UnsavedChangesGuard = ({ isDirty }: UnsavedChangesGuardProps) => {
 
     // Only traversals within this document can be cancelled; the rest leave through `beforeunload`
     const interceptTraversal = (event: NavigateEvent) => {
-      if (event.navigationType !== "traverse" || !event.cancelable) return
+      if (event.navigationType !== "traverse") return
+      // The browser can't cancel a second traversal without new user interaction, so the page
+      // leaves and an open dialog no longer applies
+      if (!event.cancelable) {
+        setPendingNavigation(undefined)
+        return
+      }
       if (isLeavingConfirmedRef.current) {
         isLeavingConfirmedRef.current = false
         return
@@ -63,6 +69,9 @@ export const UnsavedChangesGuard = ({ isDirty }: UnsavedChangesGuardProps) => {
       window.removeEventListener("click", interceptLink, true)
       if ("navigation" in window)
         window.navigation.removeEventListener("navigate", interceptTraversal)
+      // The page state is kept when the route is hidden, so clear what would reopen on return
+      setPendingNavigation(undefined)
+      isLeavingConfirmedRef.current = false
     }
   }, [isDirty])
 
