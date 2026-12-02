@@ -166,7 +166,7 @@ export const ImageGridBlockEditor = withForm({
                 ? `Image ${position(active.id)} is over position ${position(over.id)}.`
                 : undefined,
             onDragEnd: ({ active, over }) =>
-              over
+              over && active.id !== over.id
                 ? `Moved image ${position(active.id)} to position ${position(over.id)}.`
                 : `Dropped image ${position(active.id)}.`,
             onDragCancel: ({ active }) =>
