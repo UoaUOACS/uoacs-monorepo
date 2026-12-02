@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { validateGithubURL, validateWebsiteURL } from "@/features/project/helpers/links"
 import {
   IMAGE_TITLE_MAX_LENGTH,
   PROJECT_MAX_BLOCKS,
@@ -10,6 +11,19 @@ import { objectIDSchema } from "./objectID.schema"
 import { textBlockSchema } from "./textBlock.schema"
 
 /**
+ * An optional link checked by one of the `helpers/links` validators. Empty saves as no link.
+ */
+const optionalLink = (validate: (url: string) => true | string) =>
+  z
+    .string()
+    .trim()
+    .superRefine((url, ctx) => {
+      const result = url ? validate(url) : true
+      if (result !== true) ctx.addIssue({ code: "custom", message: result })
+    })
+    .transform((url) => url || null)
+
+/**
  * What a member may save on their own project, mirroring the collection's rules. Runs on the
  * server only, to keep zod out of the editor bundle. Unknown keys, like the editor's `_key`, are
  * dropped.
@@ -18,6 +32,8 @@ export const editProjectSchema = z.object({
   id: objectIDSchema.optional(), // Omitted when the project is new
   name: z.string().trim().min(1, "Add a title").max(PROJECT_TITLE_MAX_LENGTH),
   summary: z.string().trim().min(1, "Add a summary").max(PROJECT_SUMMARY_MAX_LENGTH),
+  github: optionalLink(validateGithubURL),
+  website: optionalLink(validateWebsiteURL),
   coverImage: z.string("Add a cover image").pipe(objectIDSchema),
   pageContent: z
     .array(z.discriminatedUnion("blockType", [textBlockSchema, imageGridBlockSchema]))

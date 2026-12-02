@@ -6,4 +6,5 @@ export const SOCIAL_ICONS = {
   Discord: "discord",
   Instagram: "instagram",
   TikTok: "tiktok",
+  GitHub: "github",
 } as const
