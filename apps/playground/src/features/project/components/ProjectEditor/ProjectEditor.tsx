@@ -216,7 +216,9 @@ export const ProjectEditor = ({
               reordering={mode === "reorder"}
               reorderKey={reorderKey}
             />
-            <ProjectLinksEditor form={form} />
+            <Activity mode={mode === "reorder" ? "hidden" : "visible"}>
+              <ProjectLinksEditor form={form} />
+            </Activity>
           </div>
         </Activity>
       </form.AppForm>
