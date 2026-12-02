@@ -14,7 +14,7 @@ import { ProjectLinks } from "@/features/project/components/ProjectLinks/Project
 import { projectPageVariants } from "@/features/project/components/ProjectPage/ProjectPage.variants"
 import { getProjectByIDCached } from "@/features/project/project.queries"
 
-const { base, blocks } = projectPageVariants()
+const { base, content, blocks } = projectPageVariants()
 
 const ProjectContent = async ({ params }: Pick<PageProps<"/projects/[id]">, "params">) => {
   const { id } = await params
@@ -31,11 +31,9 @@ const ProjectContent = async ({ params }: Pick<PageProps<"/projects/[id]">, "par
         }
         project={project}
       />
-      {/* Links first, so they come before the content for keyboard users too. Reversed to sit on
-          the right from md up. */}
-      <div className="flex flex-col gap-8 md:flex-row-reverse md:items-start">
+      <div className={content()}>
         <ProjectLinks project={project} />
-        <div className={blocks({ className: "min-w-0 flex-1" })}>
+        <div className={blocks()}>
           {project.pageContent.map((block, index) => (
             <BlockView block={block} key={block.id ?? index} />
           ))}
