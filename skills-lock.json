@@ -1,11 +1,12 @@
 {
-  "version": 1,
   "skills": {
     "payload": {
-      "source": "payloadcms/payload",
-      "sourceType": "github",
+      "commit": "808a745f03b4bb9b227f99d06773433d4c8592e7",
+      "computedHash": "bc7b1d7e39f310198fda0bec9d127e9cffb96fd144212f85fc52c523fec81a7b",
       "skillPath": "packages/payload/skills/payload/SKILL.md",
-      "computedHash": "a96c1f5ed5c2d03ba99edd061c4c56b1acf7fa09fe982363ecbcd52a1c9e39e9"
+      "source": "payloadcms/payload",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
