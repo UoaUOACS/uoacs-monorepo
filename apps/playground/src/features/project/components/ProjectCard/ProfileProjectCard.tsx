@@ -1,4 +1,5 @@
 import { IntentPrefetchLink, LazyImage } from "@uoacs/ui"
+import { toMemberSummaries } from "@/features/member/helpers/toMemberSummaries"
 import { MemberAvatar } from "@/features/member/components/MemberAvatar/MemberAvatar"
 import AwardIcon from "@/features/project/components/AwardIcon/AwardIcon"
 import { LikeButton } from "@/features/project/components/LikeButton/LikeButton"
@@ -8,19 +9,15 @@ import type { ProjectCardVariantProps } from "./ProjectCard.types"
 import { projectCardVariants } from "./ProjectCard.variants"
 import { ProjectCardMenu } from "./ProjectCardMenu"
 
-export const ProfileProjectCard = ({ project, isOwner, className }: ProjectCardVariantProps) => {
-  const {
-    id,
-    title,
-    imageURL,
-    imageFocalPoint,
-    likes,
-    liked,
-    awardType,
-    summary,
-    awardEvent,
-    collaborators = [],
-  } = project
+export const ProfileProjectCard = ({
+  project,
+  liked,
+  isOwner,
+  className,
+}: ProjectCardVariantProps) => {
+  const { id, name, coverImage, likeCount, awardType, summary, awardEvent } = project
+  const collaborators = toMemberSummaries(project.collaborators)
+  const image = typeof coverImage === "object" ? coverImage : undefined
   const {
     base,
     imageWrapper,
@@ -46,15 +43,15 @@ export const ProfileProjectCard = ({ project, isOwner, className }: ProjectCardV
   return (
     <div className={base({ className })}>
       <IntentPrefetchLink className={imageWrapper()} href={Routes.PROJECTS.ID(id)}>
-        {imageURL ? (
+        {image?.url ? (
           <LazyImage
-            alt={title}
+            alt={name}
             className="object-cover!"
             containerClassName="h-full w-full"
             fill
-            focalPoint={imageFocalPoint}
+            focalPoint={image}
             sizes="(min-width: 1024px) 400px, (min-width: 768px) 256px, 100vw"
-            src={imageURL}
+            src={image.url}
           />
         ) : null}
       </IntentPrefetchLink>
@@ -71,7 +68,7 @@ export const ProfileProjectCard = ({ project, isOwner, className }: ProjectCardV
             </div>
           ) : null}
           <div className={textGroup()}>
-            <h3 className={titleStyles()}>{title}</h3>
+            <h3 className={titleStyles()}>{name}</h3>
             {summary ? <p className={description()}>{summary}</p> : null}
           </div>
         </IntentPrefetchLink>
@@ -81,7 +78,7 @@ export const ProfileProjectCard = ({ project, isOwner, className }: ProjectCardV
             countClassName={likesCount()}
             iconClassName={heartIcon()}
             isLiked={liked}
-            likes={likes}
+            likes={likeCount ?? 0}
             projectID={id}
           />
           {collaborators.length > 0 ? (

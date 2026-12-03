@@ -1,9 +1,10 @@
 import { PlusIcon } from "@heroicons/react/24/outline"
 import { EmptyState } from "@uoacs/ui"
 import Link from "next/link"
-import { type Project, ProjectCard } from "@/features/project/components/ProjectCard/ProjectCard"
+import { ProjectCard } from "@/features/project/components/ProjectCard/ProjectCard"
 import { ProjectCardSkeleton } from "@/features/project/components/ProjectCard/ProjectCardSkeleton"
 import { Routes } from "@/lib/routes"
+import type { Project } from "@/payload/payload-types"
 
 const LIST_CLASS_NAME = "flex flex-col gap-6"
 
@@ -11,7 +12,7 @@ export interface ProfileProjectsViewProps {
   /**
    * The member's projects, newest first.
    */
-  projects: Project[]
+  projects: Omit<Project, "pageContent">[]
   /**
    * IDs of the projects the signed-in member has liked.
    */
@@ -58,10 +59,7 @@ export const ProfileProjectsView = ({
         <ul className={LIST_CLASS_NAME}>
           {projects.map((project) => (
             <li key={project.id}>
-              <ProjectCard
-                project={{ ...project, liked: liked.has(project.id) }}
-                variant="profile"
-              />
+              <ProjectCard liked={liked.has(project.id)} project={project} variant="profile" />
             </li>
           ))}
         </ul>

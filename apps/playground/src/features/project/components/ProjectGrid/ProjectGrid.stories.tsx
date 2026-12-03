@@ -1,38 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
-import type { Project } from "../ProjectCard/ProjectCard"
+import { mockProject, mockProjectNoImage } from "@/features/project/mocks/Project.mock"
+import type { Project } from "@/payload/payload-types"
 import { ProjectGrid } from "./ProjectGrid"
 
 const mockProjects: Project[] = [
-  {
-    id: "1",
-    title: "Project Playground",
-    imageURL: "https://placehold.co/400x300",
-    authorName: "Name Of Author",
-    likes: 1000,
-    awardType: "Best Design",
-  },
-  {
-    id: "2",
-    title: "Committee Portal",
-    imageURL: "https://placehold.co/400x300",
-    authorName: "Name Of Author",
-    likes: 23,
-  },
-  { id: "3", title: "Events Hub", authorName: "Name Of Author", likes: 31415 },
-  {
-    id: "4",
-    title: "Sponsorship Tracker",
-    imageURL: "https://placehold.co/400x300",
-    authorName: "Name Of Author",
-    likes: 10000,
-  },
-  {
-    id: "5",
-    title: "Alumni Directory",
-    imageURL: "https://placehold.co/400x300",
-    authorName: "Name Of Author",
-    likes: 0,
-  },
+  { ...mockProject, id: "1", awardType: "Best Design" },
+  { ...mockProject, id: "2", name: "Committee Portal", likeCount: 23 },
+  { ...mockProjectNoImage, id: "3", name: "Events Hub", likeCount: 31415 },
+  { ...mockProject, id: "4", name: "Sponsorship Tracker", likeCount: 10000 },
+  { ...mockProject, id: "5", name: "Alumni Directory", likeCount: 0 },
 ]
 
 const meta = {
