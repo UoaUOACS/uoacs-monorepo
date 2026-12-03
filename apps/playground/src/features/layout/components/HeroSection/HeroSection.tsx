@@ -5,7 +5,7 @@ import { Routes } from "@/lib/routes"
 
 export const HeroSection = () => {
   return (
-    <div className="mx-auto flex h-[calc(100dvh-100px)] w-full max-w-full flex-col items-center justify-center gap-0 px-2 text-left md:gap-0 md:px-0 lg:flex-row">
+    <div className="mx-auto flex h-screen w-full max-w-full flex-col items-center justify-center gap-0 px-2 text-left md:gap-0 md:px-0 lg:flex-row">
       <div className="z-10 mx-auto flex w-min max-w-full flex-col items-start gap-3">
         <div className="flex w-max max-w-full flex-row items-start justify-start font-cartograph whitespace-nowrap sm:gap-2">
           <Heading className="pr-4 font-cartograph font-bold tracking-[-10%]" h={2}>
@@ -75,6 +75,8 @@ export const HeroSection = () => {
           alt=""
           className="h-full w-auto object-contain"
           height={889}
+          loading="eager"
+          preload
           src="/hero-gradient-assets.webp"
           width={476}
         />
