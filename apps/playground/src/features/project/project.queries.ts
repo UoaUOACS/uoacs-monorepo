@@ -2,9 +2,7 @@ import { cacheLife, cacheTag } from "next/cache"
 import { connection } from "next/server"
 import type { Where } from "payload"
 import { getCurrentMember } from "@/features/member/member.queries"
-import type { Project as ProjectCardData } from "@/features/project/components/ProjectCard/ProjectCard"
 import type { DiscoverState } from "@/features/project/helpers/discover"
-import { toProjectCard } from "@/features/project/helpers/toProjectCard"
 import {
   PROJECT_SORT_OPTIONS,
   PROJECT_TABS,
@@ -20,20 +18,13 @@ import type { Project } from "@/payload/payload-types"
 import type { SearchState } from "../search/helpers/search"
 
 export interface ProjectsPage {
-  projects: ProjectCardData[]
+  projects: Omit<Project, "pageContent">[]
   totalPages: number
 }
 
-// Card fields only, with just the author's username
+// Cards skip the page content and only show the author's username
 const projectCardQuery = {
-  select: {
-    name: true,
-    author: true,
-    coverImage: true,
-    likeCount: true,
-    awardType: true,
-    awardEvent: true,
-  },
+  select: { pageContent: false },
   populate: { [Slugs.Collections.MEMBER]: { username: true } },
 } as const
 
@@ -55,7 +46,7 @@ const findProjects = async ({ where, sort, page }: FindProjectsArgs): Promise<Pr
     depth: 1,
     ...projectCardQuery,
   })
-  return { projects: docs.map(toProjectCard), totalPages }
+  return { projects: docs, totalPages }
 }
 
 export const getProjectsCached = async (state: DiscoverState) => {
@@ -124,10 +115,8 @@ export const getProjectsByAuthor = async (memberID: string) => {
     pagination: false,
     depth: 1,
     ...projectCardQuery,
-    // The profile card also shows the summary
-    select: { ...projectCardQuery.select, summary: true },
   })
-  return docs.map(toProjectCard)
+  return docs
 }
 
 /**
