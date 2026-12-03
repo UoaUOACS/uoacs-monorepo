@@ -12,4 +12,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - Cache Components is off, so don't use `"use cache"`, `cacheTag` or `cacheLife` here.
 - Client-side data goes through TanStack Query hooks in `src/queries`, with keys in `src/queries/QueryKeys.ts`.
-- Components go in `src/components/Generic` or `src/components/Composite`; scaffold them with `pnpm --filter @uoacs/website code:generate`.
+- Components go in `src/components/Generic` or `src/components/Composite`.
