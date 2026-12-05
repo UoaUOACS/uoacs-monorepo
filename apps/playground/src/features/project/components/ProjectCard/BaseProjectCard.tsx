@@ -45,7 +45,7 @@ export const BaseProjectCard = ({
             className="object-cover!"
             containerClassName="h-full w-full"
             fill
-            focalPoint={image}
+            focalPoint={{ focalX: image.focalX, focalY: image.focalY }}
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             src={image.url}
           />
