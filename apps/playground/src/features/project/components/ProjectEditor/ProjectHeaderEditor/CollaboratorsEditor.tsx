@@ -4,10 +4,9 @@ import { UserGroupIcon } from "@heroicons/react/24/outline"
 import { useState } from "react"
 import { MemberAvatar } from "@/features/member/components/MemberAvatar/MemberAvatar"
 import { projectFormOptions } from "@/features/project/editor/projectForm.options"
+import { COLLABORATORS_MAX_STACKED_AVATARS } from "@/features/project/project.constants"
 import { withForm } from "@/lib/form/useAppForm"
 import { CollaboratorsDialog } from "./CollaboratorsDialog"
-
-const MAX_STACKED_AVATARS = 3
 
 /**
  * The first few collaborators' pictures and how many there are, which opens a dialog to change them
@@ -31,7 +30,7 @@ export const CollaboratorsEditor = withForm({
               >
                 {collaborators.length > 0 ? (
                   <span className="flex -space-x-3">
-                    {collaborators.slice(0, MAX_STACKED_AVATARS).map((member) => (
+                    {collaborators.slice(0, COLLABORATORS_MAX_STACKED_AVATARS).map((member) => (
                       <MemberAvatar
                         className="size-8 ring-2 ring-white"
                         key={member.id}

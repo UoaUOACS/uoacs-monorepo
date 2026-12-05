@@ -7,6 +7,7 @@ import { type ReactNode, useRef, useState } from "react"
 import { type SearchMembersResult, searchMembers } from "@/features/member/actions/searchMembers"
 import { MemberAvatar } from "@/features/member/components/MemberAvatar/MemberAvatar"
 import type { MemberSummary } from "@/features/member/member.types"
+import { PROJECT_MAX_COLLABORATORS } from "@/features/project/project.constants"
 
 const SEARCH_ERROR_MESSAGES: Record<Extract<SearchMembersResult, { ok: false }>["error"], string> =
   {
@@ -44,7 +45,10 @@ export const CollaboratorsDialog = ({
   const find = async (value: string) => {
     let result: SearchMembersResult
     try {
-      result = await searchMembers(value)
+      result = await searchMembers(
+        value,
+        collaborators.map(({ id }) => id),
+      )
     } catch (error) {
       console.error("[CollaboratorsDialog] The search request failed", {
         error,
@@ -73,10 +77,12 @@ export const CollaboratorsDialog = ({
     onClose()
   }
 
+  // The search leaves out members added before it ran, but not those added since
   const results =
     search.status === "done"
       ? search.members.filter((member) => !collaborators.some(({ id }) => id === member.id))
       : []
+  const isFull = collaborators.length >= PROJECT_MAX_COLLABORATORS
 
   return (
     <Dialog onClose={handleClose} open={open} title="Collaborators">
@@ -94,6 +100,11 @@ export const CollaboratorsDialog = ({
         />
       </div>
       <div aria-live="polite" className="flex flex-col gap-2">
+        {isFull && (
+          <p className="text-sm text-gray-500">
+            A project can have up to {PROJECT_MAX_COLLABORATORS} collaborators
+          </p>
+        )}
         {search.status === "loading" && <p className="text-sm text-gray-500">Searching…</p>}
         {search.status === "error" && <p className="text-sm text-red-600">{search.message}</p>}
         {search.status === "done" && results.length === 0 && (
@@ -106,6 +117,7 @@ export const CollaboratorsDialog = ({
                 action={
                   <Button
                     aria-label={`Add ${member.name}`}
+                    disabled={isFull}
                     onClick={() => onChange([...collaborators, member])}
                     theme="dark"
                   >
@@ -155,8 +167,9 @@ const MemberRow = ({ member, action }: { member: MemberSummary; action: ReactNod
       profilePictureURL={member.profilePictureURL}
       sizes="32px"
     />
-    <span className="min-w-0 flex-1 truncate text-sm font-semibold text-gray-900">
-      {member.name}
+    <span className="flex min-w-0 flex-1 flex-col">
+      <span className="truncate text-sm font-semibold text-gray-900">{member.name}</span>
+      <span className="truncate text-xs text-gray-500">@{member.username}</span>
     </span>
     {action}
   </li>

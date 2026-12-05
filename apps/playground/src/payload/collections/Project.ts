@@ -1,6 +1,7 @@
 import type { CollectionConfig } from "payload"
 import {
   PROJECT_MAX_BLOCKS,
+  PROJECT_MAX_COLLABORATORS,
   PROJECT_SUMMARY_MAX_LENGTH,
   PROJECT_TITLE_MAX_LENGTH,
 } from "@/features/project/project.constants"
@@ -54,6 +55,7 @@ export const Project: CollectionConfig = {
       relationTo: Slugs.Collections.MEMBER,
       hasMany: true,
       required: false,
+      maxRows: PROJECT_MAX_COLLABORATORS,
       // The author is already credited
       filterOptions: ({ data }) =>
         data?.author ? { id: { not_equals: getRelationID(data.author) } } : true,

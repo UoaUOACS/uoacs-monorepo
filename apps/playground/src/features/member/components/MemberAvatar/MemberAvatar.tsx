@@ -22,7 +22,7 @@ export const MemberAvatar = ({ name, profilePictureURL, sizes, className }: Memb
   <div className={cn("relative shrink-0 overflow-hidden rounded-full bg-gray-200", className)}>
     {profilePictureURL ? (
       <LazyImage
-        alt={name}
+        alt={`${name}'s profile picture`}
         className="object-cover!"
         containerClassName="h-full w-full"
         fill

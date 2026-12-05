@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { mocked } from "storybook/test"
 import { getCurrentMember } from "@/features/member/member.queries"
+import { mockMemberSummaries } from "@/features/member/mocks/MemberSummary.mock"
 import type { Member } from "@/payload/payload-types"
 import { type Project, ProjectCard } from "./ProjectCard"
 
@@ -161,6 +162,26 @@ export const ProfileNoImageOwner: Story = {
   decorators: profileDecorators,
   beforeEach: signInAsAuthor,
   args: { variant: "profile", project: { ...mockProfileProject, imageURL: undefined } },
+}
+
+export const ProfileWithCollaborators: Story = {
+  name: "Profile with collaborators",
+  parameters: { layout: "padded" },
+  decorators: profileDecorators,
+  args: {
+    variant: "profile",
+    project: { ...mockProfileProject, collaborators: mockMemberSummaries.slice(0, 5) },
+  },
+}
+
+export const ProfileOneCollaborator: Story = {
+  name: "Profile one collaborator",
+  parameters: { layout: "padded" },
+  decorators: profileDecorators,
+  args: {
+    variant: "profile",
+    project: { ...mockProfileProject, collaborators: mockMemberSummaries.slice(0, 1) },
+  },
 }
 
 export const ProfileLongSummary: Story = {

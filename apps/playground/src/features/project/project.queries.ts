@@ -128,10 +128,18 @@ export const getProjectsByAuthor = async (memberID: string) => {
     where: { author: { equals: memberID } },
     sort: "-createdAt",
     pagination: false,
-    depth: 1,
-    ...projectCardQuery,
-    // The profile card also shows the summary
-    select: { ...projectCardQuery.select, summary: true },
+    // 2 so the collaborators' profile pictures are populated too
+    depth: 2,
+    // The profile card also shows the summary and collaborators
+    select: { ...projectCardQuery.select, summary: true, collaborators: true },
+    populate: {
+      [Slugs.Collections.MEMBER]: {
+        username: true,
+        firstName: true,
+        lastName: true,
+        profilePicture: true,
+      },
+    },
   })
   return docs.map(toProjectCard)
 }
@@ -144,7 +152,13 @@ export const getProjectsByAuthorCached = async (memberID: string) => {
   cacheTag(CacheTags.PROJECTS.AUTHOR(memberID), CacheTags.MEDIA)
   cacheLife("max")
 
-  return getProjectsByAuthor(memberID)
+  const projects = await getProjectsByAuthor(memberID)
+  // The cards show collaborators' names and pictures, so refresh when any of them change
+  const collaborators = projects.flatMap((project) => project.collaborators ?? [])
+  if (collaborators.length > 0) {
+    cacheTag(...collaborators.map((member) => CacheTags.MEMBERS.ID(member.id)))
+  }
+  return projects
 }
 
 /** `not-found` also covers another member's project, so its ID stays hidden. */

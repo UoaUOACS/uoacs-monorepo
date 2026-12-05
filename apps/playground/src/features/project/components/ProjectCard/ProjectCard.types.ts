@@ -1,4 +1,5 @@
 import type { FocalPoint } from "@uoacs/ui/utils"
+import type { MemberSummary } from "@/features/member/member.types"
 
 export interface Project {
   id: string
@@ -12,6 +13,10 @@ export interface Project {
   awardType?: string
   summary?: string
   awardEvent?: string
+  /**
+   * Shown on the profile card only
+   */
+  collaborators?: MemberSummary[]
 }
 
 export interface ProjectCardVariantProps {
