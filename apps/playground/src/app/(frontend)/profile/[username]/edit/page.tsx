@@ -21,10 +21,12 @@ const EditProfileContent = async ({
   if (current.status === "unauthenticated") redirectToLogin(Routes.PROFILE.EDIT(username))
   if (current.status === "unavailable") redirect(Routes.HOME)
 
-  const member = await getMemberByUsernameCached(username)
-  if (!member || current.member.id !== member.id) notFound()
+  const [member, authMember] = await Promise.all([
+    getMemberByUsernameCached(username),
+    getCurrentAuthMember(),
+  ])
 
-  const authMember = await getCurrentAuthMember()
+  if (!member || current.member.id !== member.id) notFound()
   if (!authMember) notFound()
 
   return (
