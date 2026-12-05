@@ -12,4 +12,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - Cache Components is on. Read data through `src/features/*/*.queries.ts` using `"use cache"` with `cacheTag` and `cacheLife`.
 - Add new cache tags to `CacheTags` in `src/lib/cache.ts`, and revalidate them from Payload hooks via `src/payload/hooks/revalidate.ts`.
-- Code is organised by feature in `src/features/<domain>/`; `src/features/example` shows an example folder layout.
+- Code is organised by feature in `src/features/<domain>/`.
