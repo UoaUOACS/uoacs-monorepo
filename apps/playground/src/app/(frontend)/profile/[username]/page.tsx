@@ -13,10 +13,14 @@ const ProfileContent = async ({ params }: Pick<PageProps<"/profile/[username]">,
 
   return (
     <ProfileTabs
-      panels={{
-        Projects: <ProfileProjects memberID={member.id} />,
-        About: <ProfileAbout biography={member.bio} skills={member.skills ?? undefined} />,
-      }}
+      tabs={[
+        { id: "projects", label: "Projects", content: <ProfileProjects memberID={member.id} /> },
+        {
+          id: "about",
+          label: "About",
+          content: <ProfileAbout biography={member.bio} skills={member.skills ?? undefined} />,
+        },
+      ]}
     />
   )
 }

@@ -1,47 +1,69 @@
 "use client"
 
-import { Button } from "@uoacs/ui"
-import { cn } from "@uoacs/ui/utils"
 import { type ReactNode, useState } from "react"
-import { PROFILE_TABS, type ProfileTab } from "@/features/profile/profile.constants"
+import { type ProfileTabsVariants, profileTabsVariants } from "./ProfileTabs.variants"
 
-interface ProfileTabsProps {
+export type ProfileTab = {
+  id: string
+  label: string
   /**
-   * The content of each tab. Pass `null` or an `EmptyState` for a tab with nothing to show.
+   * Pass `null` or an `EmptyState` for a tab with nothing to show.
    */
-  panels: Record<ProfileTab, ReactNode>
+  content: ReactNode
 }
 
-export const ProfileTabs = ({ panels }: ProfileTabsProps) => {
-  const [selected, setSelected] = useState<ProfileTab>(PROFILE_TABS[0])
+interface ProfileTabsProps {
+  tabs: ProfileTab[]
+  defaultTabId?: string
+  /**
+   * `horizontal` centres the tabs above the panel, `vertical` lists them beside it.
+   */
+  orientation?: ProfileTabsVariants["orientation"]
+}
+
+export const ProfileTabs = ({
+  tabs,
+  defaultTabId,
+  orientation = "horizontal",
+}: ProfileTabsProps) => {
+  const [selected, setSelected] = useState(defaultTabId ?? tabs[0]?.id)
+  const { root, list, tab, panels } = profileTabsVariants({ orientation })
 
   return (
-    <div className="flex w-full flex-col gap-8">
-      <div className="flex justify-center gap-6 sm:gap-28" role="tablist">
-        {PROFILE_TABS.map((tab) => (
-          <Button
-            aria-controls={`profile-panel-${tab}`}
-            aria-selected={tab === selected}
-            className={cn(tab === selected ? "text-black" : "text-gray-400 hover:text-gray-600")}
-            font="cartograph"
-            id={`profile-tab-${tab}`}
-            key={tab}
-            onClick={() => setSelected(tab)}
+    <div className={root()}>
+      <div aria-orientation={orientation ?? undefined} className={list()} role="tablist">
+        {tabs.map(({ id, label }) => (
+          <button
+            aria-controls={`profile-panel-${id}`}
+            aria-selected={id === selected}
+            className={tab({ active: id === selected })}
+            id={`profile-tab-${id}`}
+            key={id}
+            onClick={() => setSelected(id)}
             role="tab"
-            theme="ghost"
+            type="button"
           >
-            {tab}
-          </Button>
+            {label}
+          </button>
         ))}
       </div>
-      <div aria-hidden="true" className="h-px bg-linear-to-r from-pink-300 to-blue-400" />
-      <section
-        aria-labelledby={`profile-tab-${selected}`}
-        id={`profile-panel-${selected}`}
-        role="tabpanel"
-      >
-        {panels[selected]}
-      </section>
+      {orientation === "horizontal" && (
+        <div aria-hidden="true" className="h-px bg-linear-to-r from-pink-300 to-blue-400" />
+      )}
+      <div className={panels()}>
+        {/* All panels stay mounted so form state survives switching tabs */}
+        {tabs.map(({ id, content }) => (
+          <section
+            aria-labelledby={`profile-tab-${id}`}
+            hidden={id !== selected}
+            id={`profile-panel-${id}`}
+            key={id}
+            role="tabpanel"
+          >
+            {content}
+          </section>
+        ))}
+      </div>
     </div>
   )
 }
