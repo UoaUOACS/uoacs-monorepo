@@ -40,7 +40,7 @@ export const ProfileProjectCard = ({
             className="object-cover!"
             containerClassName="h-full w-full"
             fill
-            focalPoint={image}
+            focalPoint={{ focalX: image.focalX, focalY: image.focalY }}
             sizes="(min-width: 1024px) 400px, (min-width: 768px) 256px, 100vw"
             src={image.url}
           />
