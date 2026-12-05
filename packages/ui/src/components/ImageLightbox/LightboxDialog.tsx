@@ -2,7 +2,7 @@
 
 import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/solid"
 import Image from "next/image"
-import { useEffect } from "react"
+import { Activity, useEffect } from "react"
 import { cn, getAspectRatio, type MediaShape } from "../../utils"
 import { Dialog } from "../Dialog/Dialog"
 
@@ -58,11 +58,8 @@ export const LightboxDialog = ({
 
   const wrap = (to: number) => (to + images.length) % images.length
   const step = (by: number) => onIndexChange(wrap(index + by))
-  const ratio = image ? getAspectRatio(image) : 1
-  // Loads the previous and next images, so a step shows its image at once
-  // (one image when there are 2)
-  const neighbours =
-    open && hasNav ? new Set([images[wrap(index - 1)], images[wrap(index + 1)]]) : []
+  // Neighbours stay mounted so a step shows a loaded image
+  const mounted = new Set([wrap(index - 1), index, wrap(index + 1)])
 
   useEffect(() => {
     if (!open || !hasNav) return
@@ -78,21 +75,33 @@ export const LightboxDialog = ({
     <Dialog className="max-w-5xl" onClose={onClose} open={open && !!image} title={image?.alt}>
       {image && (
         <div className="relative">
-          <div
-            className="relative mx-auto w-full overflow-hidden rounded-lg bg-gray-100"
-            // Caps the height at 70dvh by narrowing the box, so the box has the image's shape
-            // before the image loads
-            style={{ aspectRatio: ratio, maxWidth: `calc(70dvh * ${ratio})` }}
-          >
-            <Image
-              alt={image.alt}
-              className="object-contain"
-              fill
-              key={image.src}
-              sizes={IMAGE_SIZES}
-              src={image.src}
-            />
-          </div>
+          {images.map(
+            (item, itemIndex) =>
+              mounted.has(itemIndex) && (
+                <Activity key={item.src} mode={itemIndex === index ? "visible" : "hidden"}>
+                  <div
+                    className="relative mx-auto w-full overflow-hidden rounded-lg bg-gray-100"
+                    // Caps the height at 70dvh
+                    style={{
+                      aspectRatio: getAspectRatio(item),
+                      maxWidth: `calc(70dvh * ${getAspectRatio(item)})`,
+                    }}
+                  >
+                    <Image
+                      alt={item.alt}
+                      className="size-full object-contain"
+                      // Not `fill`: it warns when a hidden neighbour loads at 0 height
+                      height={item.height ?? 1000}
+                      // Lazy skips hidden neighbours, and eager would load while closed
+                      loading={open ? "eager" : "lazy"}
+                      sizes={IMAGE_SIZES}
+                      src={item.src}
+                      width={item.width ?? 1000}
+                    />
+                  </div>
+                </Activity>
+              ),
+          )}
           {hasNav && (
             <>
               <button
@@ -119,14 +128,6 @@ export const LightboxDialog = ({
         <p aria-live="polite" className="text-center text-sm text-gray-500">
           {index + 1} / {images.length}
         </p>
-      )}
-      {[...neighbours].map(
-        (neighbour) =>
-          neighbour && (
-            <div className="hidden" key={neighbour.src}>
-              <Image alt="" fill loading="eager" sizes={IMAGE_SIZES} src={neighbour.src} />
-            </div>
-          ),
       )}
     </Dialog>
   )
