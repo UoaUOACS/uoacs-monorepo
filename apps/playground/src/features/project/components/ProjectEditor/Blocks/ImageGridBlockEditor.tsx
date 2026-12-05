@@ -20,7 +20,7 @@ import {
 import { CSS } from "@dnd-kit/utilities"
 import { PhotoIcon, XMarkIcon } from "@heroicons/react/24/outline"
 import { downscaleImage } from "@uoacs/shared"
-import { type GalleryImage, Input, LazyImage } from "@uoacs/ui"
+import { type GalleryImage, GripIcon, Input, LazyImage } from "@uoacs/ui"
 import { cn } from "@uoacs/ui/utils"
 import { type Dispatch, type ReactNode, type SetStateAction, useId, useRef, useState } from "react"
 import { uploadProjectMedia } from "@/features/project/actions/uploadProjectMedia"
@@ -327,6 +327,9 @@ const SortableImageTile = ({
           {...attributes}
           {...listeners}
         />
+        <span className="pointer-events-none absolute top-1.5 left-1.5 flex size-7 items-center justify-center rounded-full bg-black/60 text-white">
+          <GripIcon className="size-4" />
+        </span>
         <button className={removeButton} onClick={onRemove} type="button">
           <XMarkIcon aria-hidden className="size-4" />
           <span className="sr-only">Remove image {number}</span>
