@@ -4,8 +4,6 @@ import { type ProfileAboutVariants, profileAboutVariants } from "./ProfileAbout.
 import { SectionLabel } from "./SectionLabel/SectionLabel"
 
 export interface ProfileAboutProps extends ProfileAboutVariants {
-  /** The member's major(s), e.g. ["Computer Science", "Finance"]. */
-  // major?: readonly string[]
   /** The member's biography (`Member.bio`), rendered as written. */
   biography?: string | null
   /** The member's languages. No data source exists yet; shows N/A until provided. */
@@ -30,7 +28,6 @@ export const ProfileAbout = ({ /* major, */ biography, skills, className }: Prof
   const { root, section, paragraph, placeholder, list } = profileAboutVariants()
 
   const sections: AboutSection[] = [
-    // { label: "MAJOR", content: major ?? [] },
     { label: "BIOGRAPHY", content: biography?.trim() ? [biography] : [], multiline: true },
     { label: "SKILLS", content: skills ?? [] },
   ]
