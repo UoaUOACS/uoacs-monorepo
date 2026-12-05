@@ -1,4 +1,5 @@
-import type { CollectionConfig } from "payload"
+import type { CollectionConfig, TextFieldSingleValidation } from "payload"
+import { validateGithubURL, validateWebsiteURL } from "@/features/project/helpers/links"
 import {
   PROJECT_MAX_BLOCKS,
   PROJECT_SUMMARY_MAX_LENGTH,
@@ -20,6 +21,10 @@ const { afterChange, afterDelete } = makeRevalidateHooks((doc: ProjectDoc) => [
   CacheTags.PROJECTS.ID(doc.id),
   CacheTags.PROJECTS.AUTHOR(getRelationID(doc.author)),
 ])
+
+const validateGithub: TextFieldSingleValidation = (value) => !value || validateGithubURL(value)
+
+const validateWebsite: TextFieldSingleValidation = (value) => !value || validateWebsiteURL(value)
 
 export const Project: CollectionConfig = {
   slug: Slugs.Collections.PROJECT,
@@ -55,6 +60,18 @@ export const Project: CollectionConfig = {
       required: false,
     },
     {
+      name: "github",
+      type: "text",
+      required: false,
+      validate: validateGithub,
+    },
+    {
+      name: "website",
+      type: "text",
+      required: false,
+      validate: validateWebsite,
+    },
+    {
       name: "coverImage",
       type: "upload",
       relationTo: Slugs.Collections.PROJECT_MEDIA,
@@ -76,7 +93,21 @@ export const Project: CollectionConfig = {
         update: () => false,
       },
     },
-    // TODO: add link to awards once collection is set up
+    {
+      name: "awardType",
+      type: "text",
+      admin: {
+        description: 'Award name, e.g. "Best Design". Shows on the project\'s cards.',
+      },
+    },
+    {
+      name: "awardEvent",
+      type: "text",
+      admin: {
+        description: 'Where the award was granted, shown as "Awarded at …".',
+        condition: (data) => Boolean(data.awardType),
+      },
+    },
     {
       name: "pageContent",
       type: "blocks",

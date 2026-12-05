@@ -10,7 +10,7 @@ import type { Project } from "@/payload/payload-types"
  */
 export const toProjectCard = (
   project: Pick<Project, "id" | "name" | "author" | "coverImage" | "likeCount"> &
-    Partial<Pick<Project, "summary">>,
+    Partial<Pick<Project, "summary" | "awardType" | "awardEvent">>,
 ): ProjectCardData => ({
   id: project.id,
   title: project.name,
@@ -20,8 +20,11 @@ export const toProjectCard = (
     typeof project.coverImage === "object"
       ? { focalX: project.coverImage.focalX, focalY: project.coverImage.focalY }
       : undefined,
+  authorID: typeof project.author === "object" ? project.author.id : project.author,
   // An unpopulated author is just an ID, e.g. when the member has since been deleted
   authorName: typeof project.author === "object" ? project.author.username : UNKNOWN_AUTHOR_NAME,
   likes: project.likeCount ?? 0,
   summary: project.summary,
+  awardType: project.awardType ?? undefined,
+  awardEvent: project.awardEvent ?? undefined,
 })

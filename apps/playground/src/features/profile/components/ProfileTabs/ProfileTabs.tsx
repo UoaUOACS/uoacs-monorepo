@@ -1,9 +1,13 @@
 "use client"
 
-import { type ReactNode, useState } from "react"
+import { getTabPanelProps, Tabs } from "@uoacs/ui"
+import { type ReactNode, useId, useState } from "react"
 import { type ProfileTabsVariants, profileTabsVariants } from "./ProfileTabs.variants"
 
 export type ProfileTab = {
+  /**
+   * Must not contain spaces, because it is used in element IDs.
+   */
   id: string
   label: string
   /**
@@ -26,40 +30,27 @@ export const ProfileTabs = ({
   defaultTabId,
   orientation = "horizontal",
 }: ProfileTabsProps) => {
+  const tabsId = useId()
   const [selected, setSelected] = useState(defaultTabId ?? tabs[0]?.id)
-  const { root, list, tab, panels } = profileTabsVariants({ orientation })
+  const { root, list, panels } = profileTabsVariants({ orientation })
 
   return (
     <div className={root()}>
-      <div aria-orientation={orientation ?? undefined} className={list()} role="tablist">
-        {tabs.map(({ id, label }) => (
-          <button
-            aria-controls={`profile-panel-${id}`}
-            aria-selected={id === selected}
-            className={tab({ active: id === selected })}
-            id={`profile-tab-${id}`}
-            key={id}
-            onClick={() => setSelected(id)}
-            role="tab"
-            type="button"
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        activeTab={selected}
+        className={list()}
+        id={tabsId}
+        onTabChange={setSelected}
+        orientation={orientation}
+        tabs={tabs.map(({ id, label }) => ({ value: id, label }))}
+      />
       {orientation === "horizontal" && (
         <div aria-hidden="true" className="h-px bg-linear-to-r from-pink-300 to-blue-400" />
       )}
       <div className={panels()}>
         {/* All panels stay mounted so form state survives switching tabs */}
         {tabs.map(({ id, content }) => (
-          <section
-            aria-labelledby={`profile-tab-${id}`}
-            hidden={id !== selected}
-            id={`profile-panel-${id}`}
-            key={id}
-            role="tabpanel"
-          >
+          <section {...getTabPanelProps(tabsId, id)} hidden={id !== selected} key={id}>
             {content}
           </section>
         ))}

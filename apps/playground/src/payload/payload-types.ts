@@ -182,11 +182,21 @@ export interface Project {
   summary: string;
   author: string | Member;
   collaborators?: string[] | null;
+  github?: string | null;
+  website?: string | null;
   coverImage: string | ProjectMedia;
   /**
    * Number of likes. Kept up to date by the Like collection.
    */
   likeCount?: number | null;
+  /**
+   * Award name, e.g. "Best Design". Shows on the project's cards.
+   */
+  awardType?: string | null;
+  /**
+   * Where the award was granted, shown as "Awarded at …".
+   */
+  awardEvent?: string | null;
   pageContent: (
     | {
         content: {
@@ -556,8 +566,12 @@ export interface ProjectSelect<T extends boolean = true> {
   summary?: T;
   author?: T;
   collaborators?: T;
+  github?: T;
+  website?: T;
   coverImage?: T;
   likeCount?: T;
+  awardType?: T;
+  awardEvent?: T;
   pageContent?:
     | T
     | {
