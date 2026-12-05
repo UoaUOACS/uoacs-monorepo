@@ -18,9 +18,9 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
-import { Bars2Icon, EllipsisVerticalIcon } from "@heroicons/react/20/solid"
+import { EllipsisVerticalIcon } from "@heroicons/react/20/solid"
 import { useSelector } from "@tanstack/react-form"
-import { Dropdown } from "@uoacs/ui"
+import { Dropdown, GripIcon } from "@uoacs/ui"
 import { cn } from "@uoacs/ui/utils"
 import { useEffect, useId } from "react"
 import { ImageGridBlockView } from "@/features/project/components/BlockViews/ImageGridBlockView"
@@ -161,7 +161,7 @@ const SortableBlockRow = ({
   })
   const label = blockLabel(block, index)
   const handle = (
-    <Bars2Icon
+    <GripIcon
       aria-hidden
       className="size-5 shrink-0 text-gray-400 group-hover/card:text-gray-600"
     />
