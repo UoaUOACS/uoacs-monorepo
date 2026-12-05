@@ -1,4 +1,3 @@
-import { AnimatedSuspense } from "@uoacs/ui"
 import { notFound, redirect } from "next/navigation"
 import type { ReactNode } from "react"
 import { redirectToLogin } from "@/features/auth/auth.helpers"
@@ -22,9 +21,9 @@ const EditProfileSection = ({ label, children }: { label: string; children: Reac
   </div>
 )
 
-const EditProfileContent = async ({
+export default async function EditProfilePage({
   params,
-}: Pick<PageProps<"/profile/[username]/edit">, "params">) => {
+}: Pick<PageProps<"/profile/[username]/edit">, "params">) {
   const { username } = await params
 
   const current = await getCurrentMember()
@@ -63,13 +62,5 @@ const EditProfileContent = async ({
         },
       ]}
     />
-  )
-}
-
-export default function EditProfilePage(props: PageProps<"/profile/[username]/edit">) {
-  return (
-    <AnimatedSuspense fallback={null}>
-      <EditProfileContent params={props.params} />
-    </AnimatedSuspense>
   )
 }

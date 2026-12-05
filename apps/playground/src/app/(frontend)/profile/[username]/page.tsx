@@ -1,11 +1,12 @@
-import { AnimatedSuspense } from "@uoacs/ui"
 import { notFound } from "next/navigation"
 import { getMemberByUsernameCached } from "@/features/member/member.queries"
 import { ProfileAbout } from "@/features/profile/components/ProfileAbout/ProfileAbout"
 import { ProfileProjects } from "@/features/profile/components/ProfileProjects/ProfileProjects"
 import { ProfileTabs } from "@/features/profile/components/ProfileTabs/ProfileTabs"
 
-const ProfileContent = async ({ params }: Pick<PageProps<"/profile/[username]">, "params">) => {
+export default async function ProfilePage({
+  params,
+}: Pick<PageProps<"/profile/[username]">, "params">) {
   const { username } = await params
 
   const member = await getMemberByUsernameCached(username)
@@ -22,13 +23,5 @@ const ProfileContent = async ({ params }: Pick<PageProps<"/profile/[username]">,
         },
       ]}
     />
-  )
-}
-
-export default function ProfilePage(props: PageProps<"/profile/[username]">) {
-  return (
-    <AnimatedSuspense fallback={null}>
-      <ProfileContent params={props.params} />
-    </AnimatedSuspense>
   )
 }
