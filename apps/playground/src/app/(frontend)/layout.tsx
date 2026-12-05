@@ -5,6 +5,7 @@ import { Providers } from "@/features/layout/components/Providers/Providers"
 import { Routes } from "@/lib/routes"
 import "../globals.css"
 import { Footer } from "@/features/layout/components/Footer/Footer"
+import { NavbarWrapper } from "@/features/layout/components/PlaygroundNavbar/NavbarWrapper"
 import { PlaygroundNavbar } from "@/features/layout/components/PlaygroundNavbar/PlaygroundNavbar"
 
 const inter = localFont({
@@ -82,7 +83,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-screen flex-col overflow-x-clip">
         <Providers>
           <div className="mx-auto flex w-full max-w-[1480px] grow flex-col px-4 py-6 md:px-12 lg:px-20">
-            <PlaygroundNavbar />
+            <NavbarWrapper>
+              <PlaygroundNavbar />
+            </NavbarWrapper>
 
             <main className="flex grow flex-col items-center gap-14 py-9 md:gap-30">
               {children}
