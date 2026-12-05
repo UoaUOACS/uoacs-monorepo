@@ -1,5 +1,4 @@
-import type { Project } from "@/features/project/components/ProjectCard/ProjectCard"
-import type { Member } from "@/payload/payload-types"
+import type { Member, Project } from "@/payload/payload-types"
 
 export const Routes = {
   HOME: "/",
