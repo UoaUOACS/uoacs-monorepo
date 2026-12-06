@@ -45,7 +45,12 @@ export const PROJECT_TABS: ProjectTabOption[] = [
   { value: ProjectTab.DISCOVER, label: "Discover", enabled: true },
   { value: ProjectTab.FEATURED, label: "Featured", enabled: false },
   { value: ProjectTab.HACKATHON, label: "Hackathon", enabled: false },
-  { value: ProjectTab.AWARDS, label: "Awards", enabled: false },
+  {
+    value: ProjectTab.AWARDS,
+    label: "Awards",
+    enabled: true,
+    where: { awardType: { exists: true } },
+  },
   { value: ProjectTab.STAFF_PICKS, label: "Staff-picks", enabled: false },
 ]
 
@@ -92,3 +97,23 @@ export const MEDIA_MAX_ASPECT_RATIO = 3
  * Longest side, in px, that the editor scales an image down to before it uploads it
  */
 export const MEDIA_UPLOAD_MAX_DIMENSION = 2400
+
+/**
+ * A GitHub repo link, e.g. `https://github.com/owner/repo`. Owners are up to 39 letters, digits
+ * and single hyphens, not at either end; repos may also have `.` and `_`, but cannot be `.` or `..`.
+ */
+export const GITHUB_REPO_URL_PATTERN =
+  /^https:\/\/github\.com\/[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}\/(?!\.{1,2}\/?$)[\w.-]+\/?$/i
+
+/**
+ * A website's hostname: labels of letters, digits and hyphens (not at either end, up to 63
+ * characters), each followed by a dot, then a domain ending like `com`, or `xn--…` for an
+ * internationalised one. Rejects hosts like `.com`, `a..com` and `-a.com`.
+ */
+export const WEBSITE_HOSTNAME_PATTERN =
+  /^([a-z\d]([a-z\d-]{0,61}[a-z\d])?\.)+([a-z]{2,}|xn--[a-z\d-]+)$/i
+
+/**
+ * Max length of a link a user can add to a project
+ */
+export const PROJECT_LINK_MAX_LENGTH = 150

@@ -25,6 +25,7 @@ export const AllIcons: StoryFunction = (args) => {
       <SocialIcon.Discord {...args} />
       <SocialIcon.Instagram {...args} />
       <SocialIcon.TikTok {...args} />
+      <SocialIcon.GitHub {...args} />
     </div>
   )
 }
@@ -54,5 +55,11 @@ export const Instagram: StoryObject = {
 export const TikTok: StoryObject = {
   args: {
     icon: SOCIAL_ICONS.TikTok,
+  },
+}
+
+export const GitHub: StoryObject = {
+  args: {
+    icon: SOCIAL_ICONS.GitHub,
   },
 }

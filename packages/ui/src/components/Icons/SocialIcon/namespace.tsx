@@ -14,6 +14,7 @@ interface SocialIconComponent extends FC<SocialIconProps> {
   Discord: FC<InnerSocialIconProps>
   Instagram: FC<InnerSocialIconProps>
   TikTok: FC<InnerSocialIconProps>
+  GitHub: FC<InnerSocialIconProps>
 }
 
 /**
@@ -28,5 +29,6 @@ SocialIconWithNameSpace.Instagram = (props) => (
   <SocialIcon icon={SOCIAL_ICONS.Instagram} {...props} />
 )
 SocialIconWithNameSpace.TikTok = (props) => <SocialIcon icon={SOCIAL_ICONS.TikTok} {...props} />
+SocialIconWithNameSpace.GitHub = (props) => <SocialIcon icon={SOCIAL_ICONS.GitHub} {...props} />
 
 export { SocialIconWithNameSpace as SocialIcon }

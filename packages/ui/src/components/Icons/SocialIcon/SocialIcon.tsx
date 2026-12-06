@@ -1,4 +1,5 @@
 import { DiscordIcon } from "./DiscordIcon"
+import { GithubIcon } from "./GithubIcon"
 import { InstagramIcon } from "./InstagramIcon"
 import { LinkedinIcon } from "./LinkedinIcon"
 import { SOCIAL_ICONS } from "./SocialIcon.constants"
@@ -23,6 +24,8 @@ export const SocialIcon = ({ icon, ...props }: SocialIconProps) => {
       return <InstagramIcon {...props} />
     case SOCIAL_ICONS.TikTok:
       return <TikTokIcon {...props} />
+    case SOCIAL_ICONS.GitHub:
+      return <GithubIcon {...props} />
     default:
       return null
   }
