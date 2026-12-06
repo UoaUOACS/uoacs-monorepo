@@ -42,12 +42,12 @@ export const CollaboratorsDialog = ({
   // The query typed last, so a slow response for an earlier one is dropped
   const latestQuery = useRef("")
 
-  const find = async (value: string) => {
+  const find = async (value: string, excluded: MemberSummary[] = collaborators) => {
     let result: SearchMembersResult
     try {
       result = await searchMembers(
         value,
-        collaborators.map(({ id }) => id),
+        excluded.map(({ id }) => id),
       )
     } catch (error) {
       console.error("[CollaboratorsDialog] The search request failed", {
@@ -70,6 +70,15 @@ export const CollaboratorsDialog = ({
     if (!latestQuery.current) return setSearch({ status: "idle" })
     setSearch({ status: "loading" })
     debouncedFind(latestQuery.current)
+  }
+
+  // The search left out the removed member, so run it again to show them if they match
+  const handleRemove = (member: MemberSummary) => {
+    const remaining = collaborators.filter(({ id }) => id !== member.id)
+    onChange(remaining)
+    if (!latestQuery.current) return
+    setSearch({ status: "loading" })
+    void find(latestQuery.current, remaining)
   }
 
   const handleClose = () => {
@@ -140,7 +149,7 @@ export const CollaboratorsDialog = ({
                 action={
                   <Button
                     aria-label={`Remove ${member.name}`}
-                    onClick={() => onChange(collaborators.filter(({ id }) => id !== member.id))}
+                    onClick={() => handleRemove(member)}
                     shape="pill"
                     size="icon"
                     theme="ghost"

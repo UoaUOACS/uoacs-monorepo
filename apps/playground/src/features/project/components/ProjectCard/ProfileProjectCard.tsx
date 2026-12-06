@@ -98,7 +98,7 @@ export const ProfileProjectCard = ({ project, isOwner, className }: ProjectCardV
                 ))}
               </span>
               <span className={collaboratorsCount()}>
-                +{collaborators.length} collaborator{collaborators.length === 1 ? "" : "s"}
+                {collaborators.length} collaborator{collaborators.length === 1 ? "" : "s"}
               </span>
             </div>
           ) : null}

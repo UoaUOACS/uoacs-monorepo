@@ -153,10 +153,15 @@ export const getProjectsByAuthorCached = async (memberID: string) => {
   cacheLife("max")
 
   const projects = await getProjectsByAuthor(memberID)
-  // The cards show collaborators' names and pictures, so refresh when any of them change
-  const collaborators = projects.flatMap((project) => project.collaborators ?? [])
-  if (collaborators.length > 0) {
-    cacheTag(...collaborators.map((member) => CacheTags.MEMBERS.ID(member.id)))
+  // The cards show collaborators' names and pictures, so refresh when any of them change.
+  // Deduped, as a member can collaborate on several projects and Next keeps only 128 tags per call
+  const collaboratorTags = new Set(
+    projects.flatMap((project) =>
+      (project.collaborators ?? []).map((member) => CacheTags.MEMBERS.ID(member.id)),
+    ),
+  )
+  if (collaboratorTags.size > 0) {
+    cacheTag(...collaboratorTags)
   }
   return projects
 }
