@@ -6,7 +6,6 @@ import {
   type ComponentProps,
   Fragment,
   type SetStateAction,
-  Suspense,
   use,
   useRef,
   useState,
@@ -127,9 +126,7 @@ export const BlockList = withForm({
                   message="Reorder mode could not load. Go back to edit mode and try again."
                   source="BlockList"
                 >
-                  <Suspense>
-                    <ReorderBlockList focusKey={reorderKey} form={form} media={media} />
-                  </Suspense>
+                  <ReorderBlockList focusKey={reorderKey} form={form} media={media} />
                 </LoadBoundary>
               )}
               {/* Hidden, not unmounted, so the frames keep their state. Updates to them wait while
