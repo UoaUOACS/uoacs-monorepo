@@ -26,28 +26,27 @@ import type { PendingImage } from "./ImageGridBlockEditor"
 
 type ReorderModule = typeof import("./ReorderBlockList")
 
-let reorderModule: Promise<ReorderModule> | undefined
+let reorderModule: (Promise<ReorderModule> & { status?: "fulfilled" | "rejected" }) | undefined
 
-// Marked as fulfilled once loaded, so `use` reads it without suspending. `lazy` always suspends on
-// its first render, and React then holds the switch to reorder mode for about 300ms.
+// Marked with its result, so `use` reads it without suspending. `lazy` always suspends on its
+// first render, and React then holds the switch to reorder mode for about 300ms.
 const loadReorderModule = () => {
   if (reorderModule) return reorderModule
   const promise = import("./ReorderBlockList")
   promise.then(
     (mod) => Object.assign(promise, { status: "fulfilled", value: mod }),
-    // Forgets a failed load, e.g. offline, so the next open tries again
-    () => {
-      reorderModule = undefined
-    },
+    (reason) => Object.assign(promise, { status: "rejected", reason }),
   )
   reorderModule = promise
   return promise
 }
 
 /**
- * Starts loading reorder mode early, so it opens without a wait
+ * Starts loading reorder mode early, so it opens without a wait, or tries a failed load again
  */
 export const preloadReorderList = () => {
+  // A failed load stays until here, so `use` throws it to the LoadBoundary instead of retrying
+  if (reorderModule?.status === "rejected") reorderModule = undefined
   // The list's own load shows the error
   loadReorderModule().catch(() => {})
 }

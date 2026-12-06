@@ -94,6 +94,7 @@ export const ProjectEditor = ({
     // Blur first, so a text field flushes its debounced value before it unmounts
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
     setActiveKey(null)
+    preloadReorderList()
     startReorderTransition(() => {
       setReorderKey(key)
       setReordering(true)
