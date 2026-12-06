@@ -8,8 +8,6 @@ import {
   type SetStateAction,
   Suspense,
   use,
-  useEffect,
-  useEffectEvent,
   useRef,
   useState,
 } from "react"
@@ -104,13 +102,6 @@ export const BlockList = withForm({
       for (const image of pendingImages[key] ?? []) URL.revokeObjectURL(image.previewURL)
       setPending(key)([])
     }
-    // Reads the latest uploads, so leaving the editor releases the previews it still holds
-    const releaseAllPreviews = useEffectEvent(() => {
-      for (const images of Object.values(pendingImages)) {
-        for (const image of images) URL.revokeObjectURL(image.previewURL)
-      }
-    })
-    useEffect(() => () => releaseAllPreviews(), [])
 
     return (
       <form.Field mode="array" name="pageContent">
