@@ -4,6 +4,8 @@ import type { RichTextValue } from "@uoacs/shared/payload"
 import type { GalleryImage } from "@uoacs/ui"
 import { toGalleryImages } from "@uoacs/ui/utils"
 import type { z } from "zod"
+import { toMemberSummaries } from "@/features/member/helpers/toMemberSummaries"
+import type { MemberSummary } from "@/features/member/member.types"
 import type { editProjectSchema } from "@/features/project/schemas/EditProject.schema"
 import { getRelationID } from "@/lib/payload/getRelationID"
 import { Slugs } from "@/lib/payload/slugs"
@@ -37,6 +39,10 @@ export type EditProjectValues = {
   coverImage: string | null // Media ID
   pageContent: BlockValue[]
   /**
+   * The whole member, not just the ID, so the editor can show them
+   */
+  collaborators: MemberSummary[]
+  /**
    * Image grid titles by Media ID, saved as each image's alt text
    */
   imageTitles: Record<string, string>
@@ -49,6 +55,7 @@ const defaultValues: EditProjectValues = {
   website: "",
   coverImage: null,
   pageContent: [],
+  collaborators: [],
   imageTitles: {},
 }
 
@@ -101,6 +108,7 @@ export const toFormValues = (project: Project): EditProjectValues => ({
       ? { _key, id, blockType: block.blockType, content: block.content }
       : { _key, id, blockType: block.blockType, images: block.images.map(getRelationID) }
   }),
+  collaborators: toMemberSummaries(project.collaborators),
   imageTitles: Object.fromEntries(
     Object.values(toMediaLookup(project)).map((image) => [image.id, image.alt]),
   ),
@@ -128,7 +136,7 @@ export const toMediaLookup = (project: Project): MediaLookup =>
  * Sends only changed titles of images in a grid, so an old, too-long title cannot block a save.
  */
 export const toSaveInput = (
-  { pageContent, imageTitles, ...values }: EditProjectValues,
+  { pageContent, collaborators, imageTitles, ...values }: EditProjectValues,
   id?: string,
   savedTitles: EditProjectValues["imageTitles"] = {},
 ) =>
@@ -136,6 +144,7 @@ export const toSaveInput = (
     ...values,
     id,
     pageContent: pageContent.map(({ _key, ...block }) => block),
+    collaborators: collaborators.map((member) => member.id),
     imageTitles: Object.fromEntries(
       pageContent
         .flatMap((block) => (block.blockType === Slugs.Blocks.IMAGE_GRID ? block.images : []))

@@ -1,14 +1,26 @@
 import { IntentPrefetchLink, LazyImage } from "@uoacs/ui"
+import { MemberAvatar } from "@/features/member/components/MemberAvatar/MemberAvatar"
 import AwardIcon from "@/features/project/components/AwardIcon/AwardIcon"
 import { LikeButton } from "@/features/project/components/LikeButton/LikeButton"
+import { COLLABORATORS_MAX_STACKED_AVATARS } from "@/features/project/project.constants"
 import { Routes } from "@/lib/routes"
 import type { ProjectCardVariantProps } from "./ProjectCard.types"
 import { projectCardVariants } from "./ProjectCard.variants"
 import { ProjectCardMenu } from "./ProjectCardMenu"
 
 export const ProfileProjectCard = ({ project, isOwner, className }: ProjectCardVariantProps) => {
-  const { id, title, imageURL, imageFocalPoint, likes, liked, awardType, summary, awardEvent } =
-    project
+  const {
+    id,
+    title,
+    imageURL,
+    imageFocalPoint,
+    likes,
+    liked,
+    awardType,
+    summary,
+    awardEvent,
+    collaborators = [],
+  } = project
   const {
     base,
     imageWrapper,
@@ -24,6 +36,11 @@ export const ProfileProjectCard = ({ project, isOwner, className }: ProjectCardV
     awardGroup,
     awardTitle,
     awardSubtitle,
+    footer,
+    collaboratorsGroup,
+    avatarStack,
+    avatar,
+    collaboratorsCount,
   } = projectCardVariants({ variant: "profile" })
 
   return (
@@ -58,14 +75,34 @@ export const ProfileProjectCard = ({ project, isOwner, className }: ProjectCardV
             {summary ? <p className={description()}>{summary}</p> : null}
           </div>
         </IntentPrefetchLink>
-        <LikeButton
-          className={likesGroup()}
-          countClassName={likesCount()}
-          iconClassName={heartIcon()}
-          isLiked={liked}
-          likes={likes}
-          projectID={id}
-        />
+        <div className={footer()}>
+          <LikeButton
+            className={likesGroup()}
+            countClassName={likesCount()}
+            iconClassName={heartIcon()}
+            isLiked={liked}
+            likes={likes}
+            projectID={id}
+          />
+          {collaborators.length > 0 ? (
+            <div className={collaboratorsGroup()}>
+              <span className={avatarStack()}>
+                {collaborators.slice(0, COLLABORATORS_MAX_STACKED_AVATARS).map((member) => (
+                  <MemberAvatar
+                    className={avatar()}
+                    key={member.id}
+                    name={member.name}
+                    profilePictureURL={member.profilePictureURL}
+                    sizes="44px"
+                  />
+                ))}
+              </span>
+              <span className={collaboratorsCount()}>
+                {collaborators.length} collaborator{collaborators.length === 1 ? "" : "s"}
+              </span>
+            </div>
+          ) : null}
+        </div>
       </div>
 
       <ProjectCardMenu className={menu()} isOwner={isOwner} projectID={id} />
