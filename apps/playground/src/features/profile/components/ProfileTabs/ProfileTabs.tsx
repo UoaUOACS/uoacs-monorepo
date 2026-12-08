@@ -1,7 +1,7 @@
 "use client"
 
 import { getTabPanelProps, Tabs } from "@uoacs/ui"
-import { type ReactNode, useId, useState } from "react"
+import { Activity, type ReactNode, useId, useState } from "react"
 import { type ProfileTabsVariants, profileTabsVariants } from "./ProfileTabs.variants"
 
 export type ProfileTab = {
@@ -48,11 +48,11 @@ export const ProfileTabs = ({
         <div aria-hidden="true" className="h-px bg-linear-to-r from-pink-300 to-blue-400" />
       )}
       <div className={panels()}>
-        {/* All panels stay mounted so form state survives switching tabs */}
+        {/* Hidden panels keep their state (such as form input) but skip rendering work */}
         {tabs.map(({ id, content }) => (
-          <section {...getTabPanelProps(tabsId, id)} hidden={id !== selected} key={id}>
-            {content}
-          </section>
+          <Activity key={id} mode={id === selected ? "visible" : "hidden"}>
+            <section {...getTabPanelProps(tabsId, id)}>{content}</section>
+          </Activity>
         ))}
       </div>
     </div>
