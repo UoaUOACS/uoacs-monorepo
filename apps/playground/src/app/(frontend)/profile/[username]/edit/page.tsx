@@ -1,5 +1,5 @@
-import { AnimatedSuspense } from "@uoacs/ui"
-import { notFound, redirect } from "next/navigation"
+import { AnimatedSuspense, SessionUnavailable } from "@uoacs/ui"
+import { notFound } from "next/navigation"
 import type { ReactNode } from "react"
 import { redirectToLogin } from "@/features/auth/auth.helpers"
 import { editAuthMemberDetails } from "@/features/member/actions/editAuthMemberDetails"
@@ -29,7 +29,7 @@ const EditProfileContent = async ({
 
   const current = await getCurrentMember()
   if (current.status === "unauthenticated") redirectToLogin(Routes.PROFILE.EDIT(username))
-  if (current.status === "unavailable") redirect(Routes.HOME)
+  if (current.status === "unavailable") return <SessionUnavailable />
 
   const [member, authMember] = await Promise.all([
     getMemberByUsernameCached(username),
