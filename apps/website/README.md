@@ -46,7 +46,6 @@ Run with `pnpm --filter @uoacs/website <script>` or from inside `apps/website`.
 | `build` / `start` | Build and serve the production app |
 | `types:generate` | Regenerate `src/payload/payload-types.ts` and Next.js route types |
 | `types:check` | Type check with `tsc` |
-| `code:generate` | Scaffold a component with Plop (see below) |
 | `storybook` / `storybook:build` | Storybook on port 6006 (includes `@uoacs/ui` stories) |
 
 ## Structure

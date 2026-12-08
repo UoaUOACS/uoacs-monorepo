@@ -1,8 +1,9 @@
 import { EmptyState } from "@uoacs/ui"
-import { type Project, ProjectCard } from "../ProjectCard/ProjectCard"
+import type { Project } from "@/payload/payload-types"
+import { ProjectCard } from "../ProjectCard/ProjectCard"
 
 export interface ProjectGridProps {
-  projects: Project[]
+  projects: Omit<Project, "pageContent">[]
   /** IDs of the projects the signed-in member has liked, streamed in after the grid */
   likedIDs?: Promise<string[]>
 }
@@ -30,7 +31,8 @@ export const ProjectGrid = ({ projects, likedIDs }: ProjectGridProps) => {
       {projects.map((project) => (
         <ProjectCard
           key={project.id}
-          project={{ ...project, liked: liked?.then((ids) => ids.has(project.id)) }}
+          liked={liked?.then((ids) => ids.has(project.id))}
+          project={project}
         />
       ))}
     </div>

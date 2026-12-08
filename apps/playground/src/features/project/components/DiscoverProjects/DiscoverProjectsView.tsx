@@ -2,14 +2,14 @@ import { cn } from "@uoacs/ui/utils"
 import { useId } from "react"
 import { type DiscoverState, getDiscoverHref } from "@/features/project/helpers/discover"
 import { PROJECT_TABS } from "@/features/project/project.constants"
+import type { Project } from "@/payload/payload-types"
 import { PaginatedProjectGrid } from "../PaginatedProjectGrid/PaginatedProjectGrid"
-import type { Project } from "../ProjectCard/ProjectCard"
 import { ProjectSortDropdown } from "../ProjectSortDropdown/ProjectSortDropdown"
 import { ProjectTabs } from "../ProjectTabs/ProjectTabs"
 import { discoverProjectsVariants } from "./DiscoverProjects.variants"
 
 interface DiscoverProjectsViewProps extends DiscoverState {
-  projects: Project[]
+  projects: Omit<Project, "pageContent">[]
   /** IDs of the projects the signed-in member has liked, streamed in after the grid */
   likedIDs?: Promise<string[]>
   totalPages: number

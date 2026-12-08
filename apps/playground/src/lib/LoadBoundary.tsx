@@ -31,7 +31,7 @@ export class LoadBoundary extends Component<LoadBoundaryProps, { failed: boolean
   render() {
     if (this.state.failed) {
       return (
-        <p className="text-red-600 text-sm" role="alert">
+        <p className="text-sm text-red-600" role="alert">
           {this.props.message}
         </p>
       )

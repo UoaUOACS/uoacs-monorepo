@@ -1,34 +1,22 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { mocked } from "storybook/test"
 import { getCurrentMember } from "@/features/member/member.queries"
-import { mockMemberSummaries } from "@/features/member/mocks/MemberSummary.mock"
-import type { Member } from "@/payload/payload-types"
-import { type Project, ProjectCard } from "./ProjectCard"
-
-const AUTHOR_ID = "author-1"
+import { mockMember } from "@/features/profile/mocks/Member.mock"
+import {
+  mockProject,
+  mockProjectCollaborators,
+  mockProjectCoverImage,
+  mockProjectNoImage,
+} from "@/features/project/mocks/Project.mock"
+import type { Member, Project } from "@/payload/payload-types"
+import { ProjectCard } from "./ProjectCard"
 
 // Signs the project's author in, which shows the owner's actions menu
 const signInAsAuthor = () => {
   mocked(getCurrentMember).mockResolvedValue({
     status: "authenticated",
-    member: { id: AUTHOR_ID } as Member,
+    member: { id: mockMember.id } as Member,
   })
-}
-
-const mockProjectWithImage: Project = {
-  id: "1",
-  title: "Project Playground",
-  imageURL: "https://placehold.co/400x300",
-  authorID: AUTHOR_ID,
-  authorName: "Name Of Author",
-  likes: 1000,
-}
-
-const mockProjectNoImage: Project = {
-  id: "2",
-  title: "Events Hub",
-  authorName: "Jane Smith",
-  likes: 1000,
 }
 
 const meta = {
@@ -53,27 +41,28 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
   args: {
-    project: mockProjectWithImage,
+    project: mockProject,
   },
 }
 
 export const Liked: Story = {
   args: {
-    project: { ...mockProjectWithImage, liked: true },
+    project: mockProject,
+    liked: true,
   },
 }
 
 export const WithAward: Story = {
   name: "With award",
   args: {
-    project: { ...mockProjectWithImage, awardType: "Best Design" },
+    project: { ...mockProject, awardType: "Best Design" },
   },
 }
 
 export const Owner: Story = {
   name: "Owner (actions menu on hover)",
   beforeEach: signInAsAuthor,
-  args: { project: mockProjectWithImage },
+  args: { project: mockProject },
 }
 
 export const NoImage: Story = {
@@ -94,11 +83,9 @@ export const LongAuthorName: Story = {
   name: "Long author name",
   args: {
     project: {
-      id: "3",
-      title: "Design Systems Workshop",
-      imageURL: "https://placehold.co/400x300",
-      authorName: "A Very Long Author Name That Should Truncate Nicely",
-      likes: 1000,
+      ...mockProject,
+      name: "Design Systems Workshop",
+      author: { ...mockMember, username: "a-very-long-author-name-that-should-truncate-nicely" },
       awardType: "Best Design",
     },
   },
@@ -108,17 +95,15 @@ export const LongTitle: Story = {
   name: "Long title",
   args: {
     project: {
-      id: "4",
-      title: "A Very Long Project Title That Might Wrap Onto Several Lines Over The Image",
-      imageURL: "https://placehold.co/400x300",
-      authorName: "Name Of Author",
-      likes: 31415,
+      ...mockProject,
+      name: "A Very Long Project Title That Might Wrap Onto Several Lines Over The Image",
+      likeCount: 31415,
     },
   },
 }
 
 const mockProfileProject: Project = {
-  ...mockProjectWithImage,
+  ...mockProject,
   summary: "A playground where UOACS members can showcase and discover projects.",
   awardType: "Most Creative",
   awardEvent: "UOACS x DEV Hackathon 2026",
@@ -153,7 +138,10 @@ export const ProfileNoImage: Story = {
   name: "Profile no image",
   parameters: { layout: "padded" },
   decorators: profileDecorators,
-  args: { variant: "profile", project: { ...mockProfileProject, imageURL: undefined } },
+  args: {
+    variant: "profile",
+    project: { ...mockProfileProject, coverImage: mockProjectCoverImage.id },
+  },
 }
 
 export const ProfileNoImageOwner: Story = {
@@ -161,7 +149,10 @@ export const ProfileNoImageOwner: Story = {
   parameters: { layout: "padded" },
   decorators: profileDecorators,
   beforeEach: signInAsAuthor,
-  args: { variant: "profile", project: { ...mockProfileProject, imageURL: undefined } },
+  args: {
+    variant: "profile",
+    project: { ...mockProfileProject, coverImage: mockProjectCoverImage.id },
+  },
 }
 
 export const ProfileWithCollaborators: Story = {
@@ -170,7 +161,7 @@ export const ProfileWithCollaborators: Story = {
   decorators: profileDecorators,
   args: {
     variant: "profile",
-    project: { ...mockProfileProject, collaborators: mockMemberSummaries.slice(0, 5) },
+    project: { ...mockProfileProject, collaborators: mockProjectCollaborators.slice(0, 5) },
   },
 }
 
@@ -180,7 +171,7 @@ export const ProfileOneCollaborator: Story = {
   decorators: profileDecorators,
   args: {
     variant: "profile",
-    project: { ...mockProfileProject, collaborators: mockMemberSummaries.slice(0, 1) },
+    project: { ...mockProfileProject, collaborators: mockProjectCollaborators.slice(0, 1) },
   },
 }
 
@@ -202,7 +193,7 @@ export const ProfileLongTitle: Story = {
     variant: "profile",
     project: {
       ...mockProfileProject,
-      title: "A Very Long Project Title That Might Wrap Onto Several Lines Beside The Image",
+      name: "A Very Long Project Title That Might Wrap Onto Several Lines Beside The Image",
     },
   },
 }
