@@ -61,7 +61,7 @@ export async function editMember(input: unknown): Promise<EditMemberResult> {
     return { ok: false, error: "server" }
   }
 
-  if (newUsername) redirect(`${Routes.PROFILE.USERNAME(newUsername)}/edit`)
+  if (newUsername) redirect(`${Routes.PROFILE.EDIT(newUsername)}/edit`)
 
   return { ok: true }
 }
