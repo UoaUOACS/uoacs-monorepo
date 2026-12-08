@@ -1,3 +1,4 @@
+import { AnimatedSuspense } from "@uoacs/ui"
 import { notFound, redirect } from "next/navigation"
 import type { ReactNode } from "react"
 import { redirectToLogin } from "@/features/auth/auth.helpers"
@@ -21,9 +22,9 @@ const EditProfileSection = ({ label, children }: { label: string; children: Reac
   </div>
 )
 
-export default async function EditProfilePage({
+const EditProfileContent = async ({
   params,
-}: Pick<PageProps<"/profile/[username]/edit">, "params">) {
+}: Pick<PageProps<"/profile/[username]/edit">, "params">) => {
   const { username } = await params
 
   const current = await getCurrentMember()
@@ -61,5 +62,14 @@ export default async function EditProfilePage({
         },
       ]}
     />
+  )
+}
+
+export default function EditProfilePage({ params }: PageProps<"/profile/[username]/edit">) {
+  // Fills the screen while the page loads so the footer doesn't jump
+  return (
+    <AnimatedSuspense fallback={<div className="min-h-screen" />}>
+      <EditProfileContent params={params} />
+    </AnimatedSuspense>
   )
 }

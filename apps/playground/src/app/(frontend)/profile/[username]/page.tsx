@@ -1,12 +1,11 @@
+import { AnimatedSuspense } from "@uoacs/ui"
 import { notFound } from "next/navigation"
 import { getMemberByUsernameCached } from "@/features/member/member.queries"
 import { ProfileAbout } from "@/features/profile/components/ProfileAbout/ProfileAbout"
 import { ProfileProjects } from "@/features/profile/components/ProfileProjects/ProfileProjects"
 import { ProfileTabs } from "@/features/profile/components/ProfileTabs/ProfileTabs"
 
-export default async function ProfilePage({
-  params,
-}: Pick<PageProps<"/profile/[username]">, "params">) {
+const ProfileContent = async ({ params }: Pick<PageProps<"/profile/[username]">, "params">) => {
   const { username } = await params
 
   const member = await getMemberByUsernameCached(username)
@@ -23,5 +22,14 @@ export default async function ProfilePage({
         },
       ]}
     />
+  )
+}
+
+export default function ProfilePage({ params }: PageProps<"/profile/[username]">) {
+  // Fills the screen while the page loads so the footer doesn't jump
+  return (
+    <AnimatedSuspense fallback={<div className="min-h-screen" />}>
+      <ProfileContent params={params} />
+    </AnimatedSuspense>
   )
 }

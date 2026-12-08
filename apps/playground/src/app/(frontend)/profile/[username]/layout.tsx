@@ -25,8 +25,7 @@ export default function ProfileLayout({
         <ProfileHeaderLoader params={params} />
       </AnimatedSuspense>
 
-      {/* Fills the screen while a page loads so the footer doesn't jump */}
-      <AnimatedSuspense fallback={<div className="min-h-screen" />}>{children}</AnimatedSuspense>
+      {children}
     </div>
   )
 }
