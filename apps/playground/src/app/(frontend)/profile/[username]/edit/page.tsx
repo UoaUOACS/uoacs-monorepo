@@ -35,8 +35,7 @@ export default async function EditProfilePage({
     getCurrentAuthMember(),
   ])
 
-  if (!member || current.member.id !== member.id) notFound()
-  if (!authMember) notFound()
+  if (!member || current.member.id !== member.id || !authMember) notFound()
 
   return (
     <ProfileTabs
