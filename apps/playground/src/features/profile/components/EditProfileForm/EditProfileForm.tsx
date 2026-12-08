@@ -5,6 +5,7 @@ import { revalidateLogic } from "@tanstack/react-form"
 import { Button, Select } from "@uoacs/ui"
 import { toast } from "@uoacs/ui/toast"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { useRef, useState } from "react"
 import { type EditMemberResult, editMember } from "@/features/member/actions/editMember"
 import { uploadProfilePicture } from "@/features/member/actions/uploadProfilePicture"
@@ -46,6 +47,7 @@ export interface EditProfileFormProps {
  * The "Edit Profile" form for the member's playground profile
  */
 export const EditProfileForm = ({ member }: EditProfileFormProps) => {
+  const router = useRouter()
   const pictureInput = useRef<HTMLInputElement>(null)
   // Remounts the upload field on Remove, as it keeps showing the picture it uploaded
   const [pictureKey, setPictureKey] = useState(0)
@@ -74,11 +76,9 @@ export const EditProfileForm = ({ member }: EditProfileFormProps) => {
           return
         }
         toast.success({ description: "Profile updated" })
+        // The old username's edit page no longer exists
+        if (value.username !== member.username) router.replace(Routes.PROFILE.EDIT(value.username))
       } catch (error) {
-        if (error instanceof Error && error.message === "NEXT_REDIRECT") {
-          toast.success({ description: "Profile updated" })
-          return
-        }
         console.error("[EditProfileForm] Failed to save the profile", { error })
         toast.error({ description: SAVE_ERROR_MESSAGES.server })
       }
