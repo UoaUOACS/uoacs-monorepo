@@ -158,7 +158,7 @@ export const Tabs = <TValue extends string>({
   return (
     <div
       aria-label={ariaLabel}
-      aria-orientation={orientation ?? undefined}
+      aria-orientation={orientation}
       className={cn(list(), className)}
       role="tablist"
     >
