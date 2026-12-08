@@ -10,6 +10,7 @@ import {
   ProjectHeaderSkeleton,
 } from "@/features/project/components/ProjectHeader/ProjectHeader"
 import { ProjectHeaderActions } from "@/features/project/components/ProjectHeader/ProjectHeaderActions"
+import { ProjectLinks } from "@/features/project/components/ProjectLinks/ProjectLinks"
 import { getProjectByIDCached } from "@/features/project/project.queries"
 
 const LAYOUT_CLASS_NAME = "flex w-full flex-col gap-10 md:gap-14"
@@ -29,10 +30,15 @@ const ProjectContent = async ({ params }: Pick<PageProps<"/projects/[id]">, "par
         }
         project={project}
       />
-      <div className="flex flex-col gap-8">
-        {project.pageContent.map((block, index) => (
-          <BlockView block={block} key={block.id ?? index} />
-        ))}
+      {/* Links first, so they come before the content for keyboard users too. Reversed to sit on
+          the right from md up. */}
+      <div className="flex flex-col gap-8 md:flex-row-reverse md:items-start">
+        <ProjectLinks project={project} />
+        <div className="flex min-w-0 flex-1 flex-col gap-8">
+          {project.pageContent.map((block, index) => (
+            <BlockView block={block} key={block.id ?? index} />
+          ))}
+        </div>
       </div>
       <ProjectCollaborators collaborators={toMemberSummaries(project.collaborators)} />
     </article>

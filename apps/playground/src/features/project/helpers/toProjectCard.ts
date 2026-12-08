@@ -12,7 +12,7 @@ import type { Project } from "@/payload/payload-types"
  */
 export const toProjectCard = (
   project: Pick<Project, "id" | "name" | "author" | "coverImage" | "likeCount"> &
-    Partial<Pick<Project, "summary" | "collaborators">>,
+    Partial<Pick<Project, "summary" | "collaborators" | "awardType" | "awardEvent">>,
 ): ProjectCardData => ({
   id: project.id,
   title: project.name,
@@ -28,4 +28,6 @@ export const toProjectCard = (
   likes: project.likeCount ?? 0,
   summary: project.summary,
   collaborators: toMemberSummaries(project.collaborators),
+  awardType: project.awardType ?? undefined,
+  awardEvent: project.awardEvent ?? undefined,
 })
