@@ -2,6 +2,7 @@
 
 import { EllipsisHorizontalIcon } from "@heroicons/react/24/outline"
 import { Button, Dropdown } from "@uoacs/ui"
+import { cn } from "@uoacs/ui/utils"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { DeleteProjectDialog } from "@/features/project/components/DeleteProjectDialog/DeleteProjectDialog"
@@ -9,8 +10,13 @@ import { projectFormOptions } from "@/features/project/editor/projectForm.option
 import { withForm } from "@/lib/form/useAppForm"
 import { Routes } from "@/lib/routes"
 
+const group = "flex items-center gap-x-1 sm:gap-x-4"
+
+export type EditorMode = "edit" | "reorder"
+
 /**
- * Sticky actions above the editor: preview, discard, save, the save error, and a menu with delete
+ * Sticky actions above the editor: the editor mode, discard,
+ * save, the save error, and a menu with delete
  */
 export const ProjectEditorToolbar = withForm({
   ...projectFormOptions,
@@ -23,13 +29,20 @@ export const ProjectEditorToolbar = withForm({
      * The last failed save's summary, until the next save
      */
     error: undefined as string | undefined,
+    mode: "edit" as EditorMode,
+    onModeChange: (_mode: EditorMode) => {},
   },
-  render: function Render({ form, projectID, error }) {
+  render: function Render({ form, projectID, error, mode, onModeChange }) {
     const router = useRouter()
     const [deleteOpen, setDeleteOpen] = useState(false)
 
     return (
-      <div className="sticky top-0 z-40 flex flex-wrap items-center justify-end gap-x-1 gap-y-2 bg-white py-3 sm:gap-x-4">
+      <div
+        className={cn(
+          group,
+          "sticky top-0 z-40 flex-wrap-reverse justify-end gap-y-2 bg-white py-3",
+        )}
+      >
         {error && (
           <form.Subscribe
             selector={(state) =>
@@ -44,57 +57,81 @@ export const ProjectEditorToolbar = withForm({
             )}
           </form.Subscribe>
         )}
-        {/* Preview mode comes with the reorder and preview work */}
-        <Button className="disabled:text-gray-400 max-sm:px-2" disabled theme="ghost">
-          Preview
-        </Button>
-        <Button
-          className="max-sm:px-2"
-          // Client navigation, so the unsaved changes warning does not show
-          onClick={() =>
-            router.push(projectID ? Routes.PROJECTS.ID(projectID) : Routes.PROFILE.ROOT)
-          }
-          theme="ghost"
-        >
-          {/* One span, as the button spaces out its children */}
-          <span>
-            Discard<span className="max-sm:hidden"> Changes</span>
-          </span>
-        </Button>
-        <form.SubmitButton theme="dark">
-          <span>
-            {projectID ? "Update" : "Create"}
-            <span className="max-sm:hidden"> Project</span>
-          </span>
-        </form.SubmitButton>
-        {projectID && (
-          <>
-            <Dropdown
-              label={<span className="sr-only">More actions</span>}
-              options={[
-                {
-                  label: "Delete project",
-                  onClick: () => setDeleteOpen(true),
-                  theme: "ghost",
-                  className: "w-full text-red-600",
-                },
-              ]}
-              popoverClassName="items-stretch gap-0 rounded-lg border border-gray-200 bg-white p-1 shadow-md"
-              shape="pill"
-              size="icon"
-              theme="ghost"
-              trigger={{
-                triggerClassName: "size-8 sm:size-10",
-                triggerIcon: <EllipsisHorizontalIcon aria-hidden className="size-5 sm:size-6" />,
-              }}
-            />
-            <DeleteProjectDialog
-              onClose={() => setDeleteOpen(false)}
-              open={deleteOpen}
-              projectID={projectID}
-            />
-          </>
-        )}
+        <form.Subscribe selector={(state) => state.values.pageContent.length}>
+          {(blockCount) => (
+            <fieldset aria-label="Editor mode" className="flex rounded-sm bg-gray-100">
+              <Button
+                aria-pressed={mode === "edit"}
+                onClick={() => onModeChange("edit")}
+                theme={mode === "edit" ? "dark" : "ghost"}
+              >
+                Edit
+              </Button>
+              <Button
+                aria-pressed={mode === "reorder"}
+                className="disabled:text-gray-400"
+                disabled={blockCount < 2}
+                onClick={() => onModeChange("reorder")}
+                theme={mode === "reorder" ? "dark" : "ghost"}
+              >
+                Reorder
+              </Button>
+              {/* Preview mode comes with the preview work */}
+              <Button disabled theme="ghost">
+                Preview
+              </Button>
+            </fieldset>
+          )}
+        </form.Subscribe>
+        <div className={group}>
+          <Button
+            className="max-sm:px-2"
+            // Client navigation, so the unsaved changes warning does not show
+            onClick={() =>
+              router.push(projectID ? Routes.PROJECTS.ID(projectID) : Routes.PROFILE.ROOT)
+            }
+            theme="ghost"
+          >
+            {/* One span, as the button spaces out its children */}
+            <span>
+              Discard<span className="max-sm:hidden"> Changes</span>
+            </span>
+          </Button>
+          <form.SubmitButton theme="dark">
+            <span>
+              {projectID ? "Update" : "Create"}
+              <span className="max-sm:hidden"> Project</span>
+            </span>
+          </form.SubmitButton>
+          {projectID && (
+            <>
+              <Dropdown
+                label={<span className="sr-only">More actions</span>}
+                options={[
+                  {
+                    label: "Delete project",
+                    onClick: () => setDeleteOpen(true),
+                    theme: "ghost",
+                    className: "w-full text-red-600",
+                  },
+                ]}
+                popoverClassName="items-stretch gap-0 rounded-lg border border-gray-200 bg-white p-1 shadow-md"
+                shape="pill"
+                size="icon"
+                theme="ghost"
+                trigger={{
+                  triggerClassName: "size-8 sm:size-10",
+                  triggerIcon: <EllipsisHorizontalIcon aria-hidden className="size-5 sm:size-6" />,
+                }}
+              />
+              <DeleteProjectDialog
+                onClose={() => setDeleteOpen(false)}
+                open={deleteOpen}
+                projectID={projectID}
+              />
+            </>
+          )}
+        </div>
       </div>
     )
   },

@@ -56,7 +56,7 @@ export const ImageGridBlockEditor = withForm({
     media: {} as MediaLookup,
     onUpload: (_image: GalleryImage) => {},
     /**
-     * Uploads that are running or failed. Held by the frame, as they outlive this editor.
+     * Uploads that are running or failed. Held by the block list, as they outlive this editor.
      */
     pending: [] as PendingImage[],
     setPending: (() => {}) as Dispatch<SetStateAction<PendingImage[]>>,
