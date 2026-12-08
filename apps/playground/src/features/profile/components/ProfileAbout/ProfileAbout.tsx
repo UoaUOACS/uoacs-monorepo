@@ -20,11 +20,11 @@ type AboutSection = {
 }
 
 /**
- * The profile's "About" tab: the member's major, biography, languages and
+ * The profile's "About" tab: the member's biography, languages and
  * skills as `// LABEL` sections. All sections render no matter what — empty
  * ones show a muted N/A. Presentational only.
  */
-export const ProfileAbout = ({ /* major, */ biography, skills, className }: ProfileAboutProps) => {
+export const ProfileAbout = ({ biography, skills, className }: ProfileAboutProps) => {
   const { root, section, paragraph, placeholder, list } = profileAboutVariants()
 
   const sections: AboutSection[] = [
