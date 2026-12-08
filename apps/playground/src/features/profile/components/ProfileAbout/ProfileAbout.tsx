@@ -6,8 +6,6 @@ import { SectionLabel } from "./SectionLabel/SectionLabel"
 export interface ProfileAboutProps extends ProfileAboutVariants {
   /** The member's biography (`Member.bio`), rendered as written. */
   biography?: string | null
-  /** The member's languages. No data source exists yet; shows N/A until provided. */
-  languages?: readonly string[]
   /** The member's skills (`Member.skills`). */
   skills?: readonly string[]
   className?: string
