@@ -1,6 +1,6 @@
 import { IntentPrefetchLink, LazyImage } from "@uoacs/ui"
-import { toMemberSummaries } from "@/features/member/helpers/toMemberSummaries"
 import { MemberAvatar } from "@/features/member/components/MemberAvatar/MemberAvatar"
+import { toMemberSummaries } from "@/features/member/helpers/toMemberSummaries"
 import AwardIcon from "@/features/project/components/AwardIcon/AwardIcon"
 import { LikeButton } from "@/features/project/components/LikeButton/LikeButton"
 import { COLLABORATORS_MAX_STACKED_AVATARS } from "@/features/project/project.constants"
