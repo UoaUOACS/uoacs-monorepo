@@ -89,7 +89,7 @@ export const getCurrentAuthMember = cache(async (): Promise<AuthMember | null> =
   })
   if (response.status === 401 || response.status === 404) return null
   if (!response.ok) {
-    throw new Error(`[getAuthMember] Auth service answered with ${response.status}`)
+    throw new Error(`[getCurrentAuthMember] Auth service answered with ${response.status}`)
   }
   return memberResponseSchema.parse(await response.json())
 })
