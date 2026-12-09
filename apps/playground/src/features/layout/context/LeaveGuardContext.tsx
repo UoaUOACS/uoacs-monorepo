@@ -1,20 +1,25 @@
 "use client"
 
-import { createContext, type ReactNode, useContext, useRef } from "react"
+import { createContext, type ReactNode, useContext, useRef, useState } from "react"
 
 /**
- * Takes over a leave, for example to run it once the user confirms
+ * Rejects if the page did not leave
  */
-type LeaveInterceptor = (leave: () => void) => void
+export type Leave = () => void | Promise<void>
+
+/**
+ * Gets a leave in place of running it, for example to run it once the user confirms
+ */
+type LeaveInterceptor = (leave: Leave) => void
 
 interface LeaveGuard {
   /**
-   * Runs `leave`, or passes it to the page's interceptor. For leaving through an action, such as
-   * signing out, which a page can't see as a navigation.
+   * Runs `leave`, or gives it to the page's interceptor. For actions, such as signing out, that a
+   * page can't see as a navigation.
    */
-  requestLeave: (leave: () => void) => void
+  requestLeave: (leave: Leave) => void
   /**
-   * Returns a function that removes the interceptor
+   * Replaces the current interceptor. The returned function removes it only if it is still current.
    */
   interceptLeave: (interceptor: LeaveInterceptor) => () => void
 }
@@ -30,11 +35,11 @@ export function useLeaveGuard(): LeaveGuard {
 export const LeaveGuardProvider = ({ children }: { children: ReactNode }) => {
   // A ref, as a change of interceptor needs no render
   const interceptorRef = useRef<LeaveInterceptor>(undefined)
-
-  const leaveGuard: LeaveGuard = {
+  // Made once, as a new value would rerun the guard's effect and close its dialog
+  const [leaveGuard] = useState<LeaveGuard>(() => ({
     requestLeave: (leave) => {
       if (interceptorRef.current) interceptorRef.current(leave)
-      else leave()
+      else void leave()
     },
     interceptLeave: (interceptor) => {
       interceptorRef.current = interceptor
@@ -42,7 +47,7 @@ export const LeaveGuardProvider = ({ children }: { children: ReactNode }) => {
         if (interceptorRef.current === interceptor) interceptorRef.current = undefined
       }
     },
-  }
+  }))
 
   return <LeaveGuardContext.Provider value={leaveGuard}>{children}</LeaveGuardContext.Provider>
 }

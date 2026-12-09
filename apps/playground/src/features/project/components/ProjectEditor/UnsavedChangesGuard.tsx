@@ -3,19 +3,18 @@
 import { Button, Dialog } from "@uoacs/ui"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
-import { useLeaveGuard } from "@/features/layout/context/LeaveGuardContext"
+import { type Leave, useLeaveGuard } from "@/features/layout/context/LeaveGuardContext"
 
 interface UnsavedChangesGuardProps {
   hasUnsavedChanges: boolean
 }
 
-type PendingNavigation = { href: string } | { historyKey: string } | { leave: () => void }
+type PendingNavigation = { href: string } | { historyKey: string } | { leave: Leave }
 
 /**
- * Asks before a link click, a back or forward within the app, or an action passed to the leave
- * guard's `requestLeave` leaves the page with unsaved changes. The browser asks before a reload, a
- * closed tab or a link to another site. Back and forward go unguarded in browsers without the
- * Navigation API.
+ * Asks before a same-site link, a back or forward, or a `requestLeave` action loses unsaved
+ * changes. `beforeunload` covers a reload, a closed tab and other sites. Back and forward go
+ * unguarded without the Navigation API, and so does a `router.push` from code.
  */
 export const UnsavedChangesGuard = ({ hasUnsavedChanges }: UnsavedChangesGuardProps) => {
   const router = useRouter()
@@ -29,8 +28,7 @@ export const UnsavedChangesGuard = ({ hasUnsavedChanges }: UnsavedChangesGuardPr
       // A confirmed action, such as signing out, can unload the page
       if (!isLeavingConfirmedRef.current) event.preventDefault()
     }
-    // Captured on the window, so it runs before `Link`, which runs its `onClick` but skips the
-    // navigation of a prevented click
+    // Captured, so it runs before `Link`, which skips the navigation of a prevented click
     const interceptLink = (event: MouseEvent) => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
         return
@@ -44,7 +42,7 @@ export const UnsavedChangesGuard = ({ hasUnsavedChanges }: UnsavedChangesGuardPr
         return
       }
       const url = new URL(link.href)
-      // Other sites leave through `beforeunload`, and in-page anchors keep the changes
+      // Other sites leave through `beforeunload`, and links to this page keep the changes
       if (url.origin !== location.origin) return
       if (url.pathname === location.pathname && url.search === location.search) return
       event.preventDefault()
@@ -54,8 +52,7 @@ export const UnsavedChangesGuard = ({ hasUnsavedChanges }: UnsavedChangesGuardPr
     // Only traversals within this document can be cancelled; the rest leave through `beforeunload`
     const interceptTraversal = (event: NavigateEvent) => {
       if (event.navigationType !== "traverse") return
-      // The browser can't cancel a second traversal without new user interaction, so the page
-      // leaves and an open dialog no longer applies
+      // Without user activation since the last cancel, the route changes, so close the dialog
       if (!event.cancelable) {
         setPendingNavigation(undefined)
         return
@@ -77,7 +74,7 @@ export const UnsavedChangesGuard = ({ hasUnsavedChanges }: UnsavedChangesGuardPr
       removeLeaveInterceptor()
       if ("navigation" in window)
         window.navigation.removeEventListener("navigate", interceptTraversal)
-      // The page state is kept when the route is hidden, so clear what would reopen on return
+      // A hidden route keeps its state, so clear the dialog to stop it reopening on return
       setPendingNavigation(undefined)
       isLeavingConfirmedRef.current = false
     }
@@ -89,10 +86,16 @@ export const UnsavedChangesGuard = ({ hasUnsavedChanges }: UnsavedChangesGuardPr
       router.push(pendingNavigation.href)
     } else if ("leave" in pendingNavigation) {
       isLeavingConfirmedRef.current = true
-      pendingNavigation.leave()
+      Promise.resolve(pendingNavigation.leave()).catch((error: unknown) => {
+        // The page stays, so it needs the guard again
+        isLeavingConfirmedRef.current = false
+        throw error
+      })
     } else {
       isLeavingConfirmedRef.current = true
-      window.navigation.traverseTo(pendingNavigation.historyKey)
+      window.navigation.traverseTo(pendingNavigation.historyKey).finished?.catch(() => {
+        isLeavingConfirmedRef.current = false
+      })
     }
     setPendingNavigation(undefined)
   }
