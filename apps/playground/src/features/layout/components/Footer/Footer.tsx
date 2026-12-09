@@ -69,7 +69,6 @@ export const Footer = ({ links }: FooterProps) => {
           alt=""
           className="-mb-16 size-48 md:-mb-20 md:size-64"
           height={356}
-          priority
           src="/footer-mascot.png"
           width={356}
         />

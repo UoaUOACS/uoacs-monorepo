@@ -5,7 +5,7 @@ import { Routes } from "@/lib/routes"
 
 export const HeroSection = () => {
   return (
-    <div className="mx-auto flex h-[calc(100dvh-var(--navbar-height,100px)-2.25rem)] w-full max-w-full flex-col items-center justify-center gap-0 px-2 text-left md:gap-0 md:px-0 lg:flex-row">
+    <div className="mx-auto flex min-h-[calc(100dvh-88px)] w-full max-w-full flex-col items-center justify-center gap-0 px-2 text-left md:gap-0 md:px-0 lg:flex-row">
       <div className="z-10 mx-auto flex w-min max-w-full flex-col items-start gap-3">
         <div className="flex w-max max-w-full flex-row items-start justify-start font-cartograph whitespace-nowrap sm:gap-2">
           <Heading className="pr-4 font-cartograph font-bold tracking-[-10%]" h={2}>
@@ -70,10 +70,10 @@ export const HeroSection = () => {
         </div>
       </div>
 
-      <div className="pointer-events-none relative hidden h-full w-fit shrink-0 lg:flex">
+      <div className="pointer-events-none relative ml-auto hidden shrink-0 items-center justify-end lg:flex">
         <Image
           alt=""
-          className="h-full w-auto object-contain"
+          className="h-auto max-h-[calc(100dvh-88px)] w-auto object-contain object-right"
           height={889}
           loading="eager"
           preload
