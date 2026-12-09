@@ -9,7 +9,7 @@ import { ProjectSortDropdown } from "../ProjectSortDropdown/ProjectSortDropdown"
 import { discoverProjectsVariants } from "./DiscoverProjects.variants"
 
 interface DiscoverProjectsViewProps extends Omit<DiscoverState, "tab"> {
-  projects: Project[]
+  projects: Omit<Project, "pageContent">[]
   /** IDs of the projects the signed-in member has liked, streamed in after the grid */
   likedIDs?: Promise<string[]>
   totalPages: number

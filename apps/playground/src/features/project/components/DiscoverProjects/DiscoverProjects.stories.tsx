@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { PROJECTS_PER_PAGE } from "@/features/project/project.constants"
-import { ProjectSort, ProjectTab } from "@/features/project/types/enums"
+import { ProjectSort } from "@/features/project/types/enums"
 import type { Project } from "../ProjectCard/ProjectCard"
 import { DiscoverProjectsSkeleton } from "./DiscoverProjectsSkeleton"
 import { DiscoverProjectsView } from "./DiscoverProjectsView"
@@ -20,7 +20,6 @@ const meta = {
     layout: "padded",
   },
   args: {
-    tab: ProjectTab.DISCOVER,
     sort: ProjectSort.RECENT,
     page: 1,
     totalPages: 12,
@@ -28,7 +27,6 @@ const meta = {
   },
   argTypes: {
     sort: { control: "select", options: Object.values(ProjectSort) },
-    tab: { control: false },
     projects: { control: false },
   },
 } satisfies Meta<typeof DiscoverProjectsView>
