@@ -181,7 +181,7 @@ export interface Project {
   name: string;
   summary: string;
   author: string | Member;
-  collaborators?: string[] | null;
+  collaborators?: (string | Member)[] | null;
   github?: string | null;
   website?: string | null;
   coverImage: string | ProjectMedia;

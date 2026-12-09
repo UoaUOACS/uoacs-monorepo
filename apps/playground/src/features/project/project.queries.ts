@@ -2,9 +2,7 @@ import { cacheLife, cacheTag } from "next/cache"
 import { connection } from "next/server"
 import type { Where } from "payload"
 import { getCurrentMember } from "@/features/member/member.queries"
-import type { Project as ProjectCardData } from "@/features/project/components/ProjectCard/ProjectCard"
 import type { DiscoverState } from "@/features/project/helpers/discover"
-import { toProjectCard } from "@/features/project/helpers/toProjectCard"
 import {
   PROJECT_SORT_OPTIONS,
   PROJECT_TABS,
@@ -16,24 +14,17 @@ import { CacheTags } from "@/lib/cache"
 import { Slugs } from "@/lib/payload"
 import { getPayloadClient } from "@/lib/payload/getPayloadClient"
 import { getRelationID } from "@/lib/payload/getRelationID"
-import type { Project } from "@/payload/payload-types"
+import type { Member, Project } from "@/payload/payload-types"
 import type { SearchState } from "../search/helpers/search"
 
 export interface ProjectsPage {
-  projects: ProjectCardData[]
+  projects: Omit<Project, "pageContent">[]
   totalPages: number
 }
 
-// Card fields only, with just the author's username
+// Cards skip the page content and only show the author's username
 const projectCardQuery = {
-  select: {
-    name: true,
-    author: true,
-    coverImage: true,
-    likeCount: true,
-    awardType: true,
-    awardEvent: true,
-  },
+  select: { pageContent: false },
   populate: { [Slugs.Collections.MEMBER]: { username: true } },
 } as const
 
@@ -55,7 +46,7 @@ const findProjects = async ({ where, sort, page }: FindProjectsArgs): Promise<Pr
     depth: 1,
     ...projectCardQuery,
   })
-  return { projects: docs.map(toProjectCard), totalPages }
+  return { projects: docs, totalPages }
 }
 
 export const getProjectsCached = async (state: DiscoverState) => {
@@ -67,7 +58,11 @@ export const getProjectsCached = async (state: DiscoverState) => {
 }
 
 export const getProjects = ({ tab, sort, page }: DiscoverState) =>
-  findProjects({ where: PROJECT_TABS.find((option) => option.value === tab)?.where, sort, page })
+  findProjects({
+    where: PROJECT_TABS.find((option) => option.value === tab)?.where,
+    sort,
+    page,
+  })
 
 /**
  * Not cached: open-ended queries rarely repeat, so caching them would only evict useful entries.
@@ -76,7 +71,11 @@ export const searchProjects = async ({ q, sort, page }: SearchState) => {
   // Payload reads the current time in find, so wait for a real request instead of prerendering
   await connection()
 
-  return findProjects({ where: q ? { name: { contains: q } } : undefined, sort, page })
+  return findProjects({
+    where: q ? { name: { contains: q } } : undefined,
+    sort,
+    page,
+  })
 }
 
 export const getProjectByID = async (id: string) => {
@@ -111,7 +110,12 @@ export const getProjectByIDCached = async (id: string) => {
   cacheLife("max")
   const project = await getProjectByID(id)
   if (!project) return null
-  cacheTag(CacheTags.MEMBERS.ID(getRelationID(project.author)))
+  // Collaborators show with their names and pictures thus refresh when any of them change
+  cacheTag(
+    ...[project.author, ...(project.collaborators ?? [])].map((member) =>
+      CacheTags.MEMBERS.ID(getRelationID(member)),
+    ),
+  )
   return project
 }
 
@@ -122,12 +126,19 @@ export const getProjectsByAuthor = async (memberID: string) => {
     where: { author: { equals: memberID } },
     sort: "-createdAt",
     pagination: false,
-    depth: 1,
+    // 2 so the collaborators' profile pictures are populated too
+    depth: 2,
     ...projectCardQuery,
-    // The profile card also shows the summary
-    select: { ...projectCardQuery.select, summary: true },
+    populate: {
+      [Slugs.Collections.MEMBER]: {
+        username: true,
+        firstName: true,
+        lastName: true,
+        profilePicture: true,
+      },
+    },
   })
-  return docs.map(toProjectCard)
+  return docs
 }
 
 /**
@@ -138,12 +149,23 @@ export const getProjectsByAuthorCached = async (memberID: string) => {
   cacheTag(CacheTags.PROJECTS.AUTHOR(memberID), CacheTags.MEDIA)
   cacheLife("max")
 
-  return getProjectsByAuthor(memberID)
+  const projects = await getProjectsByAuthor(memberID)
+  // The cards show collaborators' names and pictures, so refresh when any of them change.
+  // Deduped, as a member can collaborate on several projects and Next keeps only 128 tags per call
+  const collaboratorTags = new Set(
+    projects.flatMap((project) =>
+      (project.collaborators ?? []).map((member) => CacheTags.MEMBERS.ID(getRelationID(member))),
+    ),
+  )
+  if (collaboratorTags.size > 0) {
+    cacheTag(...collaboratorTags)
+  }
+  return projects
 }
 
 /** `not-found` also covers another member's project, so its ID stays hidden. */
 export type EditableProjectResult =
-  | { status: "found"; project: Project }
+  | { status: "found"; project: Project; member: Member }
   | { status: "unauthenticated" | "unavailable" | "not-found" }
 
 /**
@@ -161,14 +183,22 @@ export const getEditableProject = async (id: string): Promise<EditableProjectRes
   const project = await payload.findByID({
     collection: Slugs.Collections.PROJECT,
     id,
-    depth: 1,
+    // 2 so the collaborators' profile pictures are populated too
+    depth: 2,
     disableErrors: true,
-    // The editor needs the media, not the member
-    populate: { [Slugs.Collections.MEMBER]: { username: true } },
+    // The editor shows each collaborator's name and picture
+    populate: {
+      [Slugs.Collections.MEMBER]: {
+        username: true,
+        firstName: true,
+        lastName: true,
+        profilePicture: true,
+      },
+    },
   })
   if (!project || getRelationID(project.author) !== current.member.id) {
     return { status: "not-found" }
   }
 
-  return { status: "found", project }
+  return { status: "found", project, member: current.member }
 }
