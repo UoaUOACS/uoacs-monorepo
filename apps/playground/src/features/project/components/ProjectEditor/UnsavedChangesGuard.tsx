@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 
 interface UnsavedChangesGuardProps {
-  isDirty: boolean
+  hasUnsavedChanges: boolean
 }
 
 type PendingNavigation = { href: string } | { historyKey: string }
@@ -15,13 +15,13 @@ type PendingNavigation = { href: string } | { historyKey: string }
  * changes. The browser asks before a reload, a closed tab or a link to another site. Back and
  * forward go unguarded in browsers without the Navigation API.
  */
-export const UnsavedChangesGuard = ({ isDirty }: UnsavedChangesGuardProps) => {
+export const UnsavedChangesGuard = ({ hasUnsavedChanges }: UnsavedChangesGuardProps) => {
   const router = useRouter()
   const [pendingNavigation, setPendingNavigation] = useState<PendingNavigation>()
   const isLeavingConfirmedRef = useRef(false)
 
   useEffect(() => {
-    if (!isDirty) return
+    if (!hasUnsavedChanges) return
     const warn = (event: BeforeUnloadEvent) => event.preventDefault()
     // Captured on the window, so it runs before `Link`, which runs its `onClick` but skips the
     // navigation of a prevented click
@@ -73,7 +73,7 @@ export const UnsavedChangesGuard = ({ isDirty }: UnsavedChangesGuardProps) => {
       setPendingNavigation(undefined)
       isLeavingConfirmedRef.current = false
     }
-  }, [isDirty])
+  }, [hasUnsavedChanges])
 
   const leave = () => {
     if (!pendingNavigation) return

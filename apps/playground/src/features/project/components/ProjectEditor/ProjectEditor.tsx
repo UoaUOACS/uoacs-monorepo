@@ -176,7 +176,11 @@ export const ProjectEditor = ({
     return () => cancelIdleCallback(id)
   }, [])
 
-  const isDirty = useSelector(form.store, (state) => state.isDirty)
+  // `isDirty` stays true after an undo, and `isDefaultValue` stays false after a save
+  const hasUnsavedChanges = useSelector(
+    form.store,
+    (state) => state.isDirty && !state.isDefaultValue,
+  )
 
   return (
     <form
@@ -216,7 +220,7 @@ export const ProjectEditor = ({
             </Activity>
           </div>
         </Activity>
-        <UnsavedChangesGuard isDirty={isDirty} />
+        <UnsavedChangesGuard hasUnsavedChanges={hasUnsavedChanges} />
       </form.AppForm>
     </form>
   )
