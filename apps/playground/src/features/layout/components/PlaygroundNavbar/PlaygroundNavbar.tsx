@@ -6,6 +6,7 @@ import { AuthPages } from "@uoacs/shared"
 import { authClient } from "@uoacs/shared/auth"
 import type { DropdownProps } from "@uoacs/ui"
 import { Button, Dropdown } from "@uoacs/ui"
+import { toast } from "@uoacs/ui/toast"
 import { cn } from "@uoacs/ui/utils"
 import Image from "next/image"
 import Link from "next/link"
@@ -57,6 +58,18 @@ export function PlaygroundNavbar({
     return () => window.removeEventListener("scroll", update)
   }, [])
 
+  // Rejects on failure, so a guard that confirmed the leave can warn again
+  const signOut = async () => {
+    try {
+      const { error } = await authClient.signOut()
+      if (error) throw new Error(`Sign-out failed: ${error.status} ${error.statusText}`)
+    } catch (error) {
+      toast.error({ description: "We could not log you out. Try again." })
+      throw error
+    }
+    router.refresh()
+  }
+
   const profileOptions: DropdownProps["options"] = [
     {
       href: Routes.PROFILE.ROOT,
@@ -75,11 +88,7 @@ export function PlaygroundNavbar({
           <p>Log Out</p>
         </div>
       ),
-      onClick: () =>
-        requestLeave(async () => {
-          await authClient.signOut()
-          router.refresh()
-        }),
+      onClick: () => requestLeave(signOut),
       theme: "dark",
     },
   ]

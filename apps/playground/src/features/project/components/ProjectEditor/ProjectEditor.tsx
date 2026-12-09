@@ -176,7 +176,7 @@ export const ProjectEditor = ({
     return () => cancelIdleCallback(id)
   }, [])
 
-  // `isDirty` stays true after an undo, and `isDefaultValue` stays false after a save
+  // Both, as `isDirty` stays true after an undo and `isDefaultValue` stays false after a save
   const hasUnsavedChanges = useSelector(
     form.store,
     (state) => state.isDirty && !state.isDefaultValue,
