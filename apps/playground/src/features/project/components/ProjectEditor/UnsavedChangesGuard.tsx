@@ -3,26 +3,32 @@
 import { Button, Dialog } from "@uoacs/ui"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
+import { useLeaveGuard } from "@/features/layout/context/LeaveGuardContext"
 
 interface UnsavedChangesGuardProps {
   hasUnsavedChanges: boolean
 }
 
-type PendingNavigation = { href: string } | { historyKey: string }
+type PendingNavigation = { href: string } | { historyKey: string } | { leave: () => void }
 
 /**
- * Asks before a link click or a back or forward within the app leaves the page with unsaved
- * changes. The browser asks before a reload, a closed tab or a link to another site. Back and
- * forward go unguarded in browsers without the Navigation API.
+ * Asks before a link click, a back or forward within the app, or an action passed to the leave
+ * guard's `requestLeave` leaves the page with unsaved changes. The browser asks before a reload, a
+ * closed tab or a link to another site. Back and forward go unguarded in browsers without the
+ * Navigation API.
  */
 export const UnsavedChangesGuard = ({ hasUnsavedChanges }: UnsavedChangesGuardProps) => {
   const router = useRouter()
+  const { interceptLeave } = useLeaveGuard()
   const [pendingNavigation, setPendingNavigation] = useState<PendingNavigation>()
   const isLeavingConfirmedRef = useRef(false)
 
   useEffect(() => {
     if (!hasUnsavedChanges) return
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
+    const warn = (event: BeforeUnloadEvent) => {
+      // A confirmed action, such as signing out, can unload the page
+      if (!isLeavingConfirmedRef.current) event.preventDefault()
+    }
     // Captured on the window, so it runs before `Link`, which runs its `onClick` but skips the
     // navigation of a prevented click
     const interceptLink = (event: MouseEvent) => {
@@ -63,22 +69,27 @@ export const UnsavedChangesGuard = ({ hasUnsavedChanges }: UnsavedChangesGuardPr
     }
     window.addEventListener("beforeunload", warn)
     window.addEventListener("click", interceptLink, true)
+    const removeLeaveInterceptor = interceptLeave((leave) => setPendingNavigation({ leave }))
     if ("navigation" in window) window.navigation.addEventListener("navigate", interceptTraversal)
     return () => {
       window.removeEventListener("beforeunload", warn)
       window.removeEventListener("click", interceptLink, true)
+      removeLeaveInterceptor()
       if ("navigation" in window)
         window.navigation.removeEventListener("navigate", interceptTraversal)
       // The page state is kept when the route is hidden, so clear what would reopen on return
       setPendingNavigation(undefined)
       isLeavingConfirmedRef.current = false
     }
-  }, [hasUnsavedChanges])
+  }, [hasUnsavedChanges, interceptLeave])
 
   const leave = () => {
     if (!pendingNavigation) return
     if ("href" in pendingNavigation) {
       router.push(pendingNavigation.href)
+    } else if ("leave" in pendingNavigation) {
+      isLeavingConfirmedRef.current = true
+      pendingNavigation.leave()
     } else {
       isLeavingConfirmedRef.current = true
       window.navigation.traverseTo(pendingNavigation.historyKey)
