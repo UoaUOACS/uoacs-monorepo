@@ -19,7 +19,7 @@ interface LeaveGuard {
    */
   requestLeave: (leave: Leave) => void
   /**
-   * Replaces the current interceptor. The returned function removes it only if it is still current.
+   * Sets the interceptor, and throws if one is already set. Returns a function that removes it.
    */
   interceptLeave: (interceptor: LeaveInterceptor) => () => void
 }
@@ -42,6 +42,7 @@ export const LeaveGuardProvider = ({ children }: { children: ReactNode }) => {
       else void leave()
     },
     interceptLeave: (interceptor) => {
+      if (interceptorRef.current) throw new Error("Only one leave interceptor can be set at a time")
       interceptorRef.current = interceptor
       return () => {
         if (interceptorRef.current === interceptor) interceptorRef.current = undefined
