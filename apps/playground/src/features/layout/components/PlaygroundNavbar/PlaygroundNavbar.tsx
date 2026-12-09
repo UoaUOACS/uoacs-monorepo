@@ -12,6 +12,7 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { Routes } from "@/lib/routes"
+import { useLeaveGuard } from "../../context/LeaveGuardContext"
 import { AuthPageLink } from "../AuthPageLink/AuthPageLink"
 
 /**
@@ -43,6 +44,7 @@ export function PlaygroundNavbar({
 }: PlaygroundNavbarProps) {
   const { data: session, isPending } = authClient.useSession()
   const router = useRouter()
+  const { requestLeave } = useLeaveGuard()
   const signedIn = signedInOverride ?? Boolean(session)
   const [scrolled, setScrolled] = useState(false)
 
@@ -73,10 +75,11 @@ export function PlaygroundNavbar({
           <p>Log Out</p>
         </div>
       ),
-      onClick: async () => {
-        await authClient.signOut()
-        router.refresh()
-      },
+      onClick: () =>
+        requestLeave(async () => {
+          await authClient.signOut()
+          router.refresh()
+        }),
       theme: "dark",
     },
   ]
