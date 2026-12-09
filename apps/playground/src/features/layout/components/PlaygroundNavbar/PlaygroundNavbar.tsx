@@ -90,7 +90,13 @@ export function PlaygroundNavbar({
       )}
     >
       <Link className="flex flex-row items-center gap-3" href={logoHref}>
-        <Image alt="UOACS Logo" height={40} src="/uoacs-logo-black.svg" width={167} />
+        <Image
+          alt="UOACS Logo"
+          height={40}
+          loading="eager"
+          src="/uoacs-logo-black.svg"
+          width={167}
+        />
       </Link>
 
       {/* While the session resolves, nothing renders in the auth slot so a signed-in user never flashes the signed-out view. */}

@@ -3,13 +3,13 @@ import Form from "next/form"
 import { type DiscoverState, getDiscoverHref } from "@/features/project/helpers/discover"
 import { SearchBar } from "@/features/search/components/SearchBar/SearchBar"
 import { Routes } from "@/lib/routes"
+import type { Project } from "@/payload/payload-types"
 import { PaginatedProjectGrid } from "../PaginatedProjectGrid/PaginatedProjectGrid"
-import type { Project } from "../ProjectCard/ProjectCard"
 import { ProjectSortDropdown } from "../ProjectSortDropdown/ProjectSortDropdown"
 import { discoverProjectsVariants } from "./DiscoverProjects.variants"
 
 interface DiscoverProjectsViewProps extends Omit<DiscoverState, "tab"> {
-  projects: Project[]
+  projects: Omit<Project, "pageContent">[]
   /** IDs of the projects the signed-in member has liked, streamed in after the grid */
   likedIDs?: Promise<string[]>
   totalPages: number

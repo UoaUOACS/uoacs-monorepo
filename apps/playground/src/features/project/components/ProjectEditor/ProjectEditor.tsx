@@ -3,8 +3,9 @@
 import { useSelector } from "@tanstack/react-form"
 import { toast } from "@uoacs/ui/toast"
 import { useRouter } from "next/navigation"
-import { useEffect, useRef, useState } from "react"
+import { Activity, useEffect, useRef, useState, useTransition } from "react"
 import { type SaveProjectResult, saveProject } from "@/features/project/actions/saveProject"
+import type { ProjectAuthor } from "@/features/project/components/ProjectHeader/ProjectHeader"
 import {
   type BlockValue,
   type EditProjectValues,
@@ -20,10 +21,11 @@ import { useAppForm } from "@/lib/form/useAppForm"
 import { Slugs } from "@/lib/payload/slugs"
 import { Routes } from "@/lib/routes"
 import { blockElementID } from "./Blocks/BlockFrame"
-import { BlockList } from "./Blocks/BlockList"
-import { ProjectEditorToolbar } from "./ProjectEditorToolbar"
+import { BlockList, preloadReorderList } from "./Blocks/BlockList"
+import { type EditorMode, ProjectEditorToolbar } from "./ProjectEditorToolbar"
 import { ProjectHeaderEditor } from "./ProjectHeaderEditor/ProjectHeaderEditor"
 import { ProjectLinksEditor } from "./ProjectLinksEditor/ProjectLinksEditor"
+import { ProjectPreview } from "./ProjectPreview"
 
 const SAVE_ERROR_MESSAGES: Record<Extract<SaveProjectResult, { ok: false }>["error"], string> = {
   invalid: "Fix the highlighted fields",
@@ -47,6 +49,10 @@ export interface ProjectEditorProps {
    * The saved images of the page's image grids
    */
   media?: MediaLookup
+  /**
+   * The signed-in member, shown as the author in preview mode
+   */
+  author: ProjectAuthor
 }
 
 const BLOCK_ERROR_PATH = /^pageContent\[(\d+)\]/
@@ -74,6 +80,7 @@ export const ProjectEditor = ({
   initialValues,
   coverImageURL,
   media: initialMedia = {},
+  author,
 }: ProjectEditorProps) => {
   const router = useRouter()
   // Set by the first save on create, so a second save before the redirect updates that project
@@ -85,10 +92,28 @@ export const ProjectEditor = ({
   // In state, as TanStack clears a form-level error on the next change
   const [saveError, setSaveError] = useState<string>()
   const [media, setMedia] = useState(initialMedia)
+  const [mode, setMode] = useState<EditorMode>("edit")
+  const [reorderKey, setReorderKey] = useState<string | null>(null)
+  // A transition keeps the blocks on screen while the reorder code loads
+  const [, startModeTransition] = useTransition()
+
+  const changeMode = (next: EditorMode, key: string | null = null) => {
+    if (next === mode) return
+    if (next === "edit") return setMode(next)
+    // Blur first, so a text field flushes its debounced value before it hides
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    setActiveKey(null)
+    if (next === "reorder") preloadReorderList()
+    startModeTransition(() => {
+      setReorderKey(key)
+      setMode(next)
+    })
+  }
 
   const showBlock = (index: number) => {
     const key = form.state.values.pageContent[index]?._key
     if (!key) return
+    setMode("edit")
     setActiveKey(key)
     // Instant: a smooth scroll aims at the sizes that idle blocks guess before they render
     requestAnimationFrame(() =>
@@ -115,6 +140,8 @@ export const ProjectEditor = ({
       )
       setSaveError(SAVE_ERROR_MESSAGES[result.error])
       setSaveErrors(form, fields)
+      // A save from preview shows the editor, so the highlighted fields are visible
+      setMode("edit")
       const index = firstBlockWithError(fields, value.pageContent)
       if (index !== undefined) showBlock(index)
       return
@@ -136,10 +163,15 @@ export const ProjectEditor = ({
     onSubmit: ({ value }) => save(value),
   })
 
-  // Most edits open a text block, so load the editor once the page is idle.
+  // Most edits open a text block, and reorder mode is slow to load on first open, so load both
+  // once the page is idle.
   useEffect(() => {
-    if (!("requestIdleCallback" in window)) return preloadRichTextEditor()
-    const id = requestIdleCallback(preloadRichTextEditor)
+    const preload = () => {
+      preloadRichTextEditor()
+      preloadReorderList()
+    }
+    if (!("requestIdleCallback" in window)) return preload()
+    const id = requestIdleCallback(preload)
     return () => cancelIdleCallback(id)
   }, [])
 
@@ -163,18 +195,32 @@ export const ProjectEditor = ({
       }}
     >
       <form.AppForm>
-        <ProjectEditorToolbar error={saveError} form={form} projectID={projectID} />
-        <div className="flex flex-col gap-12 md:gap-15">
-          <ProjectHeaderEditor coverImageURL={coverImageURL} form={form} />
-          <BlockList
-            activeKey={activeKey}
-            form={form}
-            media={media}
-            onActiveKeyChange={setActiveKey}
-            onUpload={(image) => setMedia((current) => ({ ...current, [image.id]: image }))}
-          />
-          <ProjectLinksEditor form={form} />
-        </div>
+        <ProjectEditorToolbar
+          error={saveError}
+          form={form}
+          mode={mode}
+          onModeChange={changeMode}
+          projectID={projectID}
+        />
+        {mode === "preview" && <ProjectPreview author={author} form={form} media={media} />}
+        <Activity mode={mode === "preview" ? "hidden" : "visible"}>
+          <div className="flex flex-col gap-12 md:gap-15">
+            <ProjectHeaderEditor coverImageURL={coverImageURL} form={form} />
+            <BlockList
+              activeKey={activeKey}
+              form={form}
+              media={media}
+              onActiveKeyChange={setActiveKey}
+              onReorder={(key) => changeMode("reorder", key)}
+              onUpload={(image) => setMedia((current) => ({ ...current, [image.id]: image }))}
+              reordering={mode === "reorder"}
+              reorderKey={reorderKey}
+            />
+            <Activity mode={mode === "reorder" ? "hidden" : "visible"}>
+              <ProjectLinksEditor form={form} />
+            </Activity>
+          </div>
+        </Activity>
       </form.AppForm>
     </form>
   )
