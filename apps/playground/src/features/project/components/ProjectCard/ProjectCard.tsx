@@ -1,18 +1,14 @@
 import { getCurrentMember } from "@/features/member/member.queries"
+import { getRelationID } from "@/lib/payload/getRelationID"
 import { BaseProjectCard } from "./BaseProjectCard"
 import { ProfileProjectCard } from "./ProfileProjectCard"
-import type { Project } from "./ProjectCard.types"
+import type { ProjectCardVariantProps } from "./ProjectCard.types"
 import type { ProjectCardVariants } from "./ProjectCard.variants"
 
-export type { Project } from "./ProjectCard.types"
-
-interface ProjectCardProps extends ProjectCardVariants {
-  project: Project
-  className?: string
-}
+type ProjectCardProps = ProjectCardVariants & Omit<ProjectCardVariantProps, "isOwner">
 
 // The session only decides the owner's menu, so hide it on failure
-const isCurrentMemberAuthor = (authorID: string | undefined) =>
+const isCurrentMemberAuthor = (authorID: string) =>
   getCurrentMember()
     .then((current) => current.status === "authenticated" && current.member.id === authorID)
     .catch((error) => {
@@ -22,7 +18,7 @@ const isCurrentMemberAuthor = (authorID: string | undefined) =>
 
 export const ProjectCard = ({ variant, ...props }: ProjectCardProps) => {
   // Not awaited, so the card renders under cached fetches and the menu streams in.
-  const isOwner = isCurrentMemberAuthor(props.project.authorID)
+  const isOwner = isCurrentMemberAuthor(getRelationID(props.project.author))
 
   return variant === "profile" ? (
     <ProfileProjectCard {...props} isOwner={isOwner} />
