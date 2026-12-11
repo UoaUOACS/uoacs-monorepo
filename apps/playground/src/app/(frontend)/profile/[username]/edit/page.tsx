@@ -36,7 +36,11 @@ const EditProfileContent = async ({
     getCurrentAuthMember(),
   ])
 
-  if (!member || current.member.id !== member.id || !authMember) notFound()
+  if (authMember.status === "unauthenticated") redirectToLogin(Routes.PROFILE.EDIT(username))
+  if (authMember.status === "unavailable") return <SessionUnavailable />
+  if (!member || current.member.id !== member.id || authMember.status !== "authenticated") {
+    notFound()
+  }
 
   return (
     <ProfileTabs
@@ -47,7 +51,7 @@ const EditProfileContent = async ({
           label: "General",
           content: (
             <EditProfileSection label="General">
-              <MemberDetailsForm member={authMember} onSave={editAuthMemberDetails} />
+              <MemberDetailsForm member={authMember.member} onSave={editAuthMemberDetails} />
             </EditProfileSection>
           ),
         },
