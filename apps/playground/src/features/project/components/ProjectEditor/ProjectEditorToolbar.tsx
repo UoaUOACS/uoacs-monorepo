@@ -2,7 +2,6 @@
 
 import { EllipsisHorizontalIcon } from "@heroicons/react/24/outline"
 import { Button, Dropdown, type DropdownProps, Tabs } from "@uoacs/ui"
-import { cn } from "@uoacs/ui/utils"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { DeleteProjectDialog } from "@/features/project/components/DeleteProjectDialog/DeleteProjectDialog"
@@ -78,15 +77,14 @@ export const ProjectEditorToolbar = withForm({
       : []
 
     return (
-      // Phones scroll the tabs sideways when the row is narrow. Wider screens center them.
-      <div className="sticky top-0 z-40 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 bg-white py-3 md:grid-cols-[1fr_auto_1fr]">
+      <div className="sticky top-0 z-40 flex flex-wrap items-center gap-x-4 gap-y-2 bg-white py-3">
         <form.Subscribe selector={(state) => state.values.pageContent.length}>
           {(blockCount) => (
             <Tabs
               activeTab={mode}
               aria-label="Editor mode"
-              // Room for the indicator's overhang, so it lines up with the card's edge
-              className="col-start-1 row-start-1 flex-nowrap px-1 max-md:justify-start max-md:overflow-x-auto max-md:py-1 md:col-start-2"
+              // Scrolls instead of wrapping; the padding fits the indicator's overhang
+              className="min-w-0 flex-1 flex-nowrap justify-start overflow-x-auto p-1"
               id={modeTabsID}
               onTabChange={onModeChange}
               tabs={[
@@ -108,21 +106,19 @@ export const ProjectEditorToolbar = withForm({
             }
           >
             {(fieldCount) => (
-              <p
-                className="col-span-2 row-start-2 text-sm text-red-600 md:col-span-1 md:col-start-1 md:row-start-1"
-                role="alert"
-              >
+              <p className="text-sm text-red-600 max-sm:order-last max-sm:basis-full" role="alert">
                 {error}
                 {fieldCount > 0 && ` (${fieldCount})`}
               </p>
             )}
           </form.Subscribe>
         )}
-        <div className={cn(group, "col-start-2 row-start-1 justify-self-end md:col-start-3")}>
+        <div className={group}>
           <Button className="max-sm:hidden" onClick={discard} theme="ghost">
             Discard Changes
           </Button>
           <form.SubmitButton theme="dark">
+            {/* One span, as the button spaces out its children */}
             <span>
               {projectID ? "Update" : "Create"}
               <span className="max-sm:hidden"> Project</span>
