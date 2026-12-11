@@ -1,7 +1,7 @@
 "use client"
 
 import { EllipsisHorizontalIcon } from "@heroicons/react/24/outline"
-import { Button, Dropdown } from "@uoacs/ui"
+import { Button, Dropdown, Tabs } from "@uoacs/ui"
 import { cn } from "@uoacs/ui/utils"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
@@ -30,9 +30,13 @@ export const ProjectEditorToolbar = withForm({
      */
     error: undefined as string | undefined,
     mode: "edit" as EditorMode,
+    /**
+     * The ID prefix that links the mode tabs to the editor's panel
+     */
+    modeTabsID: "",
     onModeChange: (_mode: EditorMode) => {},
   },
-  render: function Render({ form, projectID, error, mode, onModeChange }) {
+  render: function Render({ form, projectID, error, mode, modeTabsID, onModeChange }) {
     const router = useRouter()
     const [deleteOpen, setDeleteOpen] = useState(false)
 
@@ -43,6 +47,26 @@ export const ProjectEditorToolbar = withForm({
           "sticky top-0 z-40 flex-wrap-reverse justify-end gap-y-2 bg-white py-3",
         )}
       >
+        <form.Subscribe selector={(state) => state.values.pageContent.length}>
+          {(blockCount) => (
+            <Tabs
+              activeTab={mode}
+              aria-label="Editor mode"
+              className="mr-auto"
+              id={modeTabsID}
+              onTabChange={onModeChange}
+              tabs={[
+                { value: "edit", label: "Edit" },
+                {
+                  value: "reorder",
+                  label: "Reorder",
+                  disabledReason: blockCount < 2 ? "Add two or more blocks" : undefined,
+                },
+                { value: "preview", label: "Preview" },
+              ]}
+            />
+          )}
+        </form.Subscribe>
         {error && (
           <form.Subscribe
             selector={(state) =>
@@ -50,42 +74,13 @@ export const ProjectEditorToolbar = withForm({
             }
           >
             {(fieldCount) => (
-              <p className="mr-auto text-sm text-red-600" role="alert">
+              <p className="text-sm text-red-600" role="alert">
                 {error}
                 {fieldCount > 0 && ` (${fieldCount})`}
               </p>
             )}
           </form.Subscribe>
         )}
-        <form.Subscribe selector={(state) => state.values.pageContent.length}>
-          {(blockCount) => (
-            <fieldset aria-label="Editor mode" className="flex rounded-sm bg-gray-100">
-              <Button
-                aria-pressed={mode === "edit"}
-                onClick={() => onModeChange("edit")}
-                theme={mode === "edit" ? "dark" : "ghost"}
-              >
-                Edit
-              </Button>
-              <Button
-                aria-pressed={mode === "reorder"}
-                className="disabled:text-gray-400"
-                disabled={blockCount < 2}
-                onClick={() => onModeChange("reorder")}
-                theme={mode === "reorder" ? "dark" : "ghost"}
-              >
-                Reorder
-              </Button>
-              <Button
-                aria-pressed={mode === "preview"}
-                onClick={() => onModeChange("preview")}
-                theme={mode === "preview" ? "dark" : "ghost"}
-              >
-                Preview
-              </Button>
-            </fieldset>
-          )}
-        </form.Subscribe>
         <div className={group}>
           <Button
             className="max-sm:px-2"
