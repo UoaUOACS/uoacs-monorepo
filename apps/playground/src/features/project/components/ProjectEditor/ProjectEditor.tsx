@@ -186,8 +186,9 @@ export const ProjectEditor = ({
   }, [isDirty])
 
   return (
+    // Cancels most of the page's top padding on phones, where the toolbar needs the room
     <form
-      className="flex w-full flex-col gap-4"
+      className="flex w-full flex-col gap-4 max-sm:-mt-6"
       onSubmit={(event) => {
         event.preventDefault()
         // The last save's errors make the form invalid, so TanStack would skip this save
