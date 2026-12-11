@@ -14,6 +14,7 @@ const meta = {
           title="Nothing here yet"
         />
       ),
+      Drafts: null,
     },
   },
 } satisfies Meta<typeof ProfileTabs>

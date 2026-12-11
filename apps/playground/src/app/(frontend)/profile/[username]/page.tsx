@@ -23,6 +23,8 @@ const ProfileContent = async ({ params }: Pick<PageProps<"/profile/[username]">,
         panels={{
           Projects: <ProfileProjects memberID={member.id} />,
           About: <ProfileAbout biography={member.bio} skills={member.skills ?? undefined} />,
+          // The drafts page is not built yet
+          Drafts: null,
         }}
       />
     </>
