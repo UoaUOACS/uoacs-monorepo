@@ -1,9 +1,10 @@
 "use client"
 
 import { useSelector } from "@tanstack/react-form"
+import { getTabPanelProps } from "@uoacs/ui"
 import { toast } from "@uoacs/ui/toast"
 import { useRouter } from "next/navigation"
-import { Activity, useEffect, useRef, useState, useTransition } from "react"
+import { Activity, useEffect, useId, useRef, useState, useTransition } from "react"
 import { type SaveProjectResult, saveProject } from "@/features/project/actions/saveProject"
 import type { ProjectAuthor } from "@/features/project/components/ProjectHeader/ProjectHeader"
 import {
@@ -93,6 +94,7 @@ export const ProjectEditor = ({
   const [saveError, setSaveError] = useState<string>()
   const [media, setMedia] = useState(initialMedia)
   const [mode, setMode] = useState<EditorMode>("edit")
+  const modeTabsID = useId()
   const [reorderKey, setReorderKey] = useState<string | null>(null)
   // A transition keeps the blocks on screen while the reorder code loads
   const [, startModeTransition] = useTransition()
@@ -184,8 +186,9 @@ export const ProjectEditor = ({
   }, [isDirty])
 
   return (
+    // Cancels most of the page's top padding on phones, where the toolbar needs the room
     <form
-      className="flex w-full flex-col gap-4"
+      className="flex w-full flex-col gap-4 max-sm:-mt-6"
       onSubmit={(event) => {
         event.preventDefault()
         // The last save's errors make the form invalid, so TanStack would skip this save
@@ -199,28 +202,31 @@ export const ProjectEditor = ({
           error={saveError}
           form={form}
           mode={mode}
+          modeTabsID={modeTabsID}
           onModeChange={changeMode}
           projectID={projectID}
         />
-        {mode === "preview" && <ProjectPreview author={author} form={form} media={media} />}
-        <Activity mode={mode === "preview" ? "hidden" : "visible"}>
-          <div className="flex flex-col gap-12 md:gap-15">
-            <ProjectHeaderEditor coverImageURL={coverImageURL} form={form} />
-            <BlockList
-              activeKey={activeKey}
-              form={form}
-              media={media}
-              onActiveKeyChange={setActiveKey}
-              onReorder={(key) => changeMode("reorder", key)}
-              onUpload={(image) => setMedia((current) => ({ ...current, [image.id]: image }))}
-              reordering={mode === "reorder"}
-              reorderKey={reorderKey}
-            />
-            <Activity mode={mode === "reorder" ? "hidden" : "visible"}>
-              <ProjectLinksEditor form={form} />
-            </Activity>
-          </div>
-        </Activity>
+        <div {...getTabPanelProps(modeTabsID, mode)}>
+          {mode === "preview" && <ProjectPreview author={author} form={form} media={media} />}
+          <Activity mode={mode === "preview" ? "hidden" : "visible"}>
+            <div className="flex flex-col gap-12 md:gap-15">
+              <ProjectHeaderEditor coverImageURL={coverImageURL} form={form} />
+              <BlockList
+                activeKey={activeKey}
+                form={form}
+                media={media}
+                onActiveKeyChange={setActiveKey}
+                onReorder={(key) => changeMode("reorder", key)}
+                onUpload={(image) => setMedia((current) => ({ ...current, [image.id]: image }))}
+                reordering={mode === "reorder"}
+                reorderKey={reorderKey}
+              />
+              <Activity mode={mode === "reorder" ? "hidden" : "visible"}>
+                <ProjectLinksEditor form={form} />
+              </Activity>
+            </div>
+          </Activity>
+        </div>
       </form.AppForm>
     </form>
   )

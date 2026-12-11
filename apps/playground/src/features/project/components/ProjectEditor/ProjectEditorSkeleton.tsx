@@ -32,13 +32,15 @@ const FieldSkeleton = ({
  * A loading placeholder with the same layout as `ProjectEditor`
  */
 export const ProjectEditorSkeleton = ({ create }: ProjectEditorSkeletonProps) => (
-  <div aria-hidden="true" className="flex w-full flex-col gap-4">
-    <div className="flex flex-wrap-reverse items-center justify-end gap-x-1 gap-y-2 py-3 sm:gap-x-4">
-      <Skeleton className="h-6.5 w-54.5 md:h-8.5" />
+  <div aria-hidden="true" className="flex w-full flex-col gap-4 max-sm:-mt-6">
+    <div className="flex items-center gap-x-4 py-3">
+      <div className="min-w-0 flex-1 p-1">
+        <Skeleton className="h-6 w-50 max-w-full" />
+      </div>
       <div className="flex items-center gap-x-1 sm:gap-x-4">
-        <Skeleton className="h-6.5 w-19 sm:w-37 md:h-8.5" />
+        <Skeleton className="h-6.5 w-37 max-sm:hidden md:h-8.5" />
         <Skeleton className="h-6.5 w-19 sm:w-33 md:h-8.5" />
-        {!create && <Skeleton className="size-8 rounded-full sm:size-10" />}
+        <Skeleton className={cn("size-8 rounded-full sm:size-10", create && "sm:hidden")} />
       </div>
     </div>
     <div className="flex flex-col gap-12 md:gap-15">
