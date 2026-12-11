@@ -33,9 +33,11 @@ const FieldSkeleton = ({
  */
 export const ProjectEditorSkeleton = ({ create }: ProjectEditorSkeletonProps) => (
   <div aria-hidden="true" className="flex w-full flex-col gap-4 max-sm:-mt-6">
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 py-3 md:grid-cols-[1fr_auto_1fr]">
-      <Skeleton className="col-start-1 row-start-1 h-6 w-full max-w-50 md:col-start-2 md:w-50" />
-      <div className="col-start-2 row-start-1 flex items-center gap-x-1 justify-self-end sm:gap-x-4 md:col-start-3">
+    <div className="flex items-center gap-x-4 py-3">
+      <div className="min-w-0 flex-1 p-1">
+        <Skeleton className="h-6 w-50 max-w-full" />
+      </div>
+      <div className="flex items-center gap-x-1 sm:gap-x-4">
         <Skeleton className="h-6.5 w-37 max-sm:hidden md:h-8.5" />
         <Skeleton className="h-6.5 w-19 sm:w-33 md:h-8.5" />
         <Skeleton className={cn("size-8 rounded-full sm:size-10", create && "sm:hidden")} />
