@@ -23,3 +23,18 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
+
+export const Visitor: Story = {
+  name: "Visitor",
+  args: {
+    panels: {
+      Projects: <p>Projects panel</p>,
+      About: (
+        <EmptyState
+          description="This member hasn't added any details yet."
+          title="Nothing here yet"
+        />
+      ),
+    },
+  },
+}

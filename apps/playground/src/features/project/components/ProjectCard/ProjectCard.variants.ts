@@ -49,7 +49,7 @@ export const projectCardVariants = tv({
         footer: "flex-wrap gap-4 p-0",
         collaboratorsGroup: "flex min-w-0 items-center gap-1",
         avatarStack: "flex shrink-0 -space-x-6",
-        avatar: "size-11 ring-2 ring-white",
+        avatar: "size-11 ring-2 ring-transparent",
         collaboratorsCount: "paragraph-sm truncate text-gray-900",
       },
     },
