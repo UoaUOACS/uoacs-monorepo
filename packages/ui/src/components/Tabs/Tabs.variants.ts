@@ -9,17 +9,18 @@ import { tv, type VariantProps } from "tailwind-variants"
 export const tabsVariants = tv({
   slots: {
     list: "flex",
-    tab: "relative inline-block p-2 font-bold transition-colors duration-150",
+    tab: "relative inline-block font-bold transition-colors duration-150",
     indicator: "absolute bg-primary",
   },
   variants: {
     orientation: {
       horizontal: {
-        list: "flex-wrap items-center justify-center gap-4",
-        indicator: "-inset-x-1 bottom-1 h-0.5",
+        list: "flex-wrap items-center justify-center gap-x-6 gap-y-2",
+        indicator: "-inset-x-1 -bottom-1 h-0.5",
       },
       vertical: {
         list: "flex-col items-start gap-1",
+        tab: "p-2",
         indicator: "inset-y-2 left-0 w-0.5",
       },
     },
