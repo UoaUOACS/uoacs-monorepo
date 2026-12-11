@@ -5,6 +5,7 @@ import { revalidateLogic } from "@tanstack/react-form"
 import { Button, Select } from "@uoacs/ui"
 import { toast } from "@uoacs/ui/toast"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { useRef, useState } from "react"
 import { type EditMemberResult, editMember } from "@/features/member/actions/editMember"
 import { uploadProfilePicture } from "@/features/member/actions/uploadProfilePicture"
@@ -46,6 +47,7 @@ export interface EditProfileFormProps {
  * The "Edit Profile" form for the member's playground profile
  */
 export const EditProfileForm = ({ member }: EditProfileFormProps) => {
+  const router = useRouter()
   const pictureInput = useRef<HTMLInputElement>(null)
   // Remounts the upload field on Remove, as it keeps showing the picture it uploaded
   const [pictureKey, setPictureKey] = useState(0)
@@ -74,6 +76,8 @@ export const EditProfileForm = ({ member }: EditProfileFormProps) => {
           return
         }
         toast.success({ description: "Profile updated" })
+        // The old username's edit page no longer exists
+        if (value.username !== member.username) router.replace(Routes.PROFILE.EDIT(value.username))
       } catch (error) {
         console.error("[EditProfileForm] Failed to save the profile", { error })
         toast.error({ description: SAVE_ERROR_MESSAGES.server })
@@ -92,11 +96,6 @@ export const EditProfileForm = ({ member }: EditProfileFormProps) => {
         void submitForm(form)
       }}
     >
-      <p className="font-mono">
-        {/** biome-ignore lint/suspicious/noCommentText: the // is not for a comment */}
-        <span className="text-primary">// </span>EDIT PROFILE
-      </p>
-
       <form.AppField name="profilePicture">
         {(field) => (
           <div className="flex flex-wrap items-center gap-4 sm:gap-6">

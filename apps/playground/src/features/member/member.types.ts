@@ -18,7 +18,7 @@ export interface MemberSummary {
 }
 
 /* Details for a UOACS member not a Playground member. */
-export type AuthMemberDetailsResult =
+export type AuthMemberResult =
   | { status: "authenticated"; member: Member }
   | { status: "unauthenticated" }
   | { status: "unavailable" }

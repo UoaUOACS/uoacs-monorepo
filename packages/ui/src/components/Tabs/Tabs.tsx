@@ -2,7 +2,7 @@ import Link from "next/link"
 import { useId } from "react"
 import { cn } from "../../utils"
 import { TabIndicator } from "./TabIndicator"
-import { tabsVariants } from "./Tabs.variants"
+import { type TabsVariantProps, tabsVariants } from "./Tabs.variants"
 
 /**
  * A single tab in the {@link Tabs} component.
@@ -30,6 +30,10 @@ interface TabsBaseProps<TValue extends string> {
    * An accessible name for the row of tabs.
    */
   "aria-label"?: string
+  /**
+   * Lay the tabs out in a row (the default) or a column.
+   */
+  orientation?: TabsVariantProps["orientation"]
   className?: string
 }
 
@@ -94,6 +98,7 @@ export const getTabPanelProps = (id: string, tab: string) => ({
  * @param onTabChange Called with the selected tab. Mutually exclusive with `getHref`.
  * @param id The prefix for the tab and panel IDs. Button mode only.
  * @param prefetchTabs Fully prefetch the other tabs. Link mode only.
+ * @param orientation Lay the tabs out in a row (the default) or a column.
  * @returns A navigation landmark of links, or a tablist of buttons.
  */
 export const Tabs = <TValue extends string>({
@@ -104,9 +109,10 @@ export const Tabs = <TValue extends string>({
   onTabChange,
   id,
   "aria-label": ariaLabel,
+  orientation = "horizontal",
   className,
 }: TabsProps<TValue>) => {
-  const { list, tab: tabClass, indicator } = tabsVariants()
+  const { list, tab: tabClass, indicator } = tabsVariants({ orientation })
 
   const indicatorLayoutId = `${useId()}-active-tab-indicator`
   const activeIndicator = <TabIndicator className={indicator()} layoutId={indicatorLayoutId} />
@@ -150,7 +156,12 @@ export const Tabs = <TValue extends string>({
   }
 
   return (
-    <div aria-label={ariaLabel} className={cn(list(), className)} role="tablist">
+    <div
+      aria-label={ariaLabel}
+      aria-orientation={orientation}
+      className={cn(list(), className)}
+      role="tablist"
+    >
       {tabs.map(({ value, label, disabledReason }) => {
         const active = value === activeTab
 

@@ -28,7 +28,7 @@ export const Visitor: Story = {
 export const EditPage: Story = {
   name: "Owner on the edit page",
   parameters: {
-    nextjs: { navigation: { pathname: Routes.PROFILE.EDIT } },
+    nextjs: { navigation: { pathname: Routes.PROFILE.EDIT(mockMember.username) } },
   },
 }
 
