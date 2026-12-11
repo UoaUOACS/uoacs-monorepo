@@ -84,7 +84,7 @@ export const ProjectEditorToolbar = withForm({
               activeTab={mode}
               aria-label="Editor mode"
               // Scrolls instead of wrapping; the padding fits the indicator's overhang
-              className="min-w-0 flex-1 flex-nowrap justify-start overflow-x-auto p-1"
+              className="min-w-0 flex-1 flex-nowrap justify-start overflow-x-auto p-1 max-sm:gap-x-4"
               id={modeTabsID}
               onTabChange={onModeChange}
               tabs={[
