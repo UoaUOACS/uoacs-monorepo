@@ -33,7 +33,7 @@ export const projectCardVariants = tv({
     variant: {
       default: {},
       profile: {
-        base: "max-w-none gap-6 rounded-md bg-white p-4 md:flex-row md:gap-10 md:p-8",
+        base: "max-w-none gap-6 rounded-md bg-gray-100 p-4 md:flex-row md:gap-10 md:p-8",
         imageWrapper: "md:w-64 md:shrink-0 md:self-start lg:w-100",
         menu: "absolute top-8 left-8 md:top-12 md:left-12",
         title: "font-switzer text-3xl font-bold wrap-break-word text-gray-900",

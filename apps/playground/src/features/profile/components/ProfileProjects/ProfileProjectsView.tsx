@@ -5,8 +5,7 @@ import { ProjectCard } from "@/features/project/components/ProjectCard/ProjectCa
 import { ProjectCardSkeleton } from "@/features/project/components/ProjectCard/ProjectCardSkeleton"
 import { Routes } from "@/lib/routes"
 import type { Project } from "@/payload/payload-types"
-
-const LIST_CLASS_NAME = "flex flex-col gap-6"
+import { profileProjectsVariants } from "./ProfileProjects.variants"
 
 export interface ProfileProjectsViewProps {
   /**
@@ -23,15 +22,16 @@ export interface ProfileProjectsViewProps {
   isOwner: boolean
 }
 
-const NewProjectLink = () => (
-  <Link
-    className="flex items-center justify-center gap-2 rounded-md border-2 border-dashed border-gray-300 py-8 font-medium text-gray-500 transition-colors hover:border-gray-500 hover:text-gray-900"
-    href={Routes.PROJECTS.CREATE}
-  >
-    <PlusIcon aria-hidden="true" className="size-6" />
-    New project
-  </Link>
-)
+const NewProjectLink = () => {
+  const { newProjectLink, newProjectIcon } = profileProjectsVariants()
+
+  return (
+    <Link className={newProjectLink()} href={Routes.PROJECTS.CREATE}>
+      <PlusIcon aria-hidden="true" className={newProjectIcon()} />
+      <span className="sr-only">New project</span>
+    </Link>
+  )
+}
 
 /**
  * The profile's "Projects" tab: the member's projects as wide cards, and a link to create one for
@@ -42,10 +42,11 @@ export const ProfileProjectsView = ({
   likedIDs = [],
   isOwner,
 }: ProfileProjectsViewProps) => {
+  const { list } = profileProjectsVariants()
   const liked = new Set(likedIDs)
 
   return (
-    <div className={LIST_CLASS_NAME}>
+    <div className={list()}>
       {projects.length === 0 ? (
         <EmptyState
           description={
@@ -56,7 +57,7 @@ export const ProfileProjectsView = ({
           title="No projects yet"
         />
       ) : (
-        <ul className={LIST_CLASS_NAME}>
+        <ul className={list()}>
           {projects.map((project) => (
             <li key={project.id}>
               <ProjectCard liked={liked.has(project.id)} project={project} variant="profile" />
@@ -72,9 +73,13 @@ export const ProfileProjectsView = ({
 /**
  * A loading placeholder with the same layout as {@link ProfileProjectsView}.
  */
-export const ProfileProjectsSkeleton = () => (
-  <div aria-busy="true" aria-label="Loading projects" className={LIST_CLASS_NAME} role="status">
-    <ProjectCardSkeleton variant="profile" />
-    <ProjectCardSkeleton variant="profile" />
-  </div>
-)
+export const ProfileProjectsSkeleton = () => {
+  const { list } = profileProjectsVariants()
+
+  return (
+    <div aria-busy="true" aria-label="Loading projects" className={list()} role="status">
+      <ProjectCardSkeleton variant="profile" />
+      <ProjectCardSkeleton variant="profile" />
+    </div>
+  )
+}
