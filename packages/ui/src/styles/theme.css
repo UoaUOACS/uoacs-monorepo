@@ -280,8 +280,11 @@
   --radius-4xl: 2rem;
   --radius-full: 9999px;
 
-  --shadow-md: 0 2px 6.5px rgb(0 0 0 / 0.25);
-  --shadow-lg: 0px 3.88px 11.64px 0px rgba(0, 0, 0, 0.25);
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.06);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.06);
+  --shadow-md: 0 4px 14px -2px rgb(0 0 0 / 0.12), 0 2px 5px -2px rgb(0 0 0 / 0.07);
+  --shadow-lg: 0 10px 24px -4px rgb(0 0 0 / 0.14), 0 4px 8px -3px rgb(0 0 0 / 0.08);
+  --shadow-xl: 0 20px 36px -6px rgb(0 0 0 / 0.18), 0 8px 14px -6px rgb(0 0 0 / 0.1);
 
   --animate-shimmer: shimmer 1.5s ease-in-out infinite;
 
