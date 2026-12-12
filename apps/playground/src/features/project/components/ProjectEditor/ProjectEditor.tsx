@@ -32,6 +32,7 @@ const SAVE_ERROR_MESSAGES: Record<Extract<SaveProjectResult, { ok: false }>["err
   unauthenticated: "Sign in again to save",
   unavailable: "We could not check your session. Try again.",
   "not-found": "This project no longer exists",
+  published: "This project is already published, so it cannot go back to a draft",
   server: "Something went wrong. Try again.",
 }
 
@@ -129,6 +130,7 @@ export const ProjectEditor = ({
     const pageContent = kept.map((index) => value.pageContent[index])
     const result = await saveProject(
       toSaveInput({ ...value, pageContent }, savedID.current, savedTitles.current),
+      { publish: true },
     )
     if (!result.ok) {
       // Back to editor indexes, as the server counts only the saved blocks

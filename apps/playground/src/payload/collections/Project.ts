@@ -29,6 +29,7 @@ const validateWebsite: TextFieldSingleValidation = (value) => !value || validate
 
 export const Project: CollectionConfig = {
   slug: Slugs.Collections.PROJECT,
+  versions: { drafts: true },
   admin: {
     useAsTitle: "name",
   },

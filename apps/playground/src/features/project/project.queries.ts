@@ -39,7 +39,7 @@ const findProjects = async ({ where, sort, page }: FindProjectsArgs): Promise<Pr
 
   const { docs, totalPages } = await payload.find({
     collection: Slugs.Collections.PROJECT,
-    where,
+    where: { and: [{ _status: { equals: "published" } }, ...(where ? [where] : [])] },
     sort: PROJECT_SORT_OPTIONS[sort].payloadSort,
     limit: PROJECTS_PER_PAGE,
     page,
@@ -97,7 +97,7 @@ export const getProjectByID = async (id: string) => {
       },
     },
   })
-  if (!project) return null
+  if (project?._status !== "published") return null
   return project
 }
 
@@ -123,8 +123,35 @@ export const getProjectsByAuthor = async (memberID: string) => {
   const payload = await getPayloadClient()
   const { docs } = await payload.find({
     collection: Slugs.Collections.PROJECT,
-    where: { author: { equals: memberID } },
+    where: { author: { equals: memberID }, _status: { equals: "published" } },
     sort: "-createdAt",
+    pagination: false,
+    // 2 so the collaborators' profile pictures are populated too
+    depth: 2,
+    ...projectCardQuery,
+    populate: {
+      [Slugs.Collections.MEMBER]: {
+        username: true,
+        firstName: true,
+        lastName: true,
+        profilePicture: true,
+      },
+    },
+  })
+  return docs
+}
+
+/**
+ * The member's drafts, latest edit first. Show them only to that member.
+ */
+export const getDraftsByAuthor = async (memberID: string) => {
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({
+    collection: Slugs.Collections.PROJECT,
+    where: { author: { equals: memberID }, _status: { equals: "draft" } },
+    // The latest save of each draft, not its first
+    draft: true,
+    sort: "-updatedAt",
     pagination: false,
     // 2 so the collaborators' profile pictures are populated too
     depth: 2,
@@ -185,6 +212,7 @@ export const getEditableProject = async (id: string): Promise<EditableProjectRes
     id,
     // 2 so the collaborators' profile pictures are populated too
     depth: 2,
+    draft: true,
     disableErrors: true,
     // The editor shows each collaborator's name and picture
     populate: {
