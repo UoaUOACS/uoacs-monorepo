@@ -1,7 +1,7 @@
 "use client"
 
 import { getTabPanelProps, Tabs } from "@uoacs/ui"
-import { Activity, type ReactNode, useId, useState } from "react"
+import { Activity, type ReactNode, Suspense, use, useId, useState } from "react"
 import { type ProfileTabsVariants, profileTabsVariants } from "./ProfileTabs.variants"
 
 export type ProfileTab = {
@@ -18,6 +18,12 @@ export type ProfileTab = {
 
 interface ProfileTabsProps {
   tabs: ProfileTab[]
+  /**
+   * More tabs, appended after `tabs` once they resolve. The base tabs render while they are
+   * pending, so slow tabs do not hold the rest back, e.g. the owner's Drafts tab waiting on
+   * the session.
+   */
+  moreTabs?: Promise<ProfileTab[]>
   defaultTabId?: string
   /**
    * `horizontal` centres the tabs above the panel, `vertical` lists them beside it.
@@ -27,17 +33,53 @@ interface ProfileTabsProps {
 
 export const ProfileTabs = ({
   tabs,
+  moreTabs,
   defaultTabId,
   orientation = "horizontal",
 }: ProfileTabsProps) => {
+  const view = <ProfileTabsView defaultTabId={defaultTabId} orientation={orientation} tabs={tabs} />
+
+  return moreTabs ? (
+    // The fallback is the same view without the streamed tabs, so switching to them only
+    // appends tabs to what is already showing
+    <Suspense fallback={view}>
+      <StreamedTabs
+        defaultTabId={defaultTabId}
+        moreTabs={moreTabs}
+        orientation={orientation}
+        tabs={tabs}
+      />
+    </Suspense>
+  ) : (
+    view
+  )
+}
+
+const StreamedTabs = ({
+  tabs,
+  moreTabs,
+  ...rest
+}: ProfileTabsProps & { moreTabs: Promise<ProfileTab[]> }) => {
+  const streamed = use(moreTabs)
+  return <ProfileTabsView tabs={[...tabs, ...streamed]} {...rest} />
+}
+
+const ProfileTabsView = ({
+  tabs,
+  defaultTabId,
+  orientation = "horizontal",
+}: Omit<ProfileTabsProps, "moreTabs">) => {
   const tabsId = useId()
   const [selected, setSelected] = useState(defaultTabId ?? tabs[0]?.id)
+  // The tabs can change between renders, e.g. the owner's Drafts tab vanishing on sign-out,
+  // so ignore a selection that no longer exists
+  const selectedId = tabs.some(({ id }) => id === selected) ? selected : tabs[0]?.id
   const { root, list, panels } = profileTabsVariants({ orientation })
 
   return (
     <div className={root()}>
       <Tabs
-        activeTab={selected}
+        activeTab={selectedId}
         className={list()}
         id={tabsId}
         onTabChange={setSelected}
@@ -50,7 +92,7 @@ export const ProfileTabs = ({
       <div className={panels()}>
         {/* Hidden panels keep their state (such as form input) but skip rendering work */}
         {tabs.map(({ id, content }) => (
-          <Activity key={id} mode={id === selected ? "visible" : "hidden"}>
+          <Activity key={id} mode={id === selectedId ? "visible" : "hidden"}>
             <section {...getTabPanelProps(tabsId, id)}>{content}</section>
           </Activity>
         ))}
