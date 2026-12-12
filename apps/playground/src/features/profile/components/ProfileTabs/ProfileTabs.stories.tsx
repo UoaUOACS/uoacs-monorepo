@@ -27,6 +27,17 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
+export const WithDrafts: Story = {
+  name: "Owner (empty drafts tab)",
+  args: {
+    tabs: [
+      ...meta.args.tabs,
+      // The drafts page is not built yet, and only the owner sees the tab at all
+      { id: "drafts", label: "Drafts", content: null },
+    ],
+  },
+}
+
 export const Vertical: Story = {
   parameters: {
     layout: "padded",

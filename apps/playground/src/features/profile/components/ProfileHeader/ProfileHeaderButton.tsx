@@ -26,6 +26,7 @@ export const ProfileHeaderButton = ({ username }: ProfileHeaderButtonProps) => {
       <Button
         left={isEditing ? <ArrowLeftIcon className="size-4" /> : <PencilIcon className="size-4" />}
         shape="rounded"
+        size="md"
         theme="dark"
       >
         {isEditing ? "return to profile" : "edit profile"}
