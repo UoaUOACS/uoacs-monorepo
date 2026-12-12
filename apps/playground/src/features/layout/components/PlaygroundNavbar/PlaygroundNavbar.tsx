@@ -58,16 +58,18 @@ export function PlaygroundNavbar({
     return () => window.removeEventListener("scroll", update)
   }, [])
 
-  // Rejects on failure, so a guard that confirmed the leave can warn again
+  // Resolves false on failure, so a guard that confirmed the leave can warn again
   const signOut = async () => {
     try {
       const { error } = await authClient.signOut()
       if (error) throw new Error(`Sign-out failed: ${error.status} ${error.statusText}`)
     } catch (error) {
+      console.error(error)
       toast.error({ description: "We could not log you out. Try again." })
-      throw error
+      return false
     }
     router.refresh()
+    return true
   }
 
   const profileOptions: DropdownProps["options"] = [

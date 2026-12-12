@@ -86,10 +86,9 @@ export const UnsavedChangesGuard = ({ hasUnsavedChanges }: UnsavedChangesGuardPr
       router.push(pendingNavigation.href)
     } else if ("leave" in pendingNavigation) {
       isLeavingConfirmedRef.current = true
-      Promise.resolve(pendingNavigation.leave()).catch((error: unknown) => {
+      Promise.resolve(pendingNavigation.leave()).then((hasLeft) => {
         // The page stays, so it needs the guard again
-        isLeavingConfirmedRef.current = false
-        throw error
+        if (!hasLeft) isLeavingConfirmedRef.current = false
       })
     } else {
       isLeavingConfirmedRef.current = true
