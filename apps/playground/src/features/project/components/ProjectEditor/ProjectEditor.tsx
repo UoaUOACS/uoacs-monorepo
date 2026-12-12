@@ -86,13 +86,12 @@ export const ProjectEditor = ({
   const router = useRouter()
   // Set by the first save on create, so a second save before the redirect updates that project
   const savedID = useRef(projectID)
-  // The titles as last saved, so a save sends only the titles changed since
-  const savedTitles = useRef(initialValues.imageTitles)
   // Only this block mounts an editor
   const [activeKey, setActiveKey] = useState<string | null>(null)
   // In state, as TanStack clears a form-level error on the next change
   const [saveError, setSaveError] = useState<string>()
   const [media, setMedia] = useState(initialMedia)
+  // Its titles let a save send only the titles changed since the last save
   const [savedValues, setSavedValues] = useState(initialValues)
   // Fresh server values replace the saved values, so TanStack resets an untouched form to them
   const [lastInitialValues, setLastInitialValues] = useState(initialValues)
@@ -136,7 +135,7 @@ export const ProjectEditor = ({
     const kept = value.pageContent.flatMap((block, index) => (isEmptyBlock(block) ? [] : [index]))
     const pageContent = kept.map((index) => value.pageContent[index])
     const result = await saveProject(
-      toSaveInput({ ...value, pageContent }, savedID.current, savedTitles.current),
+      toSaveInput({ ...value, pageContent }, savedID.current, savedValues.imageTitles),
     )
     if (!result.ok) {
       // Back to editor indexes, as the server counts only the saved blocks
@@ -155,7 +154,6 @@ export const ProjectEditor = ({
       return
     }
     savedID.current = result.id
-    savedTitles.current = value.imageTitles
     // The saved values become the defaults, so an undo back to them does not warn. The option
     // must follow, as TanStack resets the form when the option differs from its defaults.
     setSavedValues(value)
