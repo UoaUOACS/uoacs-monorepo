@@ -78,18 +78,6 @@ export interface DropdownProps extends ButtonVariantProps {
    * Additional class names for the dropdown sheet container (e.g. width or max-height).
    */
   menuClassName?: string
-  /**
-   * @deprecated Use `menuClassName` and `align` instead. Removed once consumers migrate.
-   */
-  popoverClassName?: string
-  /**
-   * @deprecated Use `indicator` and `className` instead. Removed once consumers migrate.
-   */
-  trigger?: false | { triggerClassName?: string; triggerIcon?: ReactNode }
-  /**
-   * @deprecated Animations are now crisp by default. Removed once consumers migrate.
-   */
-  fast?: boolean
 }
 
 const FloatingMenuItem = ({ children }: { children: ReactNode }) => {
@@ -130,16 +118,13 @@ export const Dropdown = ({
   options,
   surface = "panel",
   align = "end",
-  indicator,
+  indicator = true,
   "aria-label": ariaLabel,
   disabled = false,
   keepFocus = false,
   className,
   containerClassName,
   menuClassName,
-  popoverClassName,
-  trigger,
-  fast: _fast,
   theme,
   size,
   shape,
@@ -171,13 +156,8 @@ export const Dropdown = ({
     }
   }
 
-  const resolvedIndicator =
-    indicator !== undefined ? indicator : trigger === false ? false : (trigger?.triggerIcon ?? true)
-  const resolvedClassName = cn(trigger !== false ? trigger?.triggerClassName : undefined, className)
-  const resolvedMenuClassName = cn(popoverClassName, menuClassName)
-
   const triggerIndicator =
-    resolvedIndicator === false ? undefined : resolvedIndicator === true ? (
+    indicator === false ? undefined : indicator === true ? (
       <ChevronDownIcon
         aria-hidden="true"
         className={cn(
@@ -186,7 +166,7 @@ export const Dropdown = ({
         )}
       />
     ) : (
-      resolvedIndicator
+      indicator
     )
 
   return (
@@ -202,7 +182,7 @@ export const Dropdown = ({
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={ariaLabel}
-        className={cn(dropdownTriggerVariants({ theme }), resolvedClassName)}
+        className={cn(dropdownTriggerVariants({ theme }), className)}
         disabled={disabled}
         font={font}
         id={triggerId}
@@ -220,7 +200,7 @@ export const Dropdown = ({
         align={align}
         anchorRef={triggerRef}
         aria-labelledby={triggerId}
-        className={resolvedMenuClassName}
+        className={menuClassName}
         id={menuId}
         isOpen={open}
         onExitComplete={onExitComplete}

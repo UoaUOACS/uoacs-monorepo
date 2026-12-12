@@ -219,6 +219,7 @@ export const MemberDetailsForm = ({ member, onSave }: MemberDetailsFormProps) =>
             onSave={() => saveField(field)}
           >
             <Select
+              aria-label="Gender"
               onChange={field.handleChange}
               options={GENDER_OPTIONS}
               value={field.state.value}
@@ -277,6 +278,7 @@ export const MemberDetailsForm = ({ member, onSave }: MemberDetailsFormProps) =>
             onSave={() => saveField(field)}
           >
             <Select
+              aria-label="Year of Study"
               onChange={field.handleChange}
               options={STUDY_YEAR_OPTIONS}
               value={field.state.value}
@@ -295,6 +297,7 @@ export const MemberDetailsForm = ({ member, onSave }: MemberDetailsFormProps) =>
             onSave={() => saveField(field)}
           >
             <MultiSelect
+              aria-label="Other Majors"
               customTextInput
               onChange={field.handleChange}
               options={OTHER_MAJORS_OPTIONS}
