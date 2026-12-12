@@ -141,7 +141,12 @@ export const MemberDetailsForm = ({ member }: { member: Member }) => {
         onCancel={() => cancelField("gender", () => setGender(member.gender ?? ""))}
         onSave={() => saveField("gender", gender as UpdateMemberInput["gender"])}
       >
-        <Select onChange={setGender} options={genderSchema.options} value={gender} />
+        <Select
+          aria-label="Gender"
+          onChange={setGender}
+          options={genderSchema.options}
+          value={gender}
+        />
       </ToggleableInput>
 
       <ToggleableInput
@@ -186,7 +191,12 @@ export const MemberDetailsForm = ({ member }: { member: Member }) => {
         onCancel={() => cancelField("studyYear", () => setStudyYear(member.studyYear ?? ""))}
         onSave={() => saveField("studyYear", studyYear as UpdateMemberInput["studyYear"])}
       >
-        <Select onChange={setStudyYear} options={STUDY_YEAR_OPTIONS} value={studyYear} />
+        <Select
+          aria-label="Year of Study"
+          onChange={setStudyYear}
+          options={STUDY_YEAR_OPTIONS}
+          value={studyYear}
+        />
       </ToggleableInput>
 
       <ToggleableInput
@@ -197,6 +207,7 @@ export const MemberDetailsForm = ({ member }: { member: Member }) => {
         onSave={() => saveField("otherMajors", otherMajors)}
       >
         <MultiSelect
+          aria-label="Other Majors"
           customTextInput
           onChange={setOtherMajors}
           options={OTHER_MAJORS_OPTIONS}

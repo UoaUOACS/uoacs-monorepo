@@ -49,22 +49,21 @@ export const ChipSelect = <T extends string>({
         ))}
         {unpicked.length > 0 && (
           <Dropdown
-            fast
+            align="start"
+            className="h-8.5 md:h-8.5"
+            indicator={false}
             label={
-              <span className="flex items-center gap-1.5 py-1 font-normal text-gray-500">
+              <span className="flex items-center gap-1.5 font-normal text-gray-500">
                 <PlusIcon className="size-4 text-black" />
                 {addLabel}
               </span>
             }
+            menuClassName="max-h-72 w-56"
             options={unpicked.map((option) => ({
               label: option,
               onClick: () => onChange([...value, option]),
-              theme: "ghost",
-              className: "w-full justify-start rounded-none font-normal text-sm",
             }))}
-            popoverClassName="right-auto left-0 z-30 max-h-72 w-56 items-stretch gap-0 overflow-y-auto rounded-sm border border-gray-200 bg-white py-1 shadow-md"
             theme="ghost"
-            trigger={false}
           />
         )}
       </div>

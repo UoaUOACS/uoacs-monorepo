@@ -35,18 +35,20 @@ export const BlockInsertPoint = ({ onInsert, between = false }: BlockInsertPoint
     {/* The ring follows the BorderButton border slot */}
     <div className={cn(!between && "group rounded-full border-4 border-gray-200 bg-white")}>
       <Dropdown
-        fast
+        align="center"
+        aria-label={between ? "Add a section" : undefined}
+        className={
+          between
+            ? cn(
+                "relative size-6 border border-gray-300 bg-white p-0 text-gray-500 after:absolute after:-inset-2 after:content-[''] hover:border-gray-400 hover:bg-gray-100 hover:text-black aria-expanded:border-gray-400 aria-expanded:bg-gray-200 aria-expanded:text-black aria-expanded:opacity-100 pointer-coarse:opacity-100",
+                revealClassName,
+              )
+            : undefined
+        }
+        indicator={false}
         label={
           between ? (
-            <span
-              className={cn(
-                "rounded-full border border-gray-300 bg-white p-0.5 text-gray-500 pointer-coarse:opacity-100",
-                revealClassName,
-              )}
-            >
-              <PlusIcon aria-hidden className="size-4" />
-              <span className="sr-only">Add a section</span>
-            </span>
+            <PlusIcon aria-hidden className="size-3.5" />
           ) : (
             <span className="flex items-center gap-2 text-gray-600 transition-colors group-hover:text-black">
               <PlusIcon aria-hidden className="size-4" />
@@ -55,24 +57,12 @@ export const BlockInsertPoint = ({ onInsert, between = false }: BlockInsertPoint
           )
         }
         options={[
-          {
-            label: "Text",
-            onClick: () => onInsert(Slugs.Blocks.TEXT),
-            theme: "ghost",
-            className: "w-full justify-start",
-          },
-          {
-            label: "Image grid",
-            onClick: () => onInsert(Slugs.Blocks.IMAGE_GRID),
-            theme: "ghost",
-            className: "w-full justify-start",
-          },
+          { label: "Text", onClick: () => onInsert(Slugs.Blocks.TEXT) },
+          { label: "Image grid", onClick: () => onInsert(Slugs.Blocks.IMAGE_GRID) },
         ]}
-        popoverClassName="right-auto left-1/2 -translate-x-1/2 items-stretch gap-0 rounded-lg border border-gray-200 bg-white p-1 shadow-md"
         shape="pill"
         size={between ? "icon" : "sm"}
         theme="ghost"
-        trigger={false}
       />
     </div>
   </div>

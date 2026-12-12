@@ -2,7 +2,7 @@
 
 import { CheckIcon, EllipsisVerticalIcon } from "@heroicons/react/20/solid"
 import { useSelector } from "@tanstack/react-form"
-import { Button, Dropdown, type DropdownProps, type GalleryImage } from "@uoacs/ui"
+import { Button, Dropdown, type DropdownOption, type GalleryImage } from "@uoacs/ui"
 import { cn } from "@uoacs/ui/utils"
 import {
   type Dispatch,
@@ -45,20 +45,6 @@ export const blockElementID = (key: string) => `block-${key}`
  */
 export const blockLabel = (block: BlockValue, index: number) =>
   `${block.blockType === Slugs.Blocks.TEXT ? "Text" : "Image grid"} section ${index + 1}`
-
-/**
- * An option in a block's actions menu
- */
-export const menuOption = (
-  label: string,
-  onClick: () => void,
-  className?: string,
-): DropdownProps["options"][number] => ({
-  label,
-  onClick,
-  theme: "ghost",
-  className: cn("w-full justify-start", className),
-})
 
 /**
  * One block in the editor. Idle blocks show the block view, so only the active block mounts an
@@ -161,12 +147,12 @@ export const BlockFrame = withForm({
     const isText = block.blockType === Slugs.Blocks.TEXT
     const label = blockLabel(block, index)
 
-    const options = [
-      ...(active ? [] : [menuOption("Edit", activate)]),
-      ...(isFirst ? [] : [menuOption("Move up", () => onMove(index - 1))]),
-      ...(isLast ? [] : [menuOption("Move down", () => onMove(index + 1))]),
-      ...(isFirst && isLast ? [] : [menuOption("Reorder…", onReorder)]),
-      menuOption("Remove", onDelete, "text-red-600"),
+    const options: DropdownOption[] = [
+      ...(active ? [] : [{ label: "Edit", onClick: activate }]),
+      ...(isFirst ? [] : [{ label: "Move up", onClick: () => onMove(index - 1) }]),
+      ...(isLast ? [] : [{ label: "Move down", onClick: () => onMove(index + 1) }]),
+      ...(isFirst && isLast ? [] : [{ label: "Reorder…", onClick: onReorder }]),
+      { label: "Remove", onClick: onDelete, tone: "destructive" },
     ]
 
     return (
@@ -243,22 +229,19 @@ export const BlockFrame = withForm({
         {/* A row above the block on mobile, so the content gets the full width */}
         <div className="flex justify-end gap-2 max-md:order-first md:flex-col">
           <Dropdown
-            fast
-            label={<span className="sr-only">{label} actions</span>}
+            aria-label={`${label} actions`}
+            // Shows on hover or focus of the block, and always on touch screens and the open block
+            className={cn(
+              "size-8 bg-gray-100 text-gray-700 opacity-0 transition-opacity md:size-10",
+              "group-focus-within/block:opacity-100 group-hover/block:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100",
+              active && "opacity-100",
+            )}
+            indicator={false}
+            label={<EllipsisVerticalIcon aria-hidden className="size-4 md:size-6" />}
             options={options}
-            popoverClassName="items-stretch gap-0 rounded-lg border border-gray-200 bg-white p-1 shadow-md"
             shape="pill"
             size="icon"
             theme="ghost"
-            trigger={{
-              // Shows on hover or focus of the block, and always on touch screens and the open block
-              triggerClassName: cn(
-                "size-8 bg-gray-100 text-gray-700 opacity-0 transition-opacity md:size-10",
-                "group-focus-within/block:opacity-100 group-hover/block:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100",
-                active && "opacity-100",
-              ),
-              triggerIcon: <EllipsisVerticalIcon aria-hidden className="size-4 md:size-6" />,
-            }}
           />
           {active && (
             <Button

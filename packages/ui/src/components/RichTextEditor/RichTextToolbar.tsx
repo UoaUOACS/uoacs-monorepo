@@ -8,7 +8,6 @@ import {
   Bars3Icon,
   BoldIcon,
   ChatBubbleBottomCenterTextIcon,
-  ChevronDownIcon,
   ItalicIcon,
   ListBulletIcon,
   NumberedListIcon,
@@ -240,40 +239,32 @@ export const RichTextToolbar = ({ disabled }: { disabled: boolean }) => {
     >
       <ToolbarGroup label="Font">
         <Dropdown
+          align="start"
+          className="h-9 text-sm font-semibold disabled:opacity-50 md:h-9"
           disabled={disabled}
-          fast
           keepFocus
-          label={<span className="w-16 text-left">{fontLabel}</span>}
+          label={<span className="w-16 truncate text-left">{fontLabel}</span>}
           options={FONTS.map((font) => ({
+            active: font.value === state.fontFamily,
             label: font.label,
             onClick: () => setFont(font.value),
-            theme: font.value === state.fontFamily ? "primary" : "ghost",
           }))}
-          popoverClassName="right-auto left-0 z-30 items-stretch gap-1 rounded-xl border border-gray-200 bg-white p-2 shadow-md"
           theme="ghost"
-          trigger={{
-            triggerClassName: "font-semibold text-sm disabled:opacity-50",
-            triggerIcon: <ChevronDownIcon aria-hidden="true" className="h-4 w-4" />,
-          }}
         />
       </ToolbarGroup>
       <ToolbarGroup label="Block type">
         <Dropdown
+          align="start"
+          className="h-9 text-sm font-semibold disabled:opacity-50 md:h-9"
           disabled={disabled}
-          fast
           keepFocus
-          label={<span className="w-20 text-left">{textStyleLabel}</span>}
+          label={<span className="w-20 truncate text-left">{textStyleLabel}</span>}
           options={TEXT_STYLES.map((style) => ({
+            active: style.value === state.blockType,
             label: style.label,
             onClick: () => setTextStyle(style.value),
-            theme: style.value === state.blockType ? "primary" : "ghost",
           }))}
-          popoverClassName="right-auto left-0 z-30 items-stretch gap-1 rounded-xl border border-gray-200 bg-white p-2 shadow-md"
           theme="ghost"
-          trigger={{
-            triggerClassName: "font-semibold text-sm disabled:opacity-50",
-            triggerIcon: <ChevronDownIcon aria-hidden="true" className="h-4 w-4" />,
-          }}
         />
       </ToolbarGroup>
       <ToolbarGroup label="Text format">
