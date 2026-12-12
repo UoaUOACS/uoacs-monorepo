@@ -48,12 +48,8 @@ export function Navbar({ links, socialLinks }: NavbarProps) {
   const handleLogout = () => logOut(router)
 
   const dropdownOptions = socialLinks.map((socialLink) => ({
-    label: (
-      <span className="flex items-center gap-2">
-        {socialLink.label}
-        <SocialIcon className="h-fit w-4" icon={socialLink.icon} />
-      </span>
-    ),
+    label: socialLink.label,
+    trailing: <SocialIcon className="h-fit w-4" icon={socialLink.icon} />,
     href: socialLink.href,
   }))
 
@@ -77,42 +73,33 @@ export function Navbar({ links, socialLinks }: NavbarProps) {
                 </Link>
               ))}
             <Dropdown
+              containerClassName="hidden lg:inline-flex"
+              indicator={<Bars3Icon className="h-4 w-4 md:h-6 md:w-6" />}
               label="Socials"
               options={dropdownOptions}
+              surface="floating"
               theme="primary"
-              trigger={{
-                triggerClassName: "hidden lg:flex",
-                triggerIcon: <Bars3Icon className="h-4 w-4 md:h-6 md:w-6" />,
-              }}
             />
           </div>
           {session ? (
             <Dropdown
+              aria-label="Account menu"
+              indicator={false}
               label={<UserIcon className="h-4 w-4" />}
               options={[
                 {
-                  label: (
-                    <div className="flex flex-row items-center gap-2">
-                      <UserIcon className="h-4 w-4" />
-                      <p>Profile</p>
-                    </div>
-                  ),
+                  label: "Profile",
+                  icon: <UserIcon className="h-4 w-4" />,
                   href: Routes.PROFILE,
-                  theme: "dark",
                 },
                 {
-                  label: (
-                    <div className="flex flex-row items-center gap-2">
-                      <ArrowLeftEndOnRectangleIcon className="h-4 w-4" />
-                      <p>Log Out</p>
-                    </div>
-                  ),
+                  label: "Log Out",
+                  icon: <ArrowLeftEndOnRectangleIcon className="h-4 w-4" />,
                   onClick: handleLogout,
-                  theme: "dark",
                 },
               ]}
+              surface="floating"
               theme="dark"
-              trigger={false}
             />
           ) : (
             <a href={authPageUrl(AuthPages.LOGIN, websiteUrl(pathname))}>

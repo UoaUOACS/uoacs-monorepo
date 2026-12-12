@@ -15,6 +15,7 @@ interface ProjectSortDropdownProps {
  */
 export const ProjectSortDropdown = ({ sort, getSortHref }: ProjectSortDropdownProps) => (
   <Dropdown
+    className="rounded-sm border border-gray-300 font-cartograph text-sm hover:border-gray-400 aria-expanded:border-gray-400"
     label={
       <>
         <span className="sr-only">Sort by </span>
@@ -22,15 +23,10 @@ export const ProjectSortDropdown = ({ sort, getSortHref }: ProjectSortDropdownPr
       </>
     }
     options={Object.values(ProjectSort).map((value) => ({
-      label: PROJECT_SORT_OPTIONS[value].label,
+      active: value === sort,
       href: getSortHref(value),
-      theme: "ghost" as const,
-      className: "w-full",
+      label: PROJECT_SORT_OPTIONS[value].label,
     }))}
-    popoverClassName="items-stretch gap-0 rounded-lg border border-gray-200 bg-white p-1 shadow-md"
     theme="ghost"
-    trigger={{
-      triggerClassName: "rounded-lg border border-gray-300 font-cartograph text-sm",
-    }}
   />
 )
