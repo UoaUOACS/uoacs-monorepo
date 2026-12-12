@@ -1,65 +1,69 @@
 "use client"
 
-import { ChevronDownIcon, XMarkIcon } from "@heroicons/react/24/solid"
-import { AnimatePresence, motion } from "motion/react"
-import { type Ref, useEffect, useRef, useState } from "react"
-import { usePopoverKeyboardNav } from "../../hooks/usePopoverKeyboardNav"
+import { CheckIcon, ChevronDownIcon, XMarkIcon } from "@heroicons/react/20/solid"
+import { type Ref, useId, useRef, useState } from "react"
+import { usePopover } from "../../hooks/usePopover"
 import { cn } from "../../utils"
 import { Button } from "../Button/Button"
+import { dropdownItemVariants, selectTriggerVariants } from "../Dropdown/Dropdown.variants"
+import { DropdownSheet } from "../Dropdown/DropdownSheet"
 
-interface MultiSelectProps {
+export interface MultiSelectProps {
   label?: string
+  hint?: string
+  "aria-label"?: string
   error?: string
   options: string[]
   value: string[]
   onChange: (values: string[]) => void
   customTextInput?: boolean
+  className?: string
   containerClassName?: string
   required?: boolean
+  disabled?: boolean
   placeholder?: string
-  ref?: Ref<HTMLDivElement>
+  ref?: Ref<HTMLButtonElement>
 }
 
 export const MultiSelect = ({
   label,
+  hint,
+  "aria-label": ariaLabel,
   error,
   options,
   value,
   onChange,
+  className,
   containerClassName,
   required,
+  disabled = false,
   customTextInput = false,
   placeholder = "Select options",
   ref,
 }: MultiSelectProps) => {
-  const [isOpen, setIsOpen] = useState(false)
   const [customValue, setCustomValue] = useState("")
-  const containerRef = useRef<HTMLDivElement>(null)
-  const triggerRef = useRef<HTMLDivElement>(null)
-  const optionRefs = useRef<(HTMLButtonElement | null)[]>([])
-
-  useEffect(() => {
-    const handleMouseDown = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setIsOpen(false)
-      }
-    }
-    document.addEventListener("mousedown", handleMouseDown)
-    return () => document.removeEventListener("mousedown", handleMouseDown)
-  }, [])
-
-  const onKeyDown = usePopoverKeyboardNav({
-    isOpen,
-    onClose: () => setIsOpen(false),
+  const triggerId = useId()
+  const labelId = useId()
+  const listboxId = useId()
+  const hintId = useId()
+  const errorId = useId()
+  const customInputRef = useRef<HTMLInputElement>(null)
+  const {
+    open,
+    isRaised,
+    containerRef,
     triggerRef,
     itemRefs: optionRefs,
+    onExitComplete,
+    onTriggerClick,
+    onKeyDown,
+  } = usePopover({
+    disabled,
+    trailingFocusRef: customTextInput ? customInputRef : undefined,
   })
 
-  useEffect(() => {
-    if (isOpen) triggerRef.current?.focus()
-  }, [isOpen])
-
   const toggle = (option: string) => {
+    if (disabled) return
     if (value.includes(option)) {
       onChange(value.filter((v) => v !== option))
     } else {
@@ -67,175 +71,193 @@ export const MultiSelect = ({
     }
   }
 
+  const removeChip = (option: string) => {
+    toggle(option)
+    triggerRef.current?.focus({ preventScroll: true })
+  }
+
+  const addCustomValue = () => {
+    const trimmed = customValue.trim()
+    if (trimmed === "") return
+    if (!value.includes(trimmed)) {
+      onChange([...value, trimmed])
+    }
+    setCustomValue("")
+    customInputRef.current?.focus({ preventScroll: true })
+  }
+
+  const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(" ")
+
   const multiSelectControl = (
-    // biome-ignore lint/a11y/noStaticElementInteractions: delegates keydown from the trigger/options below to the shared popover nav handler
-    <div className="relative" onKeyDown={onKeyDown}>
-      {/* biome-ignore lint/a11y/useSemanticElements: can't be a <button> since it contains real nested <button> chip-remove controls */}
+    // biome-ignore lint/a11y/noStaticElementInteractions: delegates keydown from the trigger and options below to the shared popover keyboard handler
+    <div className={cn("relative", (open || isRaised) && "z-30")} onKeyDown={onKeyDown}>
+      {/* Trigger button and chip remove buttons are siblings (not nested interactive elements) */}
       <div
-        aria-expanded={isOpen}
-        aria-haspopup="listbox"
-        aria-label={label}
-        className="flex min-h-11 w-full flex-wrap items-center gap-1.5 rounded border border-gray-300 px-3 py-2 text-left"
-        id={label || undefined}
-        onClick={() => setIsOpen((prev) => !prev)}
-        onKeyDown={(e) => {
-          if (e.target !== e.currentTarget) return
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault()
-            setIsOpen((prev) => !prev)
-          }
-        }}
-        ref={(el) => {
-          triggerRef.current = el
-          if (typeof ref === "function") ref(el)
-          else if (ref) ref.current = el
-        }}
-        role="button"
-        tabIndex={0}
-      >
-        {value.length === 0 ? (
-          <span className="text-sm text-gray-400">{placeholder}</span>
-        ) : (
-          value.map((v) => (
-            <span
-              className="flex items-center gap-1 rounded bg-primary px-2 py-0.5 text-sm text-white"
-              key={v}
-            >
-              {v}
-              <button
-                aria-label={`Remove ${v}`}
-                className="flex items-center justify-center"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  toggle(v)
-                }}
-                type="button"
-              >
-                <XMarkIcon className="h-4 w-4" />
-              </button>
-            </span>
-          ))
+        className={cn(
+          "relative",
+          selectTriggerVariants({ open, error: Boolean(error), disabled }),
+          className,
         )}
+      >
+        <button
+          aria-controls={open ? listboxId : undefined}
+          aria-describedby={describedBy || undefined}
+          aria-expanded={open}
+          aria-haspopup="listbox"
+          aria-invalid={Boolean(error) || undefined}
+          aria-label={ariaLabel}
+          className="absolute inset-0 cursor-pointer rounded focus-visible:outline-hidden disabled:cursor-not-allowed"
+          disabled={disabled}
+          id={triggerId}
+          onClick={onTriggerClick}
+          ref={(el) => {
+            triggerRef.current = el
+            if (typeof ref === "function") ref(el)
+            else if (ref) ref.current = el
+          }}
+          type="button"
+        >
+          <span className="sr-only">{value.length > 0 ? `${value.join(", ")}` : placeholder}</span>
+        </button>
+
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+          {value.length === 0 ? (
+            <span className="pointer-events-none truncate text-gray-400">{placeholder}</span>
+          ) : (
+            value.map((v) => (
+              <span
+                className="pointer-events-none relative z-10 inline-flex items-center gap-1 rounded-sm bg-primary px-2 py-0.5 text-xs font-medium text-white"
+                key={v}
+              >
+                {v}
+                {!disabled && (
+                  <button
+                    aria-label={`Remove ${v}`}
+                    className="pointer-events-auto flex cursor-pointer items-center justify-center rounded-xs p-0.5 transition-colors hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:outline-hidden"
+                    onClick={() => removeChip(v)}
+                    type="button"
+                  >
+                    <XMarkIcon aria-hidden="true" className="size-3.5" />
+                  </button>
+                )}
+              </span>
+            ))
+          )}
+        </div>
+
         <ChevronDownIcon
+          aria-hidden="true"
           className={cn(
-            "ml-auto h-4 w-4 shrink-0 text-gray-700 transition-transform",
-            isOpen && "rotate-180",
+            "pointer-events-none ml-auto size-4 shrink-0 text-gray-500 transition-transform duration-200 ease-out motion-reduce:transition-none",
+            open && "rotate-180",
           )}
         />
       </div>
-      <AnimatePresence>
-        {isOpen && (
-          <motion.ul
-            animate={{ opacity: 1, y: 0 }}
-            aria-multiselectable="true"
-            className="absolute top-full z-10 mt-1 w-full rounded border border-gray-200 bg-white py-2 shadow-md"
-            exit={{ opacity: 0, y: -4 }}
-            initial={{ opacity: 0, y: -4 }}
-            role="listbox"
-            transition={{ damping: 25, stiffness: 400, type: "spring" }}
-          >
-            {options.map((option, i) => {
-              const checked = value.includes(option)
-              return (
-                <li key={option}>
-                  <button
-                    aria-selected={checked}
-                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors duration-300 hover:bg-gray-400-opaque"
-                    onClick={() => toggle(option)}
-                    ref={(el) => {
-                      optionRefs.current[i] = el
-                    }}
-                    role="option"
-                    type="button"
-                  >
-                    <span
-                      className={cn(
-                        "flex h-4 w-4 shrink-0 items-center justify-center rounded border",
-                        checked ? "border-brand-pink bg-brand-pink" : "border-gray-300",
-                      )}
-                    >
-                      {checked && (
-                        <svg
-                          aria-hidden="true"
-                          className="h-2.5 w-2.5 text-white"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth={3}
-                          viewBox="0 0 12 12"
-                        >
-                          <path d="M1.5 6l3 3 6-6" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                      )}
-                    </span>
-                    {option}
-                  </button>
-                </li>
-              )
-            })}
-            {customTextInput && (
-              <li className="flex flex-row items-center gap-2 border-t border-gray-200 py-2 pr-2">
-                <input
-                  className="w-full border-0 px-3 py-2 text-sm focus:ring-0"
-                  onChange={(e) => setCustomValue(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && customValue.trim() !== "") {
-                      e.preventDefault()
-                      if (!value.includes(customValue.trim())) {
-                        onChange([...value, customValue.trim()])
-                      }
-                      setCustomValue("")
-                    }
-                  }}
-                  placeholder="Other option..."
-                  type="text"
-                  value={customValue}
-                />
-                <Button
-                  onClick={() => {
-                    if (customValue.trim() !== "" && !value.includes(customValue.trim())) {
-                      onChange([...value, customValue.trim()])
-                    }
-                    setCustomValue("")
-                  }}
-                  theme="ghost"
+
+      <DropdownSheet
+        align="start"
+        anchorRef={triggerRef}
+        className="max-h-72 w-full overflow-hidden"
+        isOpen={open}
+        onExitComplete={onExitComplete}
+        surface="panel"
+      >
+        <div
+          aria-labelledby={label ? labelId : triggerId}
+          aria-multiselectable="true"
+          className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto"
+          id={listboxId}
+          role="listbox"
+        >
+          {options.map((option, i) => {
+            const checked = value.includes(option)
+            return (
+              <button
+                aria-selected={checked}
+                className={cn(
+                  dropdownItemVariants({ active: checked }),
+                  "font-normal",
+                  checked && "font-medium",
+                )}
+                key={option}
+                onClick={() => toggle(option)}
+                ref={(el) => {
+                  optionRefs.current[i] = el
+                }}
+                role="option"
+                tabIndex={-1}
+                type="button"
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "flex size-4 shrink-0 items-center justify-center rounded-sm border transition-colors duration-100",
+                    checked ? "border-primary bg-primary text-white" : "border-gray-300 bg-white",
+                  )}
                 >
-                  Add
-                </Button>
-              </li>
-            )}
-          </motion.ul>
+                  {checked && <CheckIcon className="size-3 stroke-2" />}
+                </span>
+                <span className="truncate">{option}</span>
+              </button>
+            )
+          })}
+        </div>
+        {customTextInput && (
+          <div className="mt-1 flex shrink-0 flex-row items-center gap-1.5 border-t border-gray-200 pt-1.5">
+            <input
+              aria-label="Add custom option"
+              className="min-w-0 flex-1 rounded-sm border border-gray-300 bg-gray-50 px-2.5 py-1.5 text-sm text-gray-900 transition-colors placeholder:text-gray-400 focus:border-primary focus:bg-[#ffffff] focus:ring-2 focus:ring-primary/20 focus:outline-hidden"
+              onChange={(e) => setCustomValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault()
+                  addCustomValue()
+                }
+              }}
+              placeholder="Other option..."
+              ref={customInputRef}
+              type="text"
+              value={customValue}
+            />
+            <Button
+              className="h-8 shrink-0 px-3 text-xs disabled:bg-gray-200 disabled:text-gray-400 disabled:brightness-100 md:h-8"
+              disabled={customValue.trim() === ""}
+              onClick={addCustomValue}
+              theme="dark"
+            >
+              Add
+            </Button>
+          </div>
         )}
-      </AnimatePresence>
+      </DropdownSheet>
     </div>
   )
 
-  const errorMessage = error ? <p className="mt-1 text-sm text-red-600">{error}</p> : null
-
-  if (!label) {
-    return (
-      <div ref={containerRef}>
-        {multiSelectControl}
-        {errorMessage}
-      </div>
-    )
-  }
-
   return (
     <div
-      className={cn("flex w-full flex-col justify-start gap-1 font-mono", containerClassName)}
+      className={cn(
+        label && "flex w-full flex-col justify-start gap-2 font-mono",
+        containerClassName,
+      )}
       ref={containerRef}
     >
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents: only refocuses the already keyboard-operable trigger div, not itself an interactive target */}
-      <label
-        className="text-sm font-medium text-gray-700"
-        htmlFor={label}
-        onClick={() => triggerRef.current?.focus()}
-      >
-        {label}
-        {required && <span className="ml-1 text-brand-pink">*</span>}
-      </label>
+      {label && (
+        <label className="block text-sm font-medium text-gray-700" htmlFor={triggerId} id={labelId}>
+          {label}
+          {required && <span className="ml-1 text-brand-pink">*</span>}
+        </label>
+      )}
+      {hint && (
+        <p className={cn("paragraph-xs text-gray-400", label ? "-mt-1" : "mb-1")} id={hintId}>
+          {hint}
+        </p>
+      )}
       {multiSelectControl}
-      {errorMessage}
+      {error && (
+        <p className="mt-1 text-sm text-red-600" id={errorId}>
+          {error}
+        </p>
+      )}
     </div>
   )
 }
