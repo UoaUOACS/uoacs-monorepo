@@ -94,6 +94,12 @@ export const ProjectEditor = ({
   const [saveError, setSaveError] = useState<string>()
   const [media, setMedia] = useState(initialMedia)
   const [savedValues, setSavedValues] = useState(initialValues)
+  // Fresh server values replace the saved values, so TanStack resets an untouched form to them
+  const [lastInitialValues, setLastInitialValues] = useState(initialValues)
+  if (initialValues !== lastInitialValues) {
+    setLastInitialValues(initialValues)
+    setSavedValues(initialValues)
+  }
   const [mode, setMode] = useState<EditorMode>("edit")
   const [reorderKey, setReorderKey] = useState<string | null>(null)
   // A transition keeps the blocks on screen while the reorder code loads
