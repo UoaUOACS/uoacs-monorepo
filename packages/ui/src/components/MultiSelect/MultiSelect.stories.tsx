@@ -7,6 +7,13 @@ const OPTIONS = ["Computer Science", "Engineering", "Mathematics", "Physics", "O
 const meta: Meta<typeof MultiSelect> = {
   title: "Primitive Components/MultiSelect",
   component: MultiSelect,
+  decorators: [
+    (Story) => (
+      <div className="w-80">
+        <Story />
+      </div>
+    ),
+  ],
   args: {
     label: "Label",
     options: OPTIONS,
@@ -16,11 +23,15 @@ const meta: Meta<typeof MultiSelect> = {
   },
   argTypes: {
     label: { control: "text" },
+    hint: { control: "text" },
     options: { control: "object" },
     error: { control: "text" },
     placeholder: { control: "text" },
+    customTextInput: { control: "boolean" },
+    className: { control: "text" },
     containerClassName: { control: "text" },
     required: { control: "boolean" },
+    disabled: { control: "boolean" },
   },
 }
 
@@ -59,6 +70,13 @@ export const Required: Story = {
   render: (args) => {
     const [value, setValue] = useState<string[]>([])
     return <MultiSelect {...args} onChange={setValue} required value={value} />
+  },
+}
+
+export const Disabled: Story = {
+  render: (args) => {
+    const [value, setValue] = useState(["Computer Science"])
+    return <MultiSelect {...args} disabled onChange={setValue} value={value} />
   },
 }
 
