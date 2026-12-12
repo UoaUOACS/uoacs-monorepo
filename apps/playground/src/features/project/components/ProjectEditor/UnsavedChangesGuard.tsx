@@ -52,13 +52,13 @@ export const UnsavedChangesGuard = ({ hasUnsavedChanges }: UnsavedChangesGuardPr
     // Only traversals within this document can be cancelled; the rest leave through `beforeunload`
     const interceptTraversal = (event: NavigateEvent) => {
       if (event.navigationType !== "traverse") return
+      if (isLeavingConfirmedRef.current) {
+        isLeavingConfirmedRef.current = false
+        return
+      }
       // Without user activation since the last cancel, the route changes, so close the dialog
       if (!event.cancelable) {
         setPendingNavigation(undefined)
-        return
-      }
-      if (isLeavingConfirmedRef.current) {
-        isLeavingConfirmedRef.current = false
         return
       }
       event.preventDefault()
