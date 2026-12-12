@@ -3,9 +3,9 @@
 import { createContext, type ReactNode, useContext, useRef, useState } from "react"
 
 /**
- * Rejects if the page did not leave
+ * Resolves false if the page did not leave
  */
-export type Leave = () => void | Promise<void>
+export type Leave = () => boolean | Promise<boolean>
 
 /**
  * Gets a leave in place of running it, for example to run it once the user confirms
