@@ -80,7 +80,7 @@ export const ProjectEditor = ({
   projectID,
   initialValues,
   coverImageURL,
-  media: initialMedia = {},
+  media: initialMedia,
   author,
 }: ProjectEditorProps) => {
   const router = useRouter()
@@ -90,7 +90,13 @@ export const ProjectEditor = ({
   const [activeKey, setActiveKey] = useState<string | null>(null)
   // In state, as TanStack clears a form-level error on the next change
   const [saveError, setSaveError] = useState<string>()
-  const [media, setMedia] = useState(initialMedia)
+  const [media, setMedia] = useState(initialMedia ?? {})
+  // Merged, so fresh server images do not drop the images uploaded since
+  const [lastInitialMedia, setLastInitialMedia] = useState(initialMedia)
+  if (initialMedia !== lastInitialMedia) {
+    setLastInitialMedia(initialMedia)
+    setMedia((current) => ({ ...current, ...initialMedia }))
+  }
   // Its titles let a save send only the titles changed since the last save
   const [savedValues, setSavedValues] = useState(initialValues)
   // Fresh server values replace the saved values, so TanStack resets an untouched form to them
