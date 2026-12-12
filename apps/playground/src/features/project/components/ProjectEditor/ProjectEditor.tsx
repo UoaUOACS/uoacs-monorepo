@@ -93,6 +93,7 @@ export const ProjectEditor = ({
   // In state, as TanStack clears a form-level error on the next change
   const [saveError, setSaveError] = useState<string>()
   const [media, setMedia] = useState(initialMedia)
+  const [savedValues, setSavedValues] = useState(initialValues)
   const [mode, setMode] = useState<EditorMode>("edit")
   const [reorderKey, setReorderKey] = useState<string | null>(null)
   // A transition keeps the blocks on screen while the reorder code loads
@@ -149,16 +150,17 @@ export const ProjectEditor = ({
     }
     savedID.current = result.id
     savedTitles.current = value.imageTitles
-    // Not dirty, so leaving does not warn about unsaved changes. Keeps the default values, as new
-    // ones differ from the `defaultValues` option, which makes TanStack reset to that option.
-    form.reset(value, { keepDefaultValues: true })
+    // The saved values become the defaults, so an undo back to them does not warn. The option
+    // must follow, as TanStack resets the form when the option differs from its defaults.
+    setSavedValues(value)
+    form.reset(value)
     toast.success({ description: "Saved" })
     router.push(Routes.PROJECTS.ID(result.id))
   }
 
   const form = useAppForm({
     ...projectFormOptions,
-    defaultValues: initialValues,
+    defaultValues: savedValues,
     // A failed save's errors make the form invalid, which would disable the button
     canSubmitWhenInvalid: true,
     onSubmit: ({ value }) => save(value),
@@ -176,11 +178,8 @@ export const ProjectEditor = ({
     return () => cancelIdleCallback(id)
   }, [])
 
-  // Both, as `isDirty` stays true after an undo and `isDefaultValue` stays false after a save
-  const hasUnsavedChanges = useSelector(
-    form.store,
-    (state) => state.isDirty && !state.isDefaultValue,
-  )
+  // Not `isDirty`, as it stays true after an undo
+  const hasUnsavedChanges = useSelector(form.store, (state) => !state.isDefaultValue)
 
   return (
     <form
