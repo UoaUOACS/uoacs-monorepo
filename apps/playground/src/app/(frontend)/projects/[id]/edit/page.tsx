@@ -18,14 +18,16 @@ const EditProjectContent = async ({ params }: Pick<PageProps<"/projects/[id]/edi
   }
 
   const { project, member } = result
+  // A draft may have no cover yet
   const coverImageURL =
-    typeof project.coverImage === "object" ? (project.coverImage.url ?? undefined) : undefined
+    typeof project.coverImage === "object" ? (project.coverImage?.url ?? undefined) : undefined
 
   return (
     <ProjectEditor
       author={toProjectAuthor(member)}
       coverImageURL={coverImageURL}
       initialValues={toFormValues(project)}
+      isPublished={project._status === "published"}
       media={toMediaLookup(project)}
       projectID={project.id}
     />

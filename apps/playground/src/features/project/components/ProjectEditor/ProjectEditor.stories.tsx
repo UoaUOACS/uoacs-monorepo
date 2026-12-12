@@ -101,6 +101,7 @@ export const Create: Story = {}
 export const Edit: Story = {
   args: {
     projectID: objectID(1),
+    isPublished: true,
     coverImageURL: "https://placehold.co/800x600",
     media,
     initialValues: {
@@ -114,6 +115,16 @@ export const Edit: Story = {
         imageGridBlock(4, [100, 101, 102, 103, 104, 105]),
       ],
     },
+  },
+}
+
+/**
+ * A saved draft, which can be saved again or submitted. It has only a title so far.
+ */
+export const Draft: Story = {
+  args: {
+    projectID: objectID(1),
+    initialValues: { ...projectFormOptions.defaultValues, name: "UOACS Socials" },
   },
 }
 

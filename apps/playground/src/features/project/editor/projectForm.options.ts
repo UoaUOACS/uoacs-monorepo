@@ -59,7 +59,16 @@ const defaultValues: EditProjectValues = {
   imageTitles: {},
 }
 
-export const projectFormOptions = formOptions({ defaultValues })
+/**
+ * Whether a submit publishes the project or saves it as a draft
+ */
+export type ProjectSubmitMeta = { publish: boolean }
+
+export const projectFormOptions = formOptions({
+  defaultValues,
+  // A submit that does not say saves a draft, which keeps the project out of public view
+  onSubmitMeta: { publish: false } as ProjectSubmitMeta,
+})
 
 /**
  * Sets a failed save's messages keyed by field path, or clears them when called with none. Uses
@@ -100,7 +109,8 @@ export const toFormValues = (project: Project): EditProjectValues => ({
   summary: project.summary,
   github: project.github ?? "",
   website: project.website ?? "",
-  coverImage: getRelationID(project.coverImage),
+  // A draft may have no cover yet
+  coverImage: project.coverImage ? getRelationID(project.coverImage) : null,
   pageContent: project.pageContent.map((block): BlockValue => {
     const id = block.id ?? undefined
     const _key = id ?? crypto.randomUUID()

@@ -4,7 +4,8 @@ import { Slugs } from "@/lib/payload/slugs"
 import type { Project } from "../payload-types"
 
 const getMediaIDs = (project: Pick<Project, "coverImage" | "pageContent">): string[] => [
-  getRelationID(project.coverImage),
+  // A draft may have no cover yet
+  ...(project.coverImage ? [getRelationID(project.coverImage)] : []),
   ...project.pageContent.flatMap((block) =>
     block.blockType === Slugs.Blocks.IMAGE_GRID ? block.images.map(getRelationID) : [],
   ),

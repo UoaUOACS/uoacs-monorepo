@@ -11,6 +11,7 @@ import {
   type EditProjectValues,
   isEmptyBlock,
   type MediaLookup,
+  type ProjectSubmitMeta,
   projectFormOptions,
   setSaveErrors,
   toSaveInput,
@@ -41,6 +42,10 @@ export interface ProjectEditorProps {
    * Omitted when creating a project
    */
   projectID?: string
+  /**
+   * Whether the saved project is published. A new project or a draft can be saved as a draft.
+   */
+  isPublished?: boolean
   initialValues: EditProjectValues
   /**
    * The saved cover image, shown until a new one is picked
@@ -78,6 +83,7 @@ const firstBlockWithError = (fieldErrors: Record<string, string>, blocks: BlockV
 
 export const ProjectEditor = ({
   projectID,
+  isPublished = false,
   initialValues,
   coverImageURL,
   media: initialMedia = {},
@@ -124,13 +130,13 @@ export const ProjectEditor = ({
     )
   }
 
-  const save = async (value: EditProjectValues) => {
+  const save = async (value: EditProjectValues, { publish }: ProjectSubmitMeta) => {
     // Indexes of the blocks to save. Empty blocks are skipped, not errors.
     const kept = value.pageContent.flatMap((block, index) => (isEmptyBlock(block) ? [] : [index]))
     const pageContent = kept.map((index) => value.pageContent[index])
     const result = await saveProject(
       toSaveInput({ ...value, pageContent }, savedID.current, savedTitles.current),
-      { publish: true },
+      { publish },
     )
     if (!result.ok) {
       // Back to editor indexes, as the server counts only the saved blocks
@@ -153,8 +159,15 @@ export const ProjectEditor = ({
     // Not dirty, so leaving does not warn about unsaved changes. Keeps the default values, as new
     // ones differ from the `defaultValues` option, which makes TanStack reset to that option.
     form.reset(value, { keepDefaultValues: true })
-    toast.success({ description: "Saved" })
-    router.push(Routes.PROJECTS.ID(result.id))
+    if (publish) {
+      toast.success({ description: "Saved" })
+      router.push(Routes.PROJECTS.ID(result.id))
+      return
+    }
+    toast.success({ description: "Draft saved" })
+    // A draft has no public page, so keep editing it. A new one moves to its edit URL, so a reload
+    // opens the draft rather than a blank project.
+    if (!projectID) router.replace(Routes.PROJECTS.EDIT(result.id))
   }
 
   const form = useAppForm({
@@ -162,7 +175,7 @@ export const ProjectEditor = ({
     defaultValues: initialValues,
     // A failed save's errors make the form invalid, which would disable the button
     canSubmitWhenInvalid: true,
-    onSubmit: ({ value }) => save(value),
+    onSubmit: ({ value, meta }) => save(value, meta),
   })
 
   // Most edits open a text block, and reorder mode is slow to load on first open, so load both
@@ -193,13 +206,19 @@ export const ProjectEditor = ({
         // The last save's errors make the form invalid, so TanStack would skip this save
         setSaveError(undefined)
         setSaveErrors(form)
-        void submitForm(form)
+        // A published project only publishes. Otherwise only Submit Project does: Enter, which
+        // clicks the first button, and a submit with no button both save a draft.
+        const submitter = (event.nativeEvent as SubmitEvent).submitter
+        const publish =
+          isPublished || (submitter instanceof HTMLButtonElement && submitter.value === "publish")
+        void submitForm(form, { publish } satisfies ProjectSubmitMeta)
       }}
     >
       <form.AppForm>
         <ProjectEditorToolbar
           error={saveError}
           form={form}
+          isPublished={isPublished}
           mode={mode}
           onModeChange={changeMode}
           projectID={projectID}
