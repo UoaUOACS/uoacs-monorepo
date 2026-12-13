@@ -8,16 +8,16 @@ import { discoverProjectsVariants } from "./DiscoverProjects.variants"
  * by the same classes as the content it stands in for, so nothing moves when the content loads.
  */
 export const DiscoverProjectsSkeleton = () => {
-  const { root, header, sort } = discoverProjectsVariants()
+  const { root, header } = discoverProjectsVariants()
 
   return (
     <div className={cn(root())}>
       <div className={header()}>
         <div className="flex w-[80%] flex-col items-center justify-center gap-4 md:w-[70%] md:flex-row md:gap-10">
           {/* Matches SearchBar */}
-          <Skeleton className="h-10 w-full rounded-md" />
+          <Skeleton className="h-14 rounded-3xl md:h-16" />
           {/* Matches ProjectSortDropdown */}
-          <Skeleton className={cn(sort(), "h-6.5 w-25 shrink-0 md:h-8.5")} />
+          <Skeleton className="h-6.5 w-25 shrink-0 md:h-8.5" />
         </div>
       </div>
 

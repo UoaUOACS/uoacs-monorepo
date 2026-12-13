@@ -3,11 +3,7 @@ import { connection } from "next/server"
 import type { Where } from "payload"
 import { getCurrentMember } from "@/features/member/member.queries"
 import type { DiscoverState } from "@/features/project/helpers/discover"
-import {
-  PROJECT_SORT_OPTIONS,
-  PROJECT_TABS,
-  PROJECTS_PER_PAGE,
-} from "@/features/project/project.constants"
+import { PROJECT_SORT_OPTIONS, PROJECTS_PER_PAGE } from "@/features/project/project.constants"
 import { objectIDSchema } from "@/features/project/schemas/objectID.schema"
 import type { ProjectSort } from "@/features/project/types/enums"
 import { CacheTags } from "@/lib/cache"
@@ -57,9 +53,8 @@ export const getProjectsCached = async (state: DiscoverState) => {
   return getProjects(state)
 }
 
-export const getProjects = ({ tab, sort, page }: DiscoverState) =>
+export const getProjects = ({ sort, page }: DiscoverState) =>
   findProjects({
-    where: PROJECT_TABS.find((option) => option.value === tab)?.where,
     sort,
     page,
   })

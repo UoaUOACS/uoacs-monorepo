@@ -48,7 +48,7 @@ export const PROJECT_TABS: ProjectTabOption[] = [
   {
     value: ProjectTab.AWARDS,
     label: "Awards",
-    enabled: true,
+    enabled: false,
     where: { awardType: { exists: true } },
   },
   { value: ProjectTab.STAFF_PICKS, label: "Staff-picks", enabled: false },
