@@ -68,6 +68,10 @@ export const UnknownAuthor: Story = {
   args: { project: { ...project, author: "68e380871023ec09c1a45eb1" } },
 }
 
+export const WithHackathon: Story = {
+  args: { project: { ...project, hackathon: "UOACS x DEV Hackathon 2026" } },
+}
+
 export const Loading: Story = {
   render: () => <ProjectHeaderSkeleton />,
 }

@@ -67,6 +67,11 @@ export const ProjectHeaderEditor = withForm({
             />
           )}
         </form.AppField>
+        <form.AppField name="hackathon">
+          {(field) => (
+            <field.TextField label="Hackathon" placeholder="UOACS x DEV Hackathon 2026" />
+          )}
+        </form.AppField>
         <CollaboratorsEditor form={form} />
       </div>
     </div>

@@ -1,4 +1,5 @@
 import { UserIcon } from "@heroicons/react/24/outline"
+import { LightBulbIcon } from "@heroicons/react/24/solid"
 import { Heading, LazyImage, Skeleton } from "@uoacs/ui"
 import Link from "next/link"
 import type { HTMLAttributes, ReactNode } from "react"
@@ -17,7 +18,7 @@ export interface ProjectHeaderProps {
   /**
    * A project with its author and the author's profile picture populated
    */
-  project: Pick<Project, "name" | "summary"> & { author: string | ProjectAuthor }
+  project: Pick<Project, "name" | "summary" | "hackathon"> & { author: string | ProjectAuthor }
   /**
    * The like button and the author's edit link
    */
@@ -32,7 +33,7 @@ export interface ProjectHeaderProps {
  * The top of a project page: the author, the project's name and summary, and actions.
  */
 export const ProjectHeader = ({ project, actions, removeAuthorLink }: ProjectHeaderProps) => {
-  const { name, summary, author } = project
+  const { name, summary, author, hackathon } = project
   // An unpopulated author is just an ID, e.g. when the member has since been deleted
   const authorName =
     typeof author === "object" ? `${author.firstName} ${author.lastName}` : UNKNOWN_AUTHOR_NAME
@@ -78,7 +79,15 @@ export const ProjectHeader = ({ project, actions, removeAuthorLink }: ProjectHea
             </AuthorLink>
           </div>
         </div>
-        {actions}
+        <div className="flex items-center gap-4">
+          {hackathon ? (
+            <div className="flex items-center gap-1.5 text-gray-900">
+              <LightBulbIcon aria-hidden="true" className="size-5 shrink-0" />
+              <span className="paragraph font-semibold">{hackathon}</span>
+            </div>
+          ) : null}
+          {actions}
+        </div>
       </div>
       <p className="text-pretty text-gray-600">{summary}</p>
     </header>

@@ -115,6 +115,15 @@ export const Project: CollectionConfig = {
       },
     },
     {
+      name: "hackathon",
+      type: "text",
+      required: false,
+      // TODO: update to relationship once a hackathon collection is set up
+      admin: {
+        description: "Hackathon this project was built for, shown on the project page.",
+      },
+    },
+    {
       name: "pageContent",
       type: "blocks",
       blocks: [Text, ImageGrid],

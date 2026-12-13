@@ -36,6 +36,11 @@ export const editProjectSchema = z.object({
   github: optionalLink(validateGithubURL),
   website: optionalLink(validateWebsiteURL),
   coverImage: z.string("Add a cover image").pipe(objectIDSchema),
+  // The hackathon's name, e.g. "UOACS x DEV Hackathon 2026". Empty saves as no hackathon.
+  hackathon: z
+    .string()
+    .trim()
+    .transform((name) => name || null),
   pageContent: z
     .array(z.discriminatedUnion("blockType", [textBlockSchema, imageGridBlockSchema]))
     .min(1, "Add at least one section")
