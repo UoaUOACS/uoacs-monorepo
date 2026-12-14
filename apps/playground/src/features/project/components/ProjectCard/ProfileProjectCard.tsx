@@ -60,7 +60,7 @@ export const ProfileProjectCard = ({
       <div className={content()}>
         <IntentPrefetchLink className="flex flex-1 flex-col gap-4" href={Routes.PROJECTS.ID(id)}>
           {hackathon || awardType ? (
-            <div className={awardGroup()}>
+            <div className={awardGroup({ className: "flex-col" })}>
               {hackathon ? (
                 <div className="flex items-start gap-2">
                   <LightBulbIcon aria-hidden="true" className={awardIcon()} />
@@ -68,13 +68,13 @@ export const ProfileProjectCard = ({
                 </div>
               ) : null}
               {awardType ? (
-                <>
+                <div className="flex items-start gap-2">
                   <AwardIcon className={awardIcon()} />
                   <div>
                     <p className={awardTitle()}>{awardType}</p>
                     {awardEvent ? <p className={awardSubtitle()}>Awarded at {awardEvent}</p> : null}
                   </div>
-                </>
+                </div>
               ) : null}
             </div>
           ) : null}

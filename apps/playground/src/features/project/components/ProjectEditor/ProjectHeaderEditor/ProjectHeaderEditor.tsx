@@ -4,6 +4,7 @@ import { uploadProjectMedia } from "@/features/project/actions/uploadProjectMedi
 import { projectCardVariants } from "@/features/project/components/ProjectCard/ProjectCard.variants"
 import { projectFormOptions } from "@/features/project/editor/projectForm.options"
 import {
+  HACKATHON_NAME_MAX_LENGTH,
   MEDIA_MAX_BYTES,
   MEDIA_TYPES,
   MEDIA_UPLOAD_MAX_DIMENSION,
@@ -69,7 +70,11 @@ export const ProjectHeaderEditor = withForm({
         </form.AppField>
         <form.AppField name="hackathon">
           {(field) => (
-            <field.TextField label="Hackathon" placeholder="UOACS x DEV Hackathon 2026" />
+            <field.TextField
+              label="Hackathon"
+              maxLength={HACKATHON_NAME_MAX_LENGTH}
+              placeholder="UOACS x DEV Hackathon 2026"
+            />
           )}
         </form.AppField>
         <CollaboratorsEditor form={form} />

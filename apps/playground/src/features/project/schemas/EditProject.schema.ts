@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { validateGithubURL, validateWebsiteURL } from "@/features/project/helpers/links"
 import {
+  HACKATHON_NAME_MAX_LENGTH,
   IMAGE_TITLE_MAX_LENGTH,
   PROJECT_MAX_BLOCKS,
   PROJECT_MAX_COLLABORATORS,
@@ -40,6 +41,7 @@ export const editProjectSchema = z.object({
   hackathon: z
     .string()
     .trim()
+    .max(HACKATHON_NAME_MAX_LENGTH)
     .transform((name) => name || null),
   pageContent: z
     .array(z.discriminatedUnion("blockType", [textBlockSchema, imageGridBlockSchema]))

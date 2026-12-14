@@ -1,6 +1,7 @@
 import type { CollectionConfig, TextFieldSingleValidation } from "payload"
 import { validateGithubURL, validateWebsiteURL } from "@/features/project/helpers/links"
 import {
+  HACKATHON_NAME_MAX_LENGTH,
   PROJECT_MAX_BLOCKS,
   PROJECT_MAX_COLLABORATORS,
   PROJECT_SUMMARY_MAX_LENGTH,
@@ -118,6 +119,7 @@ export const Project: CollectionConfig = {
       name: "hackathon",
       type: "text",
       required: false,
+      maxLength: HACKATHON_NAME_MAX_LENGTH,
       // TODO: update to relationship once a hackathon collection is set up
       admin: {
         description: "Hackathon this project was built for, shown on the project page.",

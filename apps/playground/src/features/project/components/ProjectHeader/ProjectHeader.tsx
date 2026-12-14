@@ -79,11 +79,11 @@ export const ProjectHeader = ({ project, actions, removeAuthorLink }: ProjectHea
             </AuthorLink>
           </div>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex min-w-0 items-center gap-4">
           {hackathon ? (
-            <div className="flex items-center gap-1.5 text-gray-900">
+            <div className="flex min-w-0 items-center gap-1.5 text-gray-900">
               <LightBulbIcon aria-hidden="true" className="size-5 shrink-0" />
-              <span className="paragraph font-semibold">{hackathon}</span>
+              <span className="paragraph truncate font-semibold">{hackathon}</span>
             </div>
           ) : null}
           {actions}
