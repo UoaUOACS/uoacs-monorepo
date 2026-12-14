@@ -26,6 +26,7 @@ const EditProjectContent = async ({ params }: Pick<PageProps<"/projects/[id]/edi
       author={toProjectAuthor(member)}
       coverImageURL={coverImageURL}
       initialValues={toFormValues(project)}
+      likeCount={project.likeCount ?? 0}
       media={toMediaLookup(project)}
       projectID={project.id}
     />

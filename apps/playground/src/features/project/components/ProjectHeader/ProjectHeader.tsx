@@ -46,7 +46,7 @@ export const ProjectHeader = ({ project, actions, removeAuthorLink }: ProjectHea
 
   return (
     <header className="flex w-full flex-col gap-6">
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div className="flex items-center justify-between gap-4">
         <div className="group/author flex min-w-0 items-center gap-4">
           {/* Duplicates the name link, so hide it from keyboard and screen reader users */}
           <AuthorLink
@@ -105,7 +105,7 @@ const AuthorLink = ({ href, ...props }: HTMLAttributes<HTMLElement> & { href?: s
  */
 export const ProjectHeaderSkeleton = () => (
   <div aria-hidden="true" className="flex w-full flex-col gap-6">
-    <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+    <div className="flex items-center justify-between gap-4">
       <div className="flex items-center gap-4">
         <Skeleton className={AVATAR_CLASS_NAME} shape="circle" />
         <div className="flex flex-col gap-1">

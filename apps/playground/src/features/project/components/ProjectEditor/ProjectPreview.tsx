@@ -24,13 +24,14 @@ import { Slugs } from "@/lib/payload/slugs"
 const { base, content, blocks } = projectPageVariants()
 
 /**
- * A static like display for the unsaved project, which cannot be liked yet. Matches the classes
- * the page's `LikeButton` renders with.
+ * A static like display for the unsaved project, which cannot be liked yet. Shows the saved like
+ * count, so the preview does not misreport it. Matches the classes the page's `LikeButton`
+ * renders with.
  */
-const LikePreview = () => (
+const LikePreview = ({ likeCount }: { likeCount: number }) => (
   <span className="flex items-center gap-1">
     <HeartIcon aria-hidden="true" className="size-6 stroke-2 text-gray-900" />
-    <span className="text-sm font-medium text-gray-500">{formatLikes(0)}</span>
+    <span className="text-sm font-medium text-gray-500">{formatLikes(likeCount)}</span>
   </span>
 )
 
@@ -50,8 +51,12 @@ export const ProjectPreview = withForm({
   props: {
     author: {} as ProjectAuthor,
     media: {} as MediaLookup,
+    /**
+     * The project's saved like count, shown as the preview's static like display
+     */
+    likeCount: 0,
   },
-  render: function Render({ form, author, media }) {
+  render: function Render({ form, author, media, likeCount }) {
     const { name, summary, hackathon, github, website, pageContent, imageTitles } = useSelector(
       form.store,
       (state) => state.values,
@@ -60,7 +65,7 @@ export const ProjectPreview = withForm({
     return (
       <article className={base()}>
         <ProjectHeader
-          actions={<LikePreview />}
+          actions={<LikePreview likeCount={likeCount} />}
           project={{ name, summary, hackathon: hackathon.trim() || null, author }}
           removeAuthorLink
         />

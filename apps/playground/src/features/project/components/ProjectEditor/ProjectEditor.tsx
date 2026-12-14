@@ -51,6 +51,10 @@ export interface ProjectEditorProps {
    */
   media?: MediaLookup
   /**
+   * The project's saved like count, shown in preview mode. Omitted when creating a project.
+   */
+  likeCount?: number
+  /**
    * The signed-in member, shown as the author in preview mode
    */
   author: ProjectAuthor
@@ -80,7 +84,8 @@ export const ProjectEditor = ({
   projectID,
   initialValues,
   coverImageURL,
-  media: initialMedia,
+  media: initialMedia = {},
+  likeCount = 0,
   author,
 }: ProjectEditorProps) => {
   const router = useRouter()
@@ -210,7 +215,9 @@ export const ProjectEditor = ({
           onModeChange={changeMode}
           projectID={projectID}
         />
-        {mode === "preview" && <ProjectPreview author={author} form={form} media={media} />}
+        {mode === "preview" && (
+          <ProjectPreview author={author} form={form} likeCount={likeCount} media={media} />
+        )}
         <Activity mode={mode === "preview" ? "hidden" : "visible"}>
           <div className="flex flex-col gap-12 md:gap-15">
             <ProjectHeaderEditor coverImageURL={coverImageURL} form={form} />
