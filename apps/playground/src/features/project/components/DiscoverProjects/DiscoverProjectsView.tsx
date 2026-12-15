@@ -8,11 +8,7 @@ import type { Project } from "@/payload/payload-types"
 import { PaginatedProjectGrid } from "../PaginatedProjectGrid/PaginatedProjectGrid"
 import { ProjectSortDropdown } from "../ProjectSortDropdown/ProjectSortDropdown"
 import { discoverProjectsVariants } from "./DiscoverProjects.variants"
-
-/**
- * Page links jump here, so changing page keeps the section in view instead of scrolling to the top.
- */
-const DISCOVER_SECTION_ID = "discover"
+import { ScrollIntoViewOnPageChange } from "./ScrollIntoViewOnPageChange"
 
 interface DiscoverProjectsViewProps extends DiscoverState {
   projects: Omit<Project, "pageContent">[]
@@ -36,9 +32,12 @@ export const DiscoverProjectsView = ({
 }: DiscoverProjectsViewProps) => {
   const { root, header, heading } = discoverProjectsVariants()
   const headingId = useId()
+  const sectionId = useId()
 
   return (
-    <section aria-labelledby={headingId} className={cn(root(), className)} id={DISCOVER_SECTION_ID}>
+    <section aria-labelledby={headingId} className={cn(root(), className)} id={sectionId}>
+      {/* Page links don't scroll, so this brings the section back into view instead of the top */}
+      <ScrollIntoViewOnPageChange page={page} targetId={sectionId} />
       <h2 className={heading()} id={headingId}>
         Discover projects
       </h2>
@@ -55,13 +54,12 @@ export const DiscoverProjectsView = ({
       </div>
 
       <PaginatedProjectGrid
-        getPageHref={(target) =>
-          `${getDiscoverHref({ sort, page: target })}#${DISCOVER_SECTION_ID}`
-        }
+        getPageHref={(target) => getDiscoverHref({ sort, page: target })}
         likedIDs={likedIDs}
         page={page}
         prefetchNeighbours
         projects={projects}
+        scroll={false}
         totalPages={totalPages}
       />
     </section>

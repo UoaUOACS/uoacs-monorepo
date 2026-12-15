@@ -30,6 +30,10 @@ export interface PageControlProps {
    */
   prefetch?: boolean
   /**
+   * Whether following the link scrolls the page, as with Next's `Link`. Link mode only.
+   */
+  scroll?: boolean
+  /**
    * Called with the target page. Used when `getHref` isn't given, rendering a button.
    */
   onPageChange?: (page: number) => void
@@ -51,6 +55,7 @@ export const PageControl = ({
   current,
   getHref,
   prefetch,
+  scroll,
   onPageChange,
   children,
 }: PageControlProps) => {
@@ -73,6 +78,7 @@ export const PageControl = ({
         href={getHref(target)}
         // Undefined keeps the default prefetch
         prefetch={prefetch || undefined}
+        scroll={scroll}
       >
         {children}
       </Link>
