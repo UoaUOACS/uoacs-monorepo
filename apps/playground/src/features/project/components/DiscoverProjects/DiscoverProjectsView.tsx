@@ -1,5 +1,6 @@
 import { cn } from "@uoacs/ui/utils"
 import Form from "next/form"
+import { useId } from "react"
 import { type DiscoverState, getDiscoverHref } from "@/features/project/helpers/discover"
 import { SearchBar } from "@/features/search/components/SearchBar/SearchBar"
 import { Routes } from "@/lib/routes"
@@ -28,10 +29,14 @@ export const DiscoverProjectsView = ({
   totalPages,
   className,
 }: DiscoverProjectsViewProps) => {
-  const { root, header } = discoverProjectsVariants()
+  const { root, header, heading } = discoverProjectsVariants()
+  const headingId = useId()
 
   return (
-    <section className={cn(root(), className)}>
+    <section aria-labelledby={headingId} className={cn(root(), className)}>
+      <h2 className={heading()} id={headingId}>
+        Discover projects
+      </h2>
       <div className={header()}>
         <div className="flex w-[80%] flex-col items-center justify-center gap-4 md:w-[70%] md:flex-row md:gap-10">
           <Form action={Routes.SEARCH} className="w-full">
