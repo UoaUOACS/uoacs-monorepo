@@ -17,10 +17,10 @@ export const ProjectSortDropdown = ({ sort, getSortHref }: ProjectSortDropdownPr
   <Dropdown
     className="rounded-sm border border-gray-300 font-cartograph text-sm hover:border-gray-400 aria-expanded:border-gray-400"
     label={
-      <>
+      <span className="whitespace-nowrap">
         <span className="sr-only">Sort by </span>
         {PROJECT_SORT_OPTIONS[sort].label}
-      </>
+      </span>
     }
     options={Object.values(ProjectSort).map((value) => ({
       active: value === sort,
