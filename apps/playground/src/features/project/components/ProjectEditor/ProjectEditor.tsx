@@ -26,6 +26,7 @@ import { type EditorMode, ProjectEditorToolbar } from "./ProjectEditorToolbar"
 import { ProjectHeaderEditor } from "./ProjectHeaderEditor/ProjectHeaderEditor"
 import { ProjectLinksEditor } from "./ProjectLinksEditor/ProjectLinksEditor"
 import { ProjectPreview } from "./ProjectPreview"
+import { UnsavedChangesGuard } from "./UnsavedChangesGuard"
 
 const SAVE_ERROR_MESSAGES: Record<Extract<SaveProjectResult, { ok: false }>["error"], string> = {
   invalid: "Fix the highlighted fields",
@@ -79,19 +80,31 @@ export const ProjectEditor = ({
   projectID,
   initialValues,
   coverImageURL,
-  media: initialMedia = {},
+  media: initialMedia,
   author,
 }: ProjectEditorProps) => {
   const router = useRouter()
   // Set by the first save on create, so a second save before the redirect updates that project
   const savedID = useRef(projectID)
-  // The titles as last saved, so a save sends only the titles changed since
-  const savedTitles = useRef(initialValues.imageTitles)
   // Only this block mounts an editor
   const [activeKey, setActiveKey] = useState<string | null>(null)
   // In state, as TanStack clears a form-level error on the next change
   const [saveError, setSaveError] = useState<string>()
-  const [media, setMedia] = useState(initialMedia)
+  const [media, setMedia] = useState(initialMedia ?? {})
+  // Merged, so fresh server images do not drop the images uploaded since
+  const [lastInitialMedia, setLastInitialMedia] = useState(initialMedia)
+  if (initialMedia !== lastInitialMedia) {
+    setLastInitialMedia(initialMedia)
+    setMedia((current) => ({ ...current, ...initialMedia }))
+  }
+  // Its titles let a save send only the titles changed since the last save
+  const [savedValues, setSavedValues] = useState(initialValues)
+  // Fresh server values replace the saved values, so TanStack resets an untouched form to them
+  const [lastInitialValues, setLastInitialValues] = useState(initialValues)
+  if (initialValues !== lastInitialValues) {
+    setLastInitialValues(initialValues)
+    setSavedValues(initialValues)
+  }
   const [mode, setMode] = useState<EditorMode>("edit")
   const [reorderKey, setReorderKey] = useState<string | null>(null)
   // A transition keeps the blocks on screen while the reorder code loads
@@ -128,7 +141,7 @@ export const ProjectEditor = ({
     const kept = value.pageContent.flatMap((block, index) => (isEmptyBlock(block) ? [] : [index]))
     const pageContent = kept.map((index) => value.pageContent[index])
     const result = await saveProject(
-      toSaveInput({ ...value, pageContent }, savedID.current, savedTitles.current),
+      toSaveInput({ ...value, pageContent }, savedID.current, savedValues.imageTitles),
     )
     if (!result.ok) {
       // Back to editor indexes, as the server counts only the saved blocks
@@ -147,17 +160,17 @@ export const ProjectEditor = ({
       return
     }
     savedID.current = result.id
-    savedTitles.current = value.imageTitles
-    // Not dirty, so leaving does not warn about unsaved changes. Keeps the default values, as new
-    // ones differ from the `defaultValues` option, which makes TanStack reset to that option.
-    form.reset(value, { keepDefaultValues: true })
+    // The saved values become the defaults, so an undo back to them does not warn. The option
+    // must follow, as TanStack resets the form when the option differs from its defaults.
+    setSavedValues(value)
+    form.reset(value)
     toast.success({ description: "Saved" })
     router.push(Routes.PROJECTS.ID(result.id))
   }
 
   const form = useAppForm({
     ...projectFormOptions,
-    defaultValues: initialValues,
+    defaultValues: savedValues,
     // A failed save's errors make the form invalid, which would disable the button
     canSubmitWhenInvalid: true,
     onSubmit: ({ value }) => save(value),
@@ -175,13 +188,8 @@ export const ProjectEditor = ({
     return () => cancelIdleCallback(id)
   }, [])
 
-  const isDirty = useSelector(form.store, (state) => state.isDirty)
-  useEffect(() => {
-    if (!isDirty) return
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
-    window.addEventListener("beforeunload", warn)
-    return () => window.removeEventListener("beforeunload", warn)
-  }, [isDirty])
+  // Not `isDirty`, as it stays true after an undo
+  const hasUnsavedChanges = useSelector(form.store, (state) => !state.isDefaultValue)
 
   return (
     <form
@@ -221,6 +229,7 @@ export const ProjectEditor = ({
             </Activity>
           </div>
         </Activity>
+        <UnsavedChangesGuard hasUnsavedChanges={hasUnsavedChanges} />
       </form.AppForm>
     </form>
   )

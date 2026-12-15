@@ -1,10 +1,13 @@
 import { Toaster } from "@uoacs/ui/toast"
 import type { ReactNode } from "react"
+import { LeaveGuardProvider } from "@/features/layout/context/LeaveGuardContext"
 import { SessionProvider } from "@/features/user/context/SessionContext"
 
 export const Providers = ({ children }: { children: ReactNode }) => (
   <SessionProvider>
-    {children}
-    <Toaster />
+    <LeaveGuardProvider>
+      {children}
+      <Toaster />
+    </LeaveGuardProvider>
   </SessionProvider>
 )

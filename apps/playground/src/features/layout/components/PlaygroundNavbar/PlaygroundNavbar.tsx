@@ -6,12 +6,14 @@ import { AuthPages } from "@uoacs/shared"
 import { authClient } from "@uoacs/shared/auth"
 import type { DropdownProps } from "@uoacs/ui"
 import { Button, Dropdown } from "@uoacs/ui"
+import { toast } from "@uoacs/ui/toast"
 import { cn } from "@uoacs/ui/utils"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { Routes } from "@/lib/routes"
+import { useLeaveGuard } from "../../context/LeaveGuardContext"
 import { AuthPageLink } from "../AuthPageLink/AuthPageLink"
 
 /**
@@ -43,6 +45,7 @@ export function PlaygroundNavbar({
 }: PlaygroundNavbarProps) {
   const { data: session, isPending } = authClient.useSession()
   const router = useRouter()
+  const { requestLeave } = useLeaveGuard()
   const signedIn = signedInOverride ?? Boolean(session)
   const [scrolled, setScrolled] = useState(false)
 
@@ -54,6 +57,20 @@ export function PlaygroundNavbar({
     window.addEventListener("scroll", update, { passive: true })
     return () => window.removeEventListener("scroll", update)
   }, [])
+
+  // Resolves false on failure, so a guard that confirmed the leave can warn again
+  const signOut = async () => {
+    try {
+      const { error } = await authClient.signOut()
+      if (error) throw new Error(`Sign-out failed: ${error.status} ${error.statusText}`)
+    } catch (error) {
+      console.error(error)
+      toast.error({ description: "We could not log you out. Try again." })
+      return false
+    }
+    router.refresh()
+    return true
+  }
 
   const profileOptions: DropdownProps["options"] = [
     {
@@ -73,10 +90,7 @@ export function PlaygroundNavbar({
           <p>Log Out</p>
         </div>
       ),
-      onClick: async () => {
-        await authClient.signOut()
-        router.refresh()
-      },
+      onClick: () => requestLeave(signOut),
       theme: "dark",
     },
   ]
