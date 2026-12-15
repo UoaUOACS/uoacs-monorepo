@@ -1,12 +1,8 @@
 import { cn } from "@uoacs/ui/utils"
-import Form from "next/form"
 import { useId } from "react"
 import { type DiscoverState, getDiscoverHref } from "@/features/project/helpers/discover"
-import { SearchBar } from "@/features/search/components/SearchBar/SearchBar"
-import { Routes } from "@/lib/routes"
 import type { Project } from "@/payload/payload-types"
 import { PaginatedProjectGrid } from "../PaginatedProjectGrid/PaginatedProjectGrid"
-import { ProjectSortDropdown } from "../ProjectSortDropdown/ProjectSortDropdown"
 import { discoverProjectsVariants } from "./DiscoverProjects.variants"
 import { ScrollIntoViewOnPageChange } from "./ScrollIntoViewOnPageChange"
 
@@ -19,7 +15,8 @@ interface DiscoverProjectsViewProps extends DiscoverState {
 }
 
 /**
- * The Discover section's layout: search and sort, the current page of projects, and pagination.
+ * The Discover section's layout: the current page of projects and pagination. The search bar and
+ * sort menu are in {@link DiscoverControls}, so the home page can place them with the hero.
  * {@link DiscoverProjects} fetches the data; this component only renders it.
  */
 export const DiscoverProjectsView = ({
@@ -30,7 +27,7 @@ export const DiscoverProjectsView = ({
   totalPages,
   className,
 }: DiscoverProjectsViewProps) => {
-  const { root, header, heading } = discoverProjectsVariants()
+  const { root, heading } = discoverProjectsVariants()
   const headingId = useId()
   const sectionId = useId()
 
@@ -41,19 +38,6 @@ export const DiscoverProjectsView = ({
       <h2 className={heading()} id={headingId}>
         Discover projects
       </h2>
-      <div className={header()}>
-        <div className="flex w-[80%] flex-col items-center justify-center gap-4 md:w-[70%] md:flex-row md:gap-10">
-          <Form action={Routes.SEARCH} className="w-full">
-            <SearchBar name="q" />
-          </Form>
-          <ProjectSortDropdown
-            getSortHref={(value) => getDiscoverHref({ sort: value })}
-            scroll={false}
-            sort={sort}
-          />
-        </div>
-      </div>
-
       <PaginatedProjectGrid
         getPageHref={(target) => getDiscoverHref({ sort, page: target })}
         likedIDs={likedIDs}
