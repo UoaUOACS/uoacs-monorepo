@@ -48,6 +48,7 @@ export const DiscoverProjectsView = ({
           </Form>
           <ProjectSortDropdown
             getSortHref={(value) => getDiscoverHref({ sort: value })}
+            scroll={false}
             sort={sort}
           />
         </div>
