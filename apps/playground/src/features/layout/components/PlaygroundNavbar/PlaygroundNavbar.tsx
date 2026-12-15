@@ -4,7 +4,7 @@ import { PlusIcon } from "@heroicons/react/24/outline"
 import { ArrowLeftEndOnRectangleIcon, ArrowUpRightIcon, UserIcon } from "@heroicons/react/24/solid"
 import { AuthPages } from "@uoacs/shared"
 import { authClient } from "@uoacs/shared/auth"
-import type { DropdownProps } from "@uoacs/ui"
+import type { DropdownOption } from "@uoacs/ui"
 import { Button, Dropdown } from "@uoacs/ui"
 import { toast } from "@uoacs/ui/toast"
 import { cn } from "@uoacs/ui/utils"
@@ -72,26 +72,16 @@ export function PlaygroundNavbar({
     return true
   }
 
-  const profileOptions: DropdownProps["options"] = [
+  const profileOptions: DropdownOption[] = [
     {
       href: Routes.PROFILE.ROOT,
-      label: (
-        <div className="flex flex-row items-center gap-2">
-          <UserIcon className="h-4 w-4" />
-          <p>Profile</p>
-        </div>
-      ),
-      theme: "dark",
+      icon: <UserIcon className="h-4 w-4" />,
+      label: "Profile",
     },
     {
-      label: (
-        <div className="flex flex-row items-center gap-2">
-          <ArrowLeftEndOnRectangleIcon className="h-4 w-4" />
-          <p>Log Out</p>
-        </div>
-      ),
+      icon: <ArrowLeftEndOnRectangleIcon className="h-4 w-4" />,
+      label: "Log Out",
       onClick: () => requestLeave(signOut),
-      theme: "dark",
     },
   ]
 
@@ -129,11 +119,13 @@ export function PlaygroundNavbar({
             </Button>
           </Link>
           <Dropdown
+            aria-label="Account menu"
+            indicator={false}
             label={<UserIcon className="size-6" />}
             options={profileOptions}
             size="icon"
+            surface="floating"
             theme="dark"
-            trigger={false}
           />
         </div>
       ) : (
