@@ -277,10 +277,9 @@ export function usePopover({
           ? (searchFrom(currentOrZero, nextQuery) ?? searchFrom(nextIndex, char))
           : searchFrom(nextIndex, char)
 
-      if (match) {
-        e.preventDefault()
-        focusAndReveal(match)
-      }
+      // Block Space even with no match, or it activates the focused item mid-query
+      if (match || e.key === " ") e.preventDefault()
+      if (match) focusAndReveal(match)
     }
   }
 
