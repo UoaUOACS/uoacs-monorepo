@@ -9,7 +9,7 @@ import { PaginatedProjectGrid } from "../PaginatedProjectGrid/PaginatedProjectGr
 import { ProjectSortDropdown } from "../ProjectSortDropdown/ProjectSortDropdown"
 import { discoverProjectsVariants } from "./DiscoverProjects.variants"
 
-interface DiscoverProjectsViewProps extends Omit<DiscoverState, "tab"> {
+interface DiscoverProjectsViewProps extends DiscoverState {
   projects: Omit<Project, "pageContent">[]
   /** IDs of the projects the signed-in member has liked, streamed in after the grid */
   likedIDs?: Promise<string[]>
