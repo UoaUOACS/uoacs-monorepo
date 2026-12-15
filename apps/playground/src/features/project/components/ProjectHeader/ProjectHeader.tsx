@@ -57,9 +57,8 @@ export const ProjectHeader = ({
 
   return (
     <header className="flex w-full flex-col gap-6">
-      {/* Stacks below md, so the author's name never competes with the actions for one line.
-          Positioned, so the collaborators list lines up with it */}
-      <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      {/* Stacks below md, so the author's name never competes with the actions for one line */}
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="group/author flex min-w-0 items-center gap-4 md:mr-auto">
           {/* Duplicates the name link, so hide it from keyboard and screen reader users */}
           <AuthorLink
