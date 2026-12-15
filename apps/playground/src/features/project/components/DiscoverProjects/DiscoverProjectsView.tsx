@@ -9,6 +9,11 @@ import { PaginatedProjectGrid } from "../PaginatedProjectGrid/PaginatedProjectGr
 import { ProjectSortDropdown } from "../ProjectSortDropdown/ProjectSortDropdown"
 import { discoverProjectsVariants } from "./DiscoverProjects.variants"
 
+/**
+ * Page links jump here, so changing page keeps the section in view instead of scrolling to the top.
+ */
+const DISCOVER_SECTION_ID = "discover"
+
 interface DiscoverProjectsViewProps extends DiscoverState {
   projects: Omit<Project, "pageContent">[]
   /** IDs of the projects the signed-in member has liked, streamed in after the grid */
@@ -33,7 +38,7 @@ export const DiscoverProjectsView = ({
   const headingId = useId()
 
   return (
-    <section aria-labelledby={headingId} className={cn(root(), className)}>
+    <section aria-labelledby={headingId} className={cn(root(), className)} id={DISCOVER_SECTION_ID}>
       <h2 className={heading()} id={headingId}>
         Discover projects
       </h2>
@@ -50,7 +55,9 @@ export const DiscoverProjectsView = ({
       </div>
 
       <PaginatedProjectGrid
-        getPageHref={(target) => getDiscoverHref({ sort, page: target })}
+        getPageHref={(target) =>
+          `${getDiscoverHref({ sort, page: target })}#${DISCOVER_SECTION_ID}`
+        }
         likedIDs={likedIDs}
         page={page}
         prefetchNeighbours
