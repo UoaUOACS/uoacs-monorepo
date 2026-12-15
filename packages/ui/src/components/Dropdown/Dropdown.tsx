@@ -166,7 +166,7 @@ export const Dropdown = ({
     option.onClick?.()
     closeMenu()
     // Restore focus to the trigger when an action item closes the menu without moving focus elsewhere
-    if (!keepFocus && !option.href && containerRef.current?.contains(document.activeElement)) {
+    if (!option.href && containerRef.current?.contains(document.activeElement)) {
       triggerRef.current?.focus({ preventScroll: true })
     }
   }
