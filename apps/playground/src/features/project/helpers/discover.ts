@@ -19,7 +19,7 @@ export interface DiscoverState {
 
 /**
  * URL search param parsers for the Discover section. Missing or invalid values fall back to the
- * defaults, and only enabled tabs are accepted.
+ * defaults.
  */
 export const discoverParsers = {
   sort: parseAsStringEnum<ProjectSort>(Object.values(ProjectSort)).withDefault(
