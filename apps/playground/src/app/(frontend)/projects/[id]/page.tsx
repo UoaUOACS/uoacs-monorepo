@@ -3,7 +3,6 @@ import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { toMemberSummaries } from "@/features/member/helpers/toMemberSummaries"
 import { BlockView } from "@/features/project/components/BlockViews/BlockView"
-import { ProjectCollaborators } from "@/features/project/components/ProjectCollaborators/ProjectCollaborators"
 import {
   ProjectHeader,
   ProjectHeaderActionsSkeleton,
@@ -29,6 +28,7 @@ const ProjectContent = async ({ params }: Pick<PageProps<"/projects/[id]">, "par
             <ProjectHeaderActions project={project} />
           </Suspense>
         }
+        collaborators={toMemberSummaries(project.collaborators)}
         project={project}
       />
       <div className={content()}>
@@ -39,7 +39,6 @@ const ProjectContent = async ({ params }: Pick<PageProps<"/projects/[id]">, "par
           ))}
         </div>
       </div>
-      <ProjectCollaborators collaborators={toMemberSummaries(project.collaborators)} />
     </article>
   )
 }

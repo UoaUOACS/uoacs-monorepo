@@ -39,14 +39,18 @@ export const ProjectPreview = withForm({
     media: {} as MediaLookup,
   },
   render: function Render({ form, author, media }) {
-    const { name, summary, github, website, pageContent, imageTitles } = useSelector(
+    const { name, summary, collaborators, github, website, pageContent, imageTitles } = useSelector(
       form.store,
       (state) => state.values,
     )
 
     return (
       <article className={base()}>
-        <ProjectHeader project={{ name, summary, author }} removeAuthorLink />
+        <ProjectHeader
+          collaborators={collaborators}
+          project={{ name, summary, author }}
+          removeAuthorLink
+        />
         <div className={content()}>
           <ProjectLinks
             project={{
