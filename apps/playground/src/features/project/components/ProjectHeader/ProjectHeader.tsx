@@ -3,6 +3,8 @@ import { LightBulbIcon } from "@heroicons/react/24/solid"
 import { Heading, LazyImage, Skeleton } from "@uoacs/ui"
 import Link from "next/link"
 import type { HTMLAttributes, ReactNode } from "react"
+import type { MemberSummary } from "@/features/member/member.types"
+import { ProjectCollaborators } from "@/features/project/components/ProjectCollaborators/ProjectCollaborators"
 import { UNKNOWN_AUTHOR_NAME } from "@/features/project/project.constants"
 import { Routes } from "@/lib/routes"
 import type { Member, Project } from "@/payload/payload-types"
@@ -27,12 +29,21 @@ export interface ProjectHeaderProps {
    * Show the author without a link, as a link prefetches its page
    */
   removeAuthorLink?: boolean
+  /**
+   * Shown as a count beside the author, which opens a list of them
+   */
+  collaborators?: MemberSummary[]
 }
 
 /**
  * The top of a project page: the author, the project's name and summary, and actions.
  */
-export const ProjectHeader = ({ project, actions, removeAuthorLink }: ProjectHeaderProps) => {
+export const ProjectHeader = ({
+  project,
+  actions,
+  removeAuthorLink,
+  collaborators = [],
+}: ProjectHeaderProps) => {
   const { name, summary, author, hackathon } = project
   // An unpopulated author is just an ID, e.g. when the member has since been deleted
   const authorName =
@@ -46,8 +57,9 @@ export const ProjectHeader = ({ project, actions, removeAuthorLink }: ProjectHea
 
   return (
     <header className="flex w-full flex-col gap-6">
-      {/* Stacks below md, so the author's name never competes with the actions for one line */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      {/* Stacks below md, so the author's name never competes with the actions for one line.
+          Positioned, so the collaborators list lines up with it */}
+      <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="group/author flex min-w-0 items-center gap-4 md:mr-auto">
           {/* Duplicates the name link, so hide it from keyboard and screen reader users */}
           <AuthorLink
@@ -73,11 +85,14 @@ export const ProjectHeader = ({ project, actions, removeAuthorLink }: ProjectHea
             <Heading className="justify-start text-left font-bold" h={4}>
               {name}
             </Heading>
-            <AuthorLink className="truncate text-sm text-gray-500" href={authorHref}>
-              <span className="truncate text-sm text-gray-900 group-has-[a:hover]/author:underline">
-                {authorName}
-              </span>
-            </AuthorLink>
+            <div className="flex min-w-0 items-center gap-2.5">
+              <AuthorLink className="truncate text-sm text-gray-500" href={authorHref}>
+                <span className="truncate text-sm text-gray-900 group-has-[[data-author]:hover]/author:underline">
+                  {authorName}
+                </span>
+              </AuthorLink>
+              <ProjectCollaborators collaborators={collaborators} />
+            </div>
           </div>
         </div>
         {/* empty:hidden, so a passed component that renders nothing cannot leave a stray gap */}
@@ -104,7 +119,7 @@ export const ProjectHeader = ({ project, actions, removeAuthorLink }: ProjectHea
  * A link to the author's profile, or a plain element when the author has no profile to link to.
  */
 const AuthorLink = ({ href, ...props }: HTMLAttributes<HTMLElement> & { href?: string }) =>
-  href ? <Link href={href} {...props} /> : <div {...props} />
+  href ? <Link data-author href={href} {...props} /> : <div {...props} />
 
 /**
  * A loading placeholder with the same layout as {@link ProjectHeader}.
