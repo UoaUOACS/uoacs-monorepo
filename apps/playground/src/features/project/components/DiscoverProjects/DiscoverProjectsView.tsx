@@ -19,7 +19,7 @@ interface DiscoverProjectsViewProps extends DiscoverState {
 }
 
 /**
- * The Discover section's layout: tabs and sort, the current page of projects, and pagination.
+ * The Discover section's layout: search and sort, the current page of projects, and pagination.
  * {@link DiscoverProjects} fetches the data; this component only renders it.
  */
 export const DiscoverProjectsView = ({
