@@ -24,7 +24,7 @@ export const ProjectCollaborators = ({ collaborators }: ProjectCollaboratorsProp
       className="h-auto gap-2 rounded-none p-0 text-sm font-normal text-gray-900 hover:bg-transparent aria-expanded:bg-transparent aria-expanded:text-gray-900 md:h-auto aria-expanded:[&_svg]:rotate-180"
       indicator={<ChevronDownIcon aria-hidden="true" className="size-3" strokeWidth={3.5} />}
       label={`+${collaborators.length} collaborator${collaborators.length === 1 ? "" : "s"}`}
-      menuClassName="mt-4.5 w-86 gap-3.25 border border-[#AFAFAF] bg-gray-50 pt-5.25 pr-5.75 pb-4.75 pl-5.75"
+      menuClassName="mt-4.5 w-86 gap-3.25 border border-gray-400 bg-gray-50 pt-5.25 pr-5.75 pb-4.75 pl-5.75"
       options={collaborators.map((member) => ({
         href: Routes.PROFILE.USERNAME(member.username),
         icon: (
@@ -37,8 +37,10 @@ export const ProjectCollaborators = ({ collaborators }: ProjectCollaboratorsProp
         ),
         label: (
           // The full stop sits outside the truncated name, so long names keep it
-          <span className="flex min-w-0 items-baseline text-sm text-gray-900">
-            <span className="truncate group-hover:underline">{member.name}</span>
+          <span className="flex min-w-0 items-baseline text-sm font-semibold text-gray-900">
+            <span className="truncate decoration-pink-500 group-hover:underline">
+              {member.name}
+            </span>
             <span className="ml-0.25 text-base/5 text-pink-500">.</span>
           </span>
         ),
