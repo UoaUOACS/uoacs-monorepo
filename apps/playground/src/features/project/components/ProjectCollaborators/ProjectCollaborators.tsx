@@ -1,5 +1,7 @@
-import Link from "next/link"
-import { useId } from "react"
+"use client"
+
+import { ChevronDownIcon } from "@heroicons/react/24/outline"
+import { Dropdown } from "@uoacs/ui"
 import { MemberAvatar } from "@/features/member/components/MemberAvatar/MemberAvatar"
 import type { MemberSummary } from "@/features/member/member.types"
 import { Routes } from "@/lib/routes"
@@ -9,38 +11,45 @@ interface ProjectCollaboratorsProps {
 }
 
 /**
- * The bottom of a project page: each collaborator, linking to their profile. Renders nothing for
- * a project without collaborators.
+ * How many collaborators a project has, which opens a list of them linking to their profiles.
+ * Renders nothing for a project without collaborators.
  */
 export const ProjectCollaborators = ({ collaborators }: ProjectCollaboratorsProps) => {
-  const headingID = useId()
   if (collaborators.length === 0) return null
 
   return (
-    <section aria-labelledby={headingID} className="flex flex-col gap-4">
-      <h2 className="text-sm text-gray-900" id={headingID}>
-        Collaborators
-      </h2>
-      <ul className="grid grid-cols-1 gap-x-12 gap-y-3.5 md:grid-cols-[repeat(3,minmax(0,max-content))]">
-        {collaborators.map((member) => (
-          <li className="min-w-0" key={member.id}>
-            <Link
-              className="group flex min-w-0 items-center gap-3"
-              href={Routes.PROFILE.USERNAME(member.username)}
-            >
-              <MemberAvatar
-                className="size-10.5"
-                name={member.name}
-                profilePictureURL={member.profilePictureURL}
-                sizes="42px"
-              />
-              <span className="truncate text-sm font-semibold text-gray-900 group-hover:underline">
-                {member.name}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <Dropdown
+      align="start"
+      // Overrides the ghost trigger's open background, so the trigger looks the same open or closed
+      className="h-auto gap-2 rounded-none p-0 text-sm font-normal text-gray-900 hover:bg-transparent aria-expanded:bg-transparent aria-expanded:text-gray-900 md:h-auto aria-expanded:[&_svg]:rotate-180"
+      indicator={<ChevronDownIcon aria-hidden="true" className="size-3" strokeWidth={3.5} />}
+      label={`+${collaborators.length} collaborator${collaborators.length === 1 ? "" : "s"}`}
+      menuClassName="mt-4.5 w-86 gap-3.25 border border-gray-400 bg-gray-50 pt-5.25 pr-5.75 pb-4.75 pl-5.75"
+      options={collaborators.map((member) => ({
+        href: Routes.PROFILE.USERNAME(member.username),
+        icon: (
+          <MemberAvatar
+            className="size-11 border border-[#AFAFAF]"
+            name={member.name}
+            profilePictureURL={member.profilePictureURL}
+            sizes="2.75rem"
+          />
+        ),
+        label: (
+          // The full stop sits outside the truncated name, so long names keep it
+          <span className="flex min-w-0 items-baseline text-sm font-semibold text-gray-900">
+            <span className="truncate decoration-pink-500 group-hover:underline">
+              {member.name}
+            </span>
+            <span className="ml-0.25 text-base/5 text-pink-500">.</span>
+          </span>
+        ),
+        theme: "ghost",
+        className:
+          "group h-auto w-full min-w-0 justify-start gap-3.5 rounded-none p-0 font-normal hover:bg-transparent md:h-auto",
+      }))}
+      surface="floating"
+      theme="ghost"
+    />
   )
 }
