@@ -46,8 +46,9 @@ export const ProjectHeader = ({ project, actions, removeAuthorLink }: ProjectHea
 
   return (
     <header className="flex w-full flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
-        <div className="group/author flex min-w-0 items-center gap-4">
+      {/* Stacks below md, so the author's name never competes with the actions for one line */}
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="group/author flex min-w-0 items-center gap-4 md:mr-auto">
           {/* Duplicates the name link, so hide it from keyboard and screen reader users */}
           <AuthorLink
             aria-hidden="true"
@@ -79,15 +80,20 @@ export const ProjectHeader = ({ project, actions, removeAuthorLink }: ProjectHea
             </AuthorLink>
           </div>
         </div>
-        <div className="flex min-w-0 items-center gap-4">
-          {hackathon ? (
-            <div className="flex min-w-0 items-center gap-1.5 text-gray-900">
-              <LightBulbIcon aria-hidden="true" className="size-5 shrink-0" />
-              <span className="paragraph truncate font-semibold">{hackathon}</span>
-            </div>
-          ) : null}
-          {actions}
-        </div>
+        {/* empty:hidden, so a passed component that renders nothing cannot leave a stray gap */}
+        {actions ? (
+          <div className="flex min-w-0 items-center justify-end gap-4 empty:hidden md:order-last">
+            {actions}
+          </div>
+        ) : null}
+        {/* On phones the badge gets its own line above the summary, so the name always has room.
+            From md up it joins the actions, with a minimum width so it cannot shrink away. */}
+        {hackathon ? (
+          <div className="flex min-w-0 items-center justify-end gap-1.5 text-gray-900 md:min-w-40">
+            <LightBulbIcon aria-hidden="true" className="size-5 shrink-0" />
+            <span className="paragraph truncate font-semibold">{hackathon}</span>
+          </div>
+        ) : null}
       </div>
       <p className="text-pretty text-gray-600">{summary}</p>
     </header>
@@ -105,7 +111,7 @@ const AuthorLink = ({ href, ...props }: HTMLAttributes<HTMLElement> & { href?: s
  */
 export const ProjectHeaderSkeleton = () => (
   <div aria-hidden="true" className="flex w-full flex-col gap-6">
-    <div className="flex items-center justify-between gap-4">
+    <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
       <div className="flex items-center gap-4">
         <Skeleton className={AVATAR_CLASS_NAME} shape="circle" />
         <div className="flex flex-col gap-1">
@@ -113,7 +119,9 @@ export const ProjectHeaderSkeleton = () => (
           <Skeleton className="h-5 w-28" shape="text" />
         </div>
       </div>
-      <ProjectHeaderActionsSkeleton />
+      <div className="flex justify-end">
+        <ProjectHeaderActionsSkeleton />
+      </div>
     </div>
     <Skeleton className="h-12 w-full" shape="text" />
   </div>
