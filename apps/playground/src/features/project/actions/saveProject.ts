@@ -83,7 +83,7 @@ export async function saveProject(input: unknown): Promise<SaveProjectResult> {
         depth: 0,
         overrideAccess: true,
       })
-      updateTag(CacheTags.PROJECTS.AUTHOR(memberID))
+      updateTag(CacheTags.PROJECTS.MEMBER(memberID))
       return { ok: true, id: created.id }
     }
 
@@ -107,7 +107,7 @@ export async function saveProject(input: unknown): Promise<SaveProjectResult> {
     })
     await saveImageTitles(payload, memberID, imageTitles)
     updateTag(CacheTags.PROJECTS.ID(id))
-    updateTag(CacheTags.PROJECTS.AUTHOR(memberID))
+    updateTag(CacheTags.PROJECTS.MEMBER(memberID))
     return { ok: true, id }
   } catch (error) {
     if (error instanceof ValidationError) {

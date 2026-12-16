@@ -22,6 +22,7 @@ export const ProjectCollaborators = ({ collaborators }: ProjectCollaboratorsProp
       align="start"
       // Overrides the ghost trigger's open background, so the trigger looks the same open or closed
       className="h-auto gap-2 rounded-none p-0 text-sm font-normal text-gray-900 hover:bg-transparent aria-expanded:bg-transparent aria-expanded:text-gray-900 md:h-auto aria-expanded:[&_svg]:rotate-180"
+      containerClassName="static"
       indicator={<ChevronDownIcon aria-hidden="true" className="size-3" strokeWidth={3.5} />}
       label={`+${collaborators.length} collaborator${collaborators.length === 1 ? "" : "s"}`}
       menuClassName="mt-4.5 w-86 gap-3.25 border border-gray-400 bg-gray-50 pt-5.25 pr-5.75 pb-4.75 pl-5.75"

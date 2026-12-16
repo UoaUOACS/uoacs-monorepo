@@ -2,7 +2,7 @@ import { AnimatedSuspense } from "@uoacs/ui"
 import { unstable_rethrow } from "next/navigation"
 import { getCurrentMember } from "@/features/member/member.queries"
 import { getLikedProjectIDs } from "@/features/project/like.queries"
-import { getProjectsByAuthorCached } from "@/features/project/project.queries"
+import { getProjectsByMemberCached } from "@/features/project/project.queries"
 import { ProfileProjectsSkeleton, ProfileProjectsView } from "./ProfileProjectsView"
 
 interface ProfileProjectsProps {
@@ -20,7 +20,7 @@ const logSessionError = (error: unknown) => {
 
 const ProfileProjectsContent = async ({ memberID }: ProfileProjectsProps) => {
   const [projects, current] = await Promise.all([
-    getProjectsByAuthorCached(memberID),
+    getProjectsByMemberCached(memberID),
     getCurrentMember().catch((error) => {
       logSessionError(error)
       return { status: "unavailable" } as const
