@@ -3,6 +3,7 @@ import { connection } from "next/server"
 import type { Where } from "payload"
 import { getCurrentMember } from "@/features/member/member.queries"
 import type { DiscoverState } from "@/features/project/helpers/discover"
+import { getProjectMemberIDs } from "@/features/project/helpers/projectMemberIDs"
 import {
   PROJECT_SORT_OPTIONS,
   PROJECT_TABS,
@@ -111,19 +112,15 @@ export const getProjectByIDCached = async (id: string) => {
   const project = await getProjectByID(id)
   if (!project) return null
   // Collaborators show with their names and pictures thus refresh when any of them change
-  cacheTag(
-    ...[project.author, ...(project.collaborators ?? [])].map((member) =>
-      CacheTags.MEMBERS.ID(getRelationID(member)),
-    ),
-  )
+  cacheTag(...getProjectMemberIDs(project).map(CacheTags.MEMBERS.ID))
   return project
 }
 
-export const getProjectsByAuthor = async (memberID: string) => {
+export const getProjectsByMember = async (memberID: string) => {
   const payload = await getPayloadClient()
   const { docs } = await payload.find({
     collection: Slugs.Collections.PROJECT,
-    where: { author: { equals: memberID } },
+    where: { or: [{ author: { equals: memberID } }, { collaborators: { contains: memberID } }] },
     sort: "-createdAt",
     pagination: false,
     // 2 so the collaborators' profile pictures are populated too
@@ -142,14 +139,14 @@ export const getProjectsByAuthor = async (memberID: string) => {
 }
 
 /**
- * Every project by one member, newest first
+ * Every project one member authored or collaborated on, newest first
  */
-export const getProjectsByAuthorCached = async (memberID: string) => {
+export const getProjectsByMemberCached = async (memberID: string) => {
   "use cache"
-  cacheTag(CacheTags.PROJECTS.AUTHOR(memberID), CacheTags.MEDIA)
+  cacheTag(CacheTags.PROJECTS.MEMBER(memberID), CacheTags.MEDIA)
   cacheLife("max")
 
-  const projects = await getProjectsByAuthor(memberID)
+  const projects = await getProjectsByMember(memberID)
   // The cards show collaborators' names and pictures, so refresh when any of them change.
   // Deduped, as a member can collaborate on several projects and Next keeps only 128 tags per call
   const collaboratorTags = new Set(

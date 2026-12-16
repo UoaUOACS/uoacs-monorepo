@@ -11,13 +11,14 @@ import { Slugs } from "@/lib/payload/slugs"
  *
  * Payload validation does not run here, so the decrement filter keeps the count at 0 or more.
  *
- * Returns the project's author ID, or `null` when the count did not change.
+ * Returns the IDs of the project's author and collaborators, or `null` when the count did not
+ * change.
  */
 export const adjustLikeCount = async (
   req: PayloadRequest,
   projectID: string,
   delta: 1 | -1,
-): Promise<string | null> => {
+): Promise<string[] | null> => {
   const db = req.payload.db as MongooseAdapter
   const transactionID = await req.transactionID
   const session = transactionID ? db.sessions[transactionID] : undefined
@@ -26,8 +27,8 @@ export const adjustLikeCount = async (
     .findOneAndUpdate(
       delta === -1 ? { _id: projectID, likeCount: { $gt: 0 } } : { _id: projectID },
       { $inc: { likeCount: delta } },
-      { session, projection: { author: 1 } },
+      { session, projection: { author: 1, collaborators: 1 } },
     )
-    .lean<{ author: unknown }>()
-  return project ? String(project.author) : null
+    .lean<{ author: unknown; collaborators?: unknown[] }>()
+  return project ? [project.author, ...(project.collaborators ?? [])].map(String) : null
 }

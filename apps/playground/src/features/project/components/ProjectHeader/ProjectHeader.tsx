@@ -57,7 +57,7 @@ export const ProjectHeader = ({
   return (
     <header className="flex w-full flex-col gap-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="group/author flex min-w-0 items-center gap-4">
+        <div className="group/author relative flex min-w-0 items-center gap-4">
           {/* Duplicates the name link, so hide it from keyboard and screen reader users */}
           <AuthorLink
             aria-hidden="true"

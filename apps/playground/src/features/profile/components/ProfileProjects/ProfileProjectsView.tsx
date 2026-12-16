@@ -10,7 +10,7 @@ const LIST_CLASS_NAME = "flex flex-col gap-6"
 
 export interface ProfileProjectsViewProps {
   /**
-   * The member's projects, newest first.
+   * The projects the member authored or collaborated on, newest first.
    */
   projects: Omit<Project, "pageContent">[]
   /**

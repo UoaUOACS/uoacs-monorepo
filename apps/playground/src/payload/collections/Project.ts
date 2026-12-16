@@ -1,5 +1,10 @@
-import type { CollectionConfig, TextFieldSingleValidation } from "payload"
+import type {
+  CollectionAfterChangeHook,
+  CollectionConfig,
+  TextFieldSingleValidation,
+} from "payload"
 import { validateGithubURL, validateWebsiteURL } from "@/features/project/helpers/links"
+import { getProjectMemberIDs } from "@/features/project/helpers/projectMemberIDs"
 import {
   PROJECT_MAX_BLOCKS,
   PROJECT_MAX_COLLABORATORS,
@@ -13,15 +18,32 @@ import { ImageGrid } from "../blocks/ImageGrid"
 import { Text } from "../blocks/Text"
 import { makeDeleteLikesHook } from "../hooks/deleteLikes"
 import { deleteProjectMedia, deleteRemovedProjectMedia } from "../hooks/deleteProjectMedia"
-import { makeRevalidateHooks } from "../hooks/revalidate"
+import { makeRevalidateHooks, revalidateTags } from "../hooks/revalidate"
 import type { Project as ProjectDoc } from "../payload-types"
 import { authorsProjectMedia } from "./ProjectMedia"
+
+// The project shows on the profile of its author and of each collaborator
+const memberTags = (doc: ProjectDoc) => getProjectMemberIDs(doc).map(CacheTags.PROJECTS.MEMBER)
 
 const { afterChange, afterDelete } = makeRevalidateHooks((doc: ProjectDoc) => [
   CacheTags.PROJECTS.ROOT,
   CacheTags.PROJECTS.ID(doc.id),
-  CacheTags.PROJECTS.AUTHOR(getRelationID(doc.author)),
+  ...memberTags(doc),
 ])
+
+// A removed collaborator's profile still lists the project until it is refreshed
+const revalidateRemovedMembers: CollectionAfterChangeHook<ProjectDoc> = ({
+  doc,
+  previousDoc,
+  req,
+}) => {
+  if (!previousDoc?.author) return
+  const current = new Set(getProjectMemberIDs(doc))
+  const removed = getProjectMemberIDs(previousDoc).filter((id) => !current.has(id))
+  if (removed.length > 0) {
+    revalidateTags(removed.map(CacheTags.PROJECTS.MEMBER), req, `project ${doc.id} member removal`)
+  }
+}
 
 const validateGithub: TextFieldSingleValidation = (value) => !value || validateGithubURL(value)
 
@@ -124,7 +146,7 @@ export const Project: CollectionConfig = {
     },
   ],
   hooks: {
-    afterChange: [afterChange, deleteRemovedProjectMedia],
+    afterChange: [afterChange, revalidateRemovedMembers, deleteRemovedProjectMedia],
     beforeDelete: [makeDeleteLikesHook("project")],
     afterDelete: [afterDelete, deleteProjectMedia],
   },

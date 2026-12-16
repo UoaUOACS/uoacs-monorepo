@@ -4,10 +4,10 @@ import { updateTag } from "next/cache"
 import { ValidationError, type Where } from "payload"
 import { z } from "zod"
 import { getCurrentMember } from "@/features/member/member.queries"
+import { getProjectMemberIDs } from "@/features/project/helpers/projectMemberIDs"
 import { CacheTags } from "@/lib/cache"
 import { Slugs } from "@/lib/payload"
 import { getPayloadClient } from "@/lib/payload/getPayloadClient"
-import { getRelationID } from "@/lib/payload/getRelationID"
 
 export type SetLikeResult =
   | { ok: true; liked: boolean }
@@ -15,10 +15,10 @@ export type SetLikeResult =
 
 // The Like hooks refresh these in the background, which would pair the member's new heart with the
 // old count, so expire them now for the member who liked
-const expireLikeState = (memberID: string, projectID: string, authorID: string) => {
+const expireLikeState = (memberID: string, projectID: string, projectMemberIDs: string[]) => {
   updateTag(CacheTags.MEMBERS.LIKES(memberID))
   updateTag(CacheTags.PROJECTS.ID(projectID))
-  updateTag(CacheTags.PROJECTS.AUTHOR(authorID))
+  for (const id of projectMemberIDs) updateTag(CacheTags.PROJECTS.MEMBER(id))
   updateTag(CacheTags.PROJECTS.ROOT)
 }
 
@@ -52,12 +52,12 @@ export async function setLike(projectID: string, liked: boolean): Promise<SetLik
     const project = await payload.findByID({
       collection: Slugs.Collections.PROJECT,
       id,
-      select: { author: true },
+      select: { author: true, collaborators: true },
       depth: 0,
       disableErrors: true,
     })
     if (!project) return { ok: false, error: "Project not found" }
-    const authorID = getRelationID(project.author)
+    const projectMemberIDs = getProjectMemberIDs(project)
 
     if (!parsed.data.liked) {
       const removed = await payload.delete({ collection: Slugs.Collections.LIKE, where, depth: 0 })
@@ -65,7 +65,7 @@ export async function setLike(projectID: string, liked: boolean): Promise<SetLik
       if (removed.errors.length > 0) {
         throw new Error(`Failed to delete like: ${removed.errors[0].message}`)
       }
-      expireLikeState(member.id, id, authorID)
+      expireLikeState(member.id, id, projectMemberIDs)
       return { ok: true, liked: false }
     }
 
@@ -82,7 +82,7 @@ export async function setLike(projectID: string, liked: boolean): Promise<SetLik
       if (totalDocs === 0) throw err
     }
 
-    expireLikeState(member.id, id, authorID)
+    expireLikeState(member.id, id, projectMemberIDs)
     return { ok: true, liked: true }
   } catch (err) {
     console.error("[setLike] failed to set like", { error: err, projectID: id, liked })
