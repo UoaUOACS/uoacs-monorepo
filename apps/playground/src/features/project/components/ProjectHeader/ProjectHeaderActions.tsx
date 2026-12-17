@@ -22,7 +22,7 @@ const logSessionError = (err: unknown) => {
 export const ProjectHeaderActions = async ({
   project,
 }: {
-  project: Pick<Project, "id" | "author" | "likeCount" | "anonymous">
+  project: Pick<Project, "id" | "author" | "likeCount" | "anonymous" | "unfinished">
 }) => {
   const member = await getCurrentMember().catch((err) => {
     logSessionError(err)
@@ -37,9 +37,11 @@ export const ProjectHeaderActions = async ({
     (project.author
       ? member.member.id === getRelationID(project.author)
       : Boolean(project.anonymous) && (await isProjectAuthor(project.id, member.member.id)))
+  const isUnfinished = Boolean(project.unfinished)
 
   return (
     <div className="flex items-center justify-between gap-4 md:flex-row md:justify-end">
+      {isUnfinished && <span>Unfinished</span>}
       <LikeButton
         className="flex items-center gap-1"
         countClassName="text-gray-500 text-sm font-medium"

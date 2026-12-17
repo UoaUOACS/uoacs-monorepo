@@ -570,6 +570,7 @@ export interface ProjectSelect<T extends boolean = true> {
   collaborators?: T;
   github?: T;
   anonymous?: T;
+  unfinished?: T;
   website?: T;
   coverImage?: T;
   likeCount?: T;

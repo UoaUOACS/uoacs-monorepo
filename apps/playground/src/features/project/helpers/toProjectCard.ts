@@ -11,7 +11,7 @@ import type { Project } from "@/payload/payload-types"
  */
 export const toProjectCard = (
   project: Pick<Project, "id" | "name" | "author" | "coverImage" | "likeCount"> &
-    Partial<Pick<Project, "summary" | "awardType" | "awardEvent" | "anonymous">>,
+    Partial<Pick<Project, "summary" | "awardType" | "awardEvent" | "anonymous" | "unfinished">>,
 ): ProjectCardData => {
   const populatedAuthor =
     !project.anonymous && project.author !== null && typeof project.author === "object"
@@ -38,6 +38,7 @@ export const toProjectCard = (
         : UNKNOWN_AUTHOR_NAME,
     likes: project.likeCount ?? 0,
     anonymous: Boolean(project.anonymous),
+    unfinished: Boolean(project.unfinished),
     summary: project.summary,
     awardType: project.awardType ?? undefined,
     awardEvent: project.awardEvent ?? undefined,

@@ -75,6 +75,11 @@ export const Project: CollectionConfig = {
       defaultValue: false,
     },
     {
+      name: "unfinished",
+      type: "checkbox",
+      defaultValue: false,
+    },
+    {
       name: "website",
       type: "text",
       required: false,

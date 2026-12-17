@@ -35,6 +35,7 @@ export const editProjectSchema = z.object({
   github: optionalLink(validateGithubURL),
   website: optionalLink(validateWebsiteURL),
   anonymous: z.boolean().default(false),
+  unfinished: z.boolean().default(false),
   coverImage: z.string("Add a cover image").pipe(objectIDSchema),
   pageContent: z
     .array(z.discriminatedUnion("blockType", [textBlockSchema, imageGridBlockSchema]))

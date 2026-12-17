@@ -8,6 +8,7 @@ export interface Project {
   authorID?: string
   authorName: string
   anonymous: boolean
+  unfinished: boolean
   likes: number
   liked?: boolean | Promise<boolean>
   awardType?: string
