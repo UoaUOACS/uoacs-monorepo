@@ -41,6 +41,7 @@ export type EditProjectValues = {
    */
   imageTitles: Record<string, string>
   anonymous: boolean
+  unfinished: boolean
 }
 
 const defaultValues: EditProjectValues = {
@@ -52,6 +53,7 @@ const defaultValues: EditProjectValues = {
   pageContent: [],
   imageTitles: {},
   anonymous: false,
+  unfinished: false,
 }
 
 export const projectFormOptions = formOptions({ defaultValues })
@@ -107,6 +109,7 @@ export const toFormValues = (project: Project): EditProjectValues => ({
     Object.values(toMediaLookup(project)).map((image) => [image.id, image.alt]),
   ),
   anonymous: project.anonymous ?? false,
+  unfinished: project.unfinished ?? false,
 })
 
 /**

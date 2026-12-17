@@ -184,6 +184,7 @@ export interface Project {
   collaborators?: string[] | null;
   github?: string | null;
   anonymous?: boolean | null;
+  unfinished?: boolean | null;
   website?: string | null;
   coverImage: string | ProjectMedia;
   /**
