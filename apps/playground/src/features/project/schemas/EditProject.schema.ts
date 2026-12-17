@@ -34,6 +34,7 @@ export const editProjectSchema = z.object({
   summary: z.string().trim().min(1, "Add a summary").max(PROJECT_SUMMARY_MAX_LENGTH),
   github: optionalLink(validateGithubURL),
   website: optionalLink(validateWebsiteURL),
+  anonymous: z.boolean().default(false),
   coverImage: z.string("Add a cover image").pipe(objectIDSchema),
   pageContent: z
     .array(z.discriminatedUnion("blockType", [textBlockSchema, imageGridBlockSchema]))

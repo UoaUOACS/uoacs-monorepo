@@ -29,6 +29,7 @@ const projectCardQuery = {
   select: {
     name: true,
     author: true,
+    anonymous: true,
     coverImage: true,
     likeCount: true,
     awardType: true,
@@ -79,7 +80,10 @@ export const searchProjects = async ({ q, sort, page }: SearchState) => {
   return findProjects({ where: q ? { name: { contains: q } } : undefined, sort, page })
 }
 
-export const getProjectByID = async (id: string) => {
+export const getProjectByID = async (
+  id: string,
+  { preserveAuthor = false }: { preserveAuthor?: boolean } = {},
+) => {
   if (!objectIDSchema.safeParse(id).success) return null
 
   const payload = await getPayloadClient()
@@ -89,6 +93,7 @@ export const getProjectByID = async (id: string) => {
     // 2 so the author's profile picture is populated too
     depth: 2,
     disableErrors: true,
+    ...(preserveAuthor ? { context: { preserveAuthor: true } } : {}),
     populate: {
       [Slugs.Collections.MEMBER]: {
         username: true,
@@ -111,15 +116,22 @@ export const getProjectByIDCached = async (id: string) => {
   cacheLife("max")
   const project = await getProjectByID(id)
   if (!project) return null
-  cacheTag(CacheTags.MEMBERS.ID(getRelationID(project.author)))
+  if (project.author) {
+    cacheTag(CacheTags.MEMBERS.ID(getRelationID(project.author)))
+  }
   return project
 }
 
-export const getProjectsByAuthor = async (memberID: string) => {
+export const getProjectsByAuthor = async (
+  memberID: string,
+  { includeAnonymous = false }: { includeAnonymous?: boolean } = {},
+) => {
   const payload = await getPayloadClient()
   const { docs } = await payload.find({
     collection: Slugs.Collections.PROJECT,
-    where: { author: { equals: memberID } },
+    where: includeAnonymous
+      ? { author: { equals: memberID } }
+      : { author: { equals: memberID }, anonymous: { not_equals: true } },
     sort: "-createdAt",
     pagination: false,
     depth: 1,
@@ -139,6 +151,17 @@ export const getProjectsByAuthorCached = async (memberID: string) => {
   cacheLife("max")
 
   return getProjectsByAuthor(memberID)
+}
+
+export const isProjectAuthor = async (projectID: string, memberID: string): Promise<boolean> => {
+  const payload = await getPayloadClient()
+  const { totalDocs } = await payload.count({
+    collection: Slugs.Collections.PROJECT,
+    where: {
+      and: [{ id: { equals: projectID } }, { author: { equals: memberID } }],
+    },
+  })
+  return totalDocs > 0
 }
 
 /** `not-found` also covers another member's project, so its ID stays hidden. */
@@ -163,10 +186,11 @@ export const getEditableProject = async (id: string): Promise<EditableProjectRes
     id,
     depth: 1,
     disableErrors: true,
+    context: { preserveAuthor: true },
     // The editor needs the media, not the member
     populate: { [Slugs.Collections.MEMBER]: { username: true } },
   })
-  if (!project || getRelationID(project.author) !== current.member.id) {
+  if (!project?.author || getRelationID(project.author) !== current.member.id) {
     return { status: "not-found" }
   }
 

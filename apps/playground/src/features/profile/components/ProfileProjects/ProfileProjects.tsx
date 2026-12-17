@@ -2,7 +2,7 @@ import { AnimatedSuspense } from "@uoacs/ui"
 import { unstable_rethrow } from "next/navigation"
 import { getCurrentMember } from "@/features/member/member.queries"
 import { getLikedProjectIDs } from "@/features/project/like.queries"
-import { getProjectsByAuthorCached } from "@/features/project/project.queries"
+import { getProjectsByAuthor, getProjectsByAuthorCached } from "@/features/project/project.queries"
 import { ProfileProjectsSkeleton, ProfileProjectsView } from "./ProfileProjectsView"
 
 interface ProfileProjectsProps {
@@ -19,13 +19,16 @@ const logSessionError = (error: unknown) => {
 }
 
 const ProfileProjectsContent = async ({ memberID }: ProfileProjectsProps) => {
-  const [projects, current] = await Promise.all([
-    getProjectsByAuthorCached(memberID),
-    getCurrentMember().catch((error) => {
-      logSessionError(error)
-      return { status: "unavailable" } as const
-    }),
-  ])
+  const current = await getCurrentMember().catch((error) => {
+    logSessionError(error)
+    return { status: "unavailable" } as const
+  })
+
+  const isOwner = current.status === "authenticated" && current.member.id === memberID
+
+  const projects = isOwner
+    ? await getProjectsByAuthor(memberID, { includeAnonymous: true })
+    : await getProjectsByAuthorCached(memberID)
 
   const likedIDs = await getLikedProjectIDs(
     current,
@@ -35,13 +38,7 @@ const ProfileProjectsContent = async ({ memberID }: ProfileProjectsProps) => {
     return []
   })
 
-  return (
-    <ProfileProjectsView
-      isOwner={current.status === "authenticated" && current.member.id === memberID}
-      likedIDs={likedIDs}
-      projects={projects}
-    />
-  )
+  return <ProfileProjectsView isOwner={isOwner} likedIDs={likedIDs} projects={projects} />
 }
 
 /**

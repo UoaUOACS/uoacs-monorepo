@@ -9,7 +9,8 @@ import { projectCardVariants } from "./ProjectCard.variants"
 import { ProjectCardMenu } from "./ProjectCardMenu"
 
 export const BaseProjectCard = ({ project, isOwner, className }: ProjectCardVariantProps) => {
-  const { id, title, imageURL, imageFocalPoint, authorName, likes, liked, awardType } = project
+  const { id, title, imageURL, imageFocalPoint, authorName, likes, liked, awardType, anonymous } =
+    project
   const {
     base,
     imageWrapper,
@@ -53,7 +54,7 @@ export const BaseProjectCard = ({ project, isOwner, className }: ProjectCardVari
       <div className={footer()}>
         <div className={authorGroup()}>
           <UserIcon aria-hidden="true" className={cn(avatarIcon(), "h-4.5 w-4.5")} />
-          <span className={authorNameStyles()}>{authorName}</span>
+          <span className={authorNameStyles()}>{anonymous ? "Anonymous" : authorName}</span>
         </div>
 
         <div className={statsGroup()}>

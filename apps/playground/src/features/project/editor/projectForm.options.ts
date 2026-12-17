@@ -106,7 +106,7 @@ export const toFormValues = (project: Project): EditProjectValues => ({
   imageTitles: Object.fromEntries(
     Object.values(toMediaLookup(project)).map((image) => [image.id, image.alt]),
   ),
-  anonymous: project.anonymous,
+  anonymous: project.anonymous ?? false,
 })
 
 /**

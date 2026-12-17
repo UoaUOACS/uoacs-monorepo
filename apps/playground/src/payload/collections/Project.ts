@@ -13,14 +13,18 @@ import { Text } from "../blocks/Text"
 import { makeDeleteLikesHook } from "../hooks/deleteLikes"
 import { deleteProjectMedia, deleteRemovedProjectMedia } from "../hooks/deleteProjectMedia"
 import { makeRevalidateHooks } from "../hooks/revalidate"
+import { stripAnonymousAuthor } from "../hooks/stripAnonymousAuthor"
 import type { Project as ProjectDoc } from "../payload-types"
 import { authorsProjectMedia } from "./ProjectMedia"
 
-const { afterChange, afterDelete } = makeRevalidateHooks((doc: ProjectDoc) => [
-  CacheTags.PROJECTS.ROOT,
-  CacheTags.PROJECTS.ID(doc.id),
-  CacheTags.PROJECTS.AUTHOR(getRelationID(doc.author)),
-])
+const { afterChange, afterDelete } = makeRevalidateHooks((doc: ProjectDoc) => {
+  const authorID = doc.author ? getRelationID(doc.author) : null
+  return [
+    CacheTags.PROJECTS.ROOT,
+    CacheTags.PROJECTS.ID(doc.id),
+    ...(authorID ? [CacheTags.PROJECTS.AUTHOR(authorID)] : []),
+  ]
+})
 
 const validateGithub: TextFieldSingleValidation = (value) => !value || validateGithubURL(value)
 
@@ -64,6 +68,11 @@ export const Project: CollectionConfig = {
       type: "text",
       required: false,
       validate: validateGithub,
+    },
+    {
+      name: "anonymous",
+      type: "checkbox",
+      defaultValue: false,
     },
     {
       name: "website",
@@ -118,6 +127,7 @@ export const Project: CollectionConfig = {
     },
   ],
   hooks: {
+    afterRead: [stripAnonymousAuthor],
     afterChange: [afterChange, deleteRemovedProjectMedia],
     beforeDelete: [makeDeleteLikesHook("project")],
     afterDelete: [afterDelete, deleteProjectMedia],

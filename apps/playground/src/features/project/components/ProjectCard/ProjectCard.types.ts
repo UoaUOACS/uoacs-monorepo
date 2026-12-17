@@ -7,6 +7,7 @@ export interface Project {
   imageFocalPoint?: FocalPoint
   authorID?: string
   authorName: string
+  anonymous: boolean
   likes: number
   liked?: boolean | Promise<boolean>
   awardType?: string

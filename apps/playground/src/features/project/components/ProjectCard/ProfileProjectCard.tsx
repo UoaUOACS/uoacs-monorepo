@@ -7,8 +7,18 @@ import { projectCardVariants } from "./ProjectCard.variants"
 import { ProjectCardMenu } from "./ProjectCardMenu"
 
 export const ProfileProjectCard = ({ project, isOwner, className }: ProjectCardVariantProps) => {
-  const { id, title, imageURL, imageFocalPoint, likes, liked, awardType, summary, awardEvent } =
-    project
+  const {
+    id,
+    title,
+    imageURL,
+    imageFocalPoint,
+    likes,
+    liked,
+    awardType,
+    summary,
+    awardEvent,
+    anonymous,
+  } = project
   const {
     base,
     imageWrapper,
@@ -66,6 +76,11 @@ export const ProfileProjectCard = ({ project, isOwner, className }: ProjectCardV
           likes={likes}
           projectID={id}
         />
+        {anonymous ? (
+          <span className="text-muted-foreground inline-flex items-center gap-1 text-xs font-medium">
+            Anonymous
+          </span>
+        ) : null}
       </div>
 
       <ProjectCardMenu className={menu()} isOwner={isOwner} projectID={id} />
