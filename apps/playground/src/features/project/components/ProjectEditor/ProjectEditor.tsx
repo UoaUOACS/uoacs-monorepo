@@ -84,7 +84,7 @@ export const ProjectEditor = ({
   projectID,
   initialValues,
   coverImageURL,
-  media: initialMedia = {},
+  media: initialMedia,
   likeCount = 0,
   author,
 }: ProjectEditorProps) => {
