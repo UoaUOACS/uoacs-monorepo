@@ -10,7 +10,7 @@ const meta = {
   },
   args: {
     activeTab: ProjectTab.DISCOVER,
-    sort: ProjectSort.RECENT,
+    sort: ProjectSort.POPULAR,
   },
 } satisfies Meta<typeof ProjectTabs>
 

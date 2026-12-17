@@ -9,7 +9,7 @@ const meta = {
     layout: "centered",
   },
   args: {
-    sort: ProjectSort.RECENT,
+    sort: ProjectSort.POPULAR,
     getSortHref: (sort: ProjectSort) => `?sort=${sort}`,
   },
   argTypes: {
