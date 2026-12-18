@@ -55,6 +55,7 @@ export async function submitProject(id: string): Promise<SubmitProjectResult> {
       // The schema takes the editor's empty strings, where Payload stores `null`
       github: draft.github ?? "",
       website: draft.website ?? "",
+      hackathon: draft.hackathon ?? "",
       coverImage: draft.coverImage,
       pageContent: draft.pageContent,
       collaborators: (draft.collaborators ?? []).map(getRelationID),

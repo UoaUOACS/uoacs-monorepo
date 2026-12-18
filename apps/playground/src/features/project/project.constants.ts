@@ -48,7 +48,7 @@ export const PROJECT_TABS: ProjectTabOption[] = [
   {
     value: ProjectTab.AWARDS,
     label: "Awards",
-    enabled: true,
+    enabled: false,
     where: { awardType: { exists: true } },
   },
   { value: ProjectTab.STAFF_PICKS, label: "Staff-picks", enabled: false },
@@ -57,6 +57,11 @@ export const PROJECT_TABS: ProjectTabOption[] = [
 export const PROJECT_TITLE_MAX_LENGTH = 40
 
 export const PROJECT_SUMMARY_MAX_LENGTH = 200
+
+/**
+ * Most characters in a hackathon's name
+ */
+export const HACKATHON_NAME_MAX_LENGTH = 40
 
 /**
  * Most blocks a project page can have.

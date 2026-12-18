@@ -37,6 +37,10 @@ export type EditProjectValues = {
   github: string
   website: string
   coverImage: string | null // Media ID
+  /**
+   * The hackathon's name, or an empty string for none
+   */
+  hackathon: string
   pageContent: BlockValue[]
   /**
    * The whole member, not just the ID, so the editor can show them
@@ -54,6 +58,7 @@ const defaultValues: EditProjectValues = {
   github: "",
   website: "",
   coverImage: null,
+  hackathon: "",
   pageContent: [],
   collaborators: [],
   imageTitles: {},
@@ -111,6 +116,7 @@ export const toFormValues = (project: Project): EditProjectValues => ({
   website: project.website ?? "",
   // A draft may have no cover yet
   coverImage: project.coverImage ? getRelationID(project.coverImage) : null,
+  hackathon: project.hackathon ?? "",
   pageContent: project.pageContent.map((block): BlockValue => {
     const id = block.id ?? undefined
     const _key = id ?? crypto.randomUUID()

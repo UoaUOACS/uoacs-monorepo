@@ -1,29 +1,41 @@
-import { Bars3Icon } from "@heroicons/react/24/solid"
+import {
+  ArrowLeftEndOnRectangleIcon,
+  Bars3Icon,
+  EllipsisVerticalIcon,
+  PencilSquareIcon,
+  TrashIcon,
+  UserIcon,
+} from "@heroicons/react/20/solid"
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { Dropdown } from "./Dropdown"
 
 const meta: Meta<typeof Dropdown> = {
   title: "Primitive Components/Dropdown",
   component: Dropdown,
+  parameters: {
+    layout: "centered",
+  },
   argTypes: {
     label: { control: "text" },
+    surface: { control: "inline-radio", options: ["panel", "floating"] },
+    align: { control: "inline-radio", options: ["start", "center", "end"] },
     disabled: { control: "boolean" },
-    fast: { control: "boolean" },
     keepFocus: { control: "boolean" },
     options: { control: "object" },
-    popoverClassName: { control: "text" },
-    trigger: { control: false },
+    menuClassName: { control: "text" },
+    indicator: { control: false },
   },
   args: {
-    label: "Socials",
+    label: "Actions",
+    theme: "ghost",
     options: [
+      { label: "Edit", icon: <PencilSquareIcon className="size-4" />, onClick: () => {} },
+      { label: "Duplicate", onClick: () => {} },
       {
-        label: "Option 1",
-        href: "#",
-      },
-      {
-        label: "Option 2",
-        href: "#",
+        label: "Delete",
+        icon: <TrashIcon className="size-4" />,
+        tone: "destructive",
+        onClick: () => {},
       },
     ],
   },
@@ -32,23 +44,81 @@ const meta: Meta<typeof Dropdown> = {
 export default meta
 type Story = StoryObj<typeof Dropdown>
 
-export const Primary: Story = {}
+export const Panel: Story = {}
 
-export const TriggerIcon: Story = {
+export const WithActiveOption: Story = {
   args: {
-    trigger: { triggerIcon: <Bars3Icon className="h-6 w-6 text-white" /> },
+    label: "Sort: Recent",
+    options: [
+      { label: "Recent", active: true, href: "#recent" },
+      { label: "A–Z", active: false, href: "#a-z" },
+      { label: "Z–A", active: false, href: "#z-a" },
+      { label: "Most Popular", active: false, disabled: true, href: "#popular" },
+    ],
   },
 }
 
-export const NoTriggerIcon: Story = {
+export const FloatingNavbarStyle: Story = {
   args: {
-    trigger: false,
+    label: "Socials",
+    surface: "floating",
+    theme: "primary",
+    indicator: <Bars3Icon className="size-5" />,
+    options: [
+      { label: "Discord", href: "#discord" },
+      { label: "Instagram", href: "#instagram" },
+      { label: "GitHub", href: "#github" },
+      { label: "LinkedIn", href: "#linkedin" },
+    ],
   },
 }
 
-export const Fast: Story = {
+export const FloatingIconTrigger: Story = {
   args: {
-    fast: true,
+    "aria-label": "Account menu",
+    label: <UserIcon className="size-5" />,
+    surface: "floating",
+    theme: "dark",
+    size: "icon",
+    indicator: false,
+    options: [
+      { label: "Profile", icon: <UserIcon className="size-4" />, href: "#" },
+      {
+        label: "Log Out",
+        icon: <ArrowLeftEndOnRectangleIcon className="size-4" />,
+        onClick: () => {},
+      },
+    ],
+  },
+}
+
+export const PillIconTrigger: Story = {
+  args: {
+    "aria-label": "Section actions",
+    label: <EllipsisVerticalIcon aria-hidden="true" className="size-5" />,
+    shape: "pill",
+    size: "icon",
+    indicator: false,
+    options: [
+      { label: "Edit", onClick: () => {} },
+      { label: "Move up", onClick: () => {} },
+      { label: "Move down", onClick: () => {} },
+      { label: "Remove", tone: "destructive", onClick: () => {} },
+    ],
+  },
+}
+
+export const AlignStart: Story = {
+  args: {
+    align: "start",
+    label: "Left Aligned",
+  },
+}
+
+export const AlignCenter: Story = {
+  args: {
+    align: "center",
+    label: "Centered",
   },
 }
 
@@ -58,56 +128,14 @@ export const Disabled: Story = {
   },
 }
 
-export const LongOptions: Story = {
+export const ManyOptionsScrollable: Story = {
   args: {
-    label: "Long Options",
-    options: [
-      {
-        label: "This is a long option",
-        href: "#",
-      },
-      { label: "Short one", href: "#" },
-      {
-        label: "Another long option",
-        href: "#",
-      },
-    ],
-  },
-}
-
-export const ManyOptions: Story = {
-  args: {
-    label: "Many Options",
-    options: Array.from({ length: 10 }).map((_, i) => ({
+    label: "Select Tag",
+    menuClassName: "max-h-60",
+    options: Array.from({ length: 12 }).map((_, i) => ({
       label: `Option ${i + 1}`,
-      href: "#",
+      active: i === 2,
+      onClick: () => {},
     })),
-  },
-}
-
-export const FullWidthOptions: Story = {
-  args: {
-    label: "Sort",
-    theme: "ghost",
-    popoverClassName:
-      "items-stretch gap-0 rounded-lg border border-gray-200 bg-white p-1 shadow-md",
-    options: ["Recent", "A-Z", "Z-A"].map((label) => ({
-      label,
-      href: "#",
-      theme: "ghost" as const,
-      className: "w-full",
-    })),
-  },
-}
-
-export const IndividualOptionVariants: Story = {
-  args: {
-    label: "Rainbow",
-    options: [
-      { label: "Primary (Default)", href: "#" },
-      { label: "Dark", href: "#", theme: "dark" },
-      { label: "Light", href: "#", theme: "light" },
-      { label: "Ghost", href: "#", theme: "ghost" },
-    ],
   },
 }

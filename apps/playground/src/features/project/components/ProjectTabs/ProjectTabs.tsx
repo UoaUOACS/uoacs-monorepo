@@ -27,7 +27,7 @@ export const ProjectTabs = ({ activeTab, sort, className }: ProjectTabsProps) =>
     activeTab={activeTab}
     aria-label="Project categories"
     className={className}
-    getHref={(tab) => getDiscoverHref({ tab, sort })}
+    getHref={() => getDiscoverHref({ sort })}
     // Tab data is cached, so a full prefetch is cheap and skips the grid skeleton
     prefetchTabs
     tabs={TAB_OPTIONS}
