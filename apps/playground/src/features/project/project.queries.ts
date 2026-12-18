@@ -110,11 +110,13 @@ export const getProjectByIDCached = async (id: string) => {
   const project = await getProjectByID(id)
   if (!project) return null
   // Collaborators show with their names and pictures thus refresh when any of them change
-  cacheTag(
-    ...[project.author, ...(project.collaborators ?? [])].map((member) =>
-      CacheTags.MEMBERS.ID(getRelationID(member)),
-    ),
-  )
+  const memberTags = [project.author, ...(project.collaborators ?? [])]
+    .filter((member): member is NonNullable<typeof member> => Boolean(member))
+    .map((member) => CacheTags.MEMBERS.ID(getRelationID(member)))
+
+  if (memberTags.length > 0) {
+    cacheTag(...memberTags)
+  }
   return project
 }
 

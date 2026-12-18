@@ -20,7 +20,7 @@ export const ProfileProjectCard = ({
   const { id, name, coverImage, likeCount, awardType, summary, awardEvent, hackathon, anonymous } =
     project
   const collaborators = toMemberSummaries(project.collaborators)
-  const image = typeof coverImage === "object" ? coverImage : undefined
+  const image = coverImage !== null && typeof coverImage === "object" ? coverImage : undefined
   const {
     base,
     imageWrapper,

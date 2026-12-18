@@ -17,8 +17,10 @@ export const BaseProjectCard = ({
   className,
 }: ProjectCardVariantProps) => {
   const { id, name, author, coverImage, likeCount, awardType, hackathon, anonymous } = project
-  const image = typeof coverImage === "object" ? coverImage : undefined
-  const authorName = typeof author === "object" ? author.username : UNKNOWN_AUTHOR_NAME
+  const image = coverImage !== null && typeof coverImage === "object" ? coverImage : undefined
+  const authorName =
+    author !== null && typeof author === "object" ? author.username : UNKNOWN_AUTHOR_NAME
+
   const {
     base,
     imageWrapper,
