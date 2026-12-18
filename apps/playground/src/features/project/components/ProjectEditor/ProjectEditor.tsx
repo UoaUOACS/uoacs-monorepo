@@ -27,6 +27,7 @@ import { type EditorMode, ProjectEditorToolbar } from "./ProjectEditorToolbar"
 import { ProjectHeaderEditor } from "./ProjectHeaderEditor/ProjectHeaderEditor"
 import { ProjectLinksEditor } from "./ProjectLinksEditor/ProjectLinksEditor"
 import { ProjectPreview } from "./ProjectPreview"
+import { SaveErrorSummary } from "./SaveErrorSummary"
 import { UnsavedChangesGuard } from "./UnsavedChangesGuard"
 
 const SAVE_ERROR_MESSAGES: Record<Extract<SaveProjectResult, { ok: false }>["error"], string> = {
@@ -95,7 +96,7 @@ export const ProjectEditor = ({
   // Only this block mounts an editor
   const [activeKey, setActiveKey] = useState<string | null>(null)
   // In state, as TanStack clears a form-level error on the next change
-  const [saveError, setSaveError] = useState<string>()
+  const [saveError, setSaveError] = useState<{ message: string; key: number }>()
   const [media, setMedia] = useState(initialMedia ?? {})
   // Merged, so fresh server images do not drop the images uploaded since
   const [lastInitialMedia, setLastInitialMedia] = useState(initialMedia)
@@ -158,7 +159,9 @@ export const ProjectEditor = ({
           message,
         ]),
       )
-      setSaveError(SAVE_ERROR_MESSAGES[result.error])
+      const fieldCount = Object.keys(fields).length
+      const message = `${SAVE_ERROR_MESSAGES[result.error]}${fieldCount ? ` (${fieldCount})` : ""}`
+      setSaveError((last) => ({ message, key: (last?.key ?? 0) + 1 }))
       setSaveErrors(form, fields)
       // A save from preview shows the editor, so the highlighted fields are visible
       setMode("edit")
@@ -166,6 +169,7 @@ export const ProjectEditor = ({
       if (index !== undefined) showBlock(index)
       return
     }
+    setSaveError(undefined)
     savedID.current = result.id
     // The saved values become the defaults, so an undo back to them does not warn. The option
     // must follow, as TanStack resets the form when the option differs from its defaults.
@@ -202,23 +206,24 @@ export const ProjectEditor = ({
     // Cancels most of the page's top padding on phones, where the toolbar needs the room
     <form
       className="flex w-full flex-col gap-4 max-sm:-mt-6"
+      noValidate
       onSubmit={(event) => {
         event.preventDefault()
-        // The last save's errors make the form invalid, so TanStack would skip this save
-        setSaveError(undefined)
+        // The last save's errors make the form invalid, so TanStack would skip this save.
+        // The summary stays until the result, so it does not flash.
         setSaveErrors(form)
         void submitForm(form)
       }}
     >
       <form.AppForm>
         <ProjectEditorToolbar
-          error={saveError}
           form={form}
           mode={mode}
           modeTabsID={modeTabsID}
           onModeChange={changeMode}
           projectID={projectID}
         />
+        {saveError && <SaveErrorSummary error={saveError.message} key={saveError.key} />}
         <div {...getTabPanelProps(modeTabsID, mode)}>
           {mode === "preview" && (
             <ProjectPreview author={author} form={form} likeCount={likeCount} media={media} />

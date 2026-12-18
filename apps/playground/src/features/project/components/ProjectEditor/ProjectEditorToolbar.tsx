@@ -30,7 +30,7 @@ export type EditorMode = "edit" | "reorder" | "preview"
 
 /**
  * Sticky actions above the editor: the editor mode, discard,
- * save, the save error, and a menu with delete
+ * save, and a menu with delete
  */
 export const ProjectEditorToolbar = withForm({
   ...projectFormOptions,
@@ -39,10 +39,6 @@ export const ProjectEditorToolbar = withForm({
      * Omitted for a project that is not saved yet
      */
     projectID: undefined as string | undefined,
-    /**
-     * The last failed save's summary, until the next save
-     */
-    error: undefined as string | undefined,
     mode: "edit" as EditorMode,
     /**
      * The ID prefix that links the mode tabs to the editor's panel
@@ -50,7 +46,7 @@ export const ProjectEditorToolbar = withForm({
     modeTabsID: "",
     onModeChange: (_mode: EditorMode) => {},
   },
-  render: function Render({ form, projectID, error, mode, modeTabsID, onModeChange }) {
+  render: function Render({ form, projectID, mode, modeTabsID, onModeChange }) {
     const router = useRouter()
     const [deleteOpen, setDeleteOpen] = useState(false)
 
@@ -94,20 +90,6 @@ export const ProjectEditorToolbar = withForm({
             />
           )}
         </form.Subscribe>
-        {error && (
-          <form.Subscribe
-            selector={(state) =>
-              Object.values(state.fieldMeta).filter((meta) => meta?.errors.length).length
-            }
-          >
-            {(fieldCount) => (
-              <p className="text-sm text-red-600 max-sm:order-last max-sm:basis-full" role="alert">
-                {error}
-                {fieldCount > 0 && ` (${fieldCount})`}
-              </p>
-            )}
-          </form.Subscribe>
-        )}
         <div className={group}>
           <Button className="max-sm:hidden" onClick={discard} theme="ghost">
             Discard Changes
