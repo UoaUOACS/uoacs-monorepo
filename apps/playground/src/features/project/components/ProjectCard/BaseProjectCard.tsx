@@ -1,16 +1,24 @@
 import { UserIcon } from "@heroicons/react/24/outline"
+import { LightBulbIcon } from "@heroicons/react/24/solid"
 import { IntentPrefetchLink, LazyImage } from "@uoacs/ui"
 import { cn } from "@uoacs/ui/utils"
 import AwardIcon from "@/features/project/components/AwardIcon/AwardIcon"
 import { LikeButton } from "@/features/project/components/LikeButton/LikeButton"
+import { UNKNOWN_AUTHOR_NAME } from "@/features/project/project.constants"
 import { Routes } from "@/lib/routes"
 import type { ProjectCardVariantProps } from "./ProjectCard.types"
 import { projectCardVariants } from "./ProjectCard.variants"
 import { ProjectCardMenu } from "./ProjectCardMenu"
 
-export const BaseProjectCard = ({ project, isOwner, className }: ProjectCardVariantProps) => {
-  const { id, title, imageURL, imageFocalPoint, authorName, likes, liked, awardType, anonymous } =
-    project
+export const BaseProjectCard = ({
+  project,
+  liked,
+  isOwner,
+  className,
+}: ProjectCardVariantProps) => {
+  const { id, name, author, coverImage, likeCount, awardType, hackathon, anonymous } = project
+  const image = typeof coverImage === "object" ? coverImage : undefined
+  const authorName = typeof author === "object" ? author.username : UNKNOWN_AUTHOR_NAME
   const {
     base,
     imageWrapper,
@@ -32,20 +40,20 @@ export const BaseProjectCard = ({ project, isOwner, className }: ProjectCardVari
     // Only the image links, as the like button cannot sit inside a link
     <div className={base({ className })}>
       <IntentPrefetchLink className={imageWrapper()} href={Routes.PROJECTS.ID(id)}>
-        {imageURL ? (
+        {image?.url ? (
           <LazyImage
-            alt={title}
+            alt={name}
             className="object-cover!"
             containerClassName="h-full w-full"
             fill
-            focalPoint={imageFocalPoint}
+            focalPoint={{ focalX: image.focalX, focalY: image.focalY }}
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-            src={imageURL}
+            src={image.url}
           />
         ) : null}
 
         <div className={overlay()}>
-          <span className={titleStyles()}>{title}</span>
+          <span className={titleStyles()}>{name}</span>
         </div>
       </IntentPrefetchLink>
 
@@ -58,13 +66,16 @@ export const BaseProjectCard = ({ project, isOwner, className }: ProjectCardVari
         </div>
 
         <div className={statsGroup()}>
+          {hackathon && (
+            <LightBulbIcon aria-hidden="true" className={cn(awardIcon(), "h-4.5 w-4.5")} />
+          )}
           {awardType && <AwardIcon className={cn(awardIcon(), "h-4.5 w-4.5")} />}
           <LikeButton
             className={likesGroup()}
             countClassName={likesCount()}
             iconClassName={cn(heartIcon(), "h-4 w-4")}
             isLiked={liked}
-            likes={likes}
+            likes={likeCount ?? 0}
             projectID={id}
           />
         </div>

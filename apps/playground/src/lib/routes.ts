@@ -1,12 +1,11 @@
-import type { Project } from "@/features/project/components/ProjectCard/ProjectCard"
-import type { Member } from "@/payload/payload-types"
+import type { Member, Project } from "@/payload/payload-types"
 
 export const Routes = {
   HOME: "/",
   PROFILE: {
     ROOT: "/profile",
     USERNAME: (username: Member["username"]) => `/profile/${username}`,
-    EDIT: "/profile/edit",
+    EDIT: (username: Member["username"]) => `/profile/${username}/edit`,
   },
   SEARCH: "/search",
   PROJECTS: {

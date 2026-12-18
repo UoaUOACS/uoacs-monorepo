@@ -42,7 +42,6 @@ export async function editMember(input: unknown): Promise<EditMemberResult> {
     updateTag(CacheTags.MEMBERS.ID(current.member.id))
     updateTag(CacheTags.MEMBERS.USERNAME(current.member.username))
     updateTag(CacheTags.MEMBERS.USERNAME(parsed.data.username))
-    return { ok: true }
   } catch (error) {
     // The schema cannot know which usernames are taken, so this one is expected
     if (isUsernameClash(error)) return { ok: false, error: "username-taken" }
@@ -55,4 +54,6 @@ export async function editMember(input: unknown): Promise<EditMemberResult> {
     console.error("[editMember] Failed to edit the member", { error })
     return { ok: false, error: "server" }
   }
+
+  return { ok: true }
 }

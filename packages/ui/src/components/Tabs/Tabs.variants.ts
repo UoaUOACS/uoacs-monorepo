@@ -2,16 +2,27 @@ import { tv, type VariantProps } from "tailwind-variants"
 
 /**
  * Tabs variant configurations.
- * Consists of an active variant that highlights the current tab, and a disabled variant for tabs
- * that cannot be selected. The indicator is the bar under the active tab's label.
+ * Consists of an orientation variant that lays the tabs out in a row or a column, an active variant
+ * that highlights the current tab, and a disabled variant for tabs that cannot be selected. The
+ * indicator is the bar under (or beside, when vertical) the active tab's label.
  */
 export const tabsVariants = tv({
   slots: {
-    list: "flex flex-wrap items-center justify-center gap-4",
+    list: "flex",
     tab: "relative inline-block p-2 font-bold transition-colors duration-150",
-    indicator: "absolute -inset-x-1 bottom-1 h-0.5 bg-primary",
+    indicator: "absolute bg-primary",
   },
   variants: {
+    orientation: {
+      horizontal: {
+        list: "flex-wrap items-center justify-center gap-4",
+        indicator: "-inset-x-1 bottom-1 h-0.5",
+      },
+      vertical: {
+        list: "flex-col items-start gap-1",
+        indicator: "inset-y-2 left-0 w-0.5",
+      },
+    },
     active: {
       true: { tab: "text-primary" },
       false: { tab: "cursor-pointer text-gray-400 hover:text-gray-600" },
@@ -21,6 +32,7 @@ export const tabsVariants = tv({
     },
   },
   defaultVariants: {
+    orientation: "horizontal",
     active: false,
   },
 })

@@ -1,7 +1,9 @@
 import type { CollectionConfig, TextFieldSingleValidation } from "payload"
 import { validateGithubURL, validateWebsiteURL } from "@/features/project/helpers/links"
 import {
+  HACKATHON_NAME_MAX_LENGTH,
   PROJECT_MAX_BLOCKS,
+  PROJECT_MAX_COLLABORATORS,
   PROJECT_SUMMARY_MAX_LENGTH,
   PROJECT_TITLE_MAX_LENGTH,
 } from "@/features/project/project.constants"
@@ -59,9 +61,14 @@ export const Project: CollectionConfig = {
     },
     {
       name: "collaborators",
-      type: "text", // TODO: update to relationship once member collection set up
+      type: "relationship",
+      relationTo: Slugs.Collections.MEMBER,
       hasMany: true,
       required: false,
+      maxRows: PROJECT_MAX_COLLABORATORS,
+      // The author is already credited
+      filterOptions: ({ data }) =>
+        data?.author ? { id: { not_equals: getRelationID(data.author) } } : true,
     },
     {
       name: "github",
@@ -120,6 +127,16 @@ export const Project: CollectionConfig = {
       admin: {
         description: 'Where the award was granted, shown as "Awarded at …".',
         condition: (data) => Boolean(data.awardType),
+      },
+    },
+    {
+      name: "hackathon",
+      type: "text",
+      required: false,
+      maxLength: HACKATHON_NAME_MAX_LENGTH,
+      // TODO: update to relationship once a hackathon collection is set up
+      admin: {
+        description: "Hackathon this project was built for, shown on the project page.",
       },
     },
     {

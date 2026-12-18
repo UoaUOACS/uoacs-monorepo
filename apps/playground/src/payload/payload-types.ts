@@ -181,7 +181,7 @@ export interface Project {
   name: string;
   summary: string;
   author: string | Member;
-  collaborators?: string[] | null;
+  collaborators?: (string | Member)[] | null;
   github?: string | null;
   anonymous?: boolean | null;
   unfinished?: boolean | null;
@@ -199,6 +199,10 @@ export interface Project {
    * Where the award was granted, shown as "Awarded at …".
    */
   awardEvent?: string | null;
+  /**
+   * Hackathon this project was built for, shown on the project page.
+   */
+  hackathon?: string | null;
   pageContent: (
     | {
         content: {
@@ -576,6 +580,7 @@ export interface ProjectSelect<T extends boolean = true> {
   likeCount?: T;
   awardType?: T;
   awardEvent?: T;
+  hackathon?: T;
   pageContent?:
     | T
     | {

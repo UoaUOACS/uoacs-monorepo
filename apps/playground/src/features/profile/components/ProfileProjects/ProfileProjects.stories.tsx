@@ -1,37 +1,29 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { mocked } from "storybook/test"
 import { getCurrentMember } from "@/features/member/member.queries"
-import type { Project } from "@/features/project/components/ProjectCard/ProjectCard"
-import type { Member } from "@/payload/payload-types"
+import { mockMember } from "@/features/profile/mocks/Member.mock"
+import { mockProject } from "@/features/project/mocks/Project.mock"
+import type { Member, Project } from "@/payload/payload-types"
 import { ProfileProjectsSkeleton, ProfileProjectsView } from "./ProfileProjectsView"
-
-const AUTHOR_ID = "author-1"
 
 // Signs the project's author in, which shows the owner's actions menu
 const signInAsAuthor = () => {
   mocked(getCurrentMember).mockResolvedValue({
     status: "authenticated",
-    member: { id: AUTHOR_ID } as Member,
+    member: { id: mockMember.id } as Member,
   })
 }
 
 const mockProjects: Project[] = [
   {
-    id: "1",
-    title: "Project Playground",
-    imageURL: "https://placehold.co/400x300",
-    authorID: AUTHOR_ID,
-    authorName: "jane-doe",
-    likes: 1000,
+    ...mockProject,
     summary: "A playground where UOACS members can showcase and discover projects.",
   },
   {
+    ...mockProject,
     id: "2",
-    title: "Events Hub",
-    imageURL: "https://placehold.co/400x300",
-    authorID: AUTHOR_ID,
-    authorName: "jane-doe",
-    likes: 23,
+    name: "Events Hub",
+    likeCount: 23,
     summary: "Every UOACS event in one place.",
   },
 ]

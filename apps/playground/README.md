@@ -75,5 +75,5 @@ src/
 ```
 
 A feature folder may contain any of `components/`, `actions/`, `services/`, `queries/`, `helpers/`,
-`schemas/`, `types/`, `constants/` and `mocks/` — see `features/example`. Generic UI that other apps could
+`schemas/`, `types/`, `constants/` and `mocks/`. Generic UI that other apps could
 use belongs in [`@uoacs/ui`](../../packages/ui/README.md) instead.

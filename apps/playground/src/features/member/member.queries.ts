@@ -1,10 +1,12 @@
-import type { AuthUser } from "@uoacs/shared"
-import { getSession } from "@uoacs/shared/auth/server"
+import { AuthApiRoutes, type AuthUser, memberResponseSchema } from "@uoacs/shared"
+import { getSession, sessionFetch } from "@uoacs/shared/auth/server"
 import { cacheLife, cacheTag } from "next/cache"
+import { headers } from "next/headers"
+import { unstable_rethrow } from "next/navigation"
 import { after } from "next/server"
 import { cache } from "react"
 import { createMember, syncNames } from "@/features/member/member.mutations"
-import type { CurrentMemberResult } from "@/features/member/member.types"
+import type { AuthMemberResult, CurrentMemberResult } from "@/features/member/member.types"
 import { CacheTags } from "@/lib/cache"
 import { Slugs } from "@/lib/payload"
 import { getPayloadClient } from "@/lib/payload/getPayloadClient"
@@ -77,6 +79,52 @@ export const getCurrentMember = cache(async (): Promise<CurrentMemberResult> => 
   }
 })
 
+/**
+ * The auth member for whoever is signed in. Like {@link getCurrentMember}, an auth service that
+ * cannot be reached or answers with something unexpected is `unavailable`, not "logged out".
+ */
+export const getCurrentAuthMember = cache(async (): Promise<AuthMemberResult> => {
+  const session = await getSession()
+  if (session.status !== "authenticated") return session
+
+  let response: Response
+  let body: unknown
+  try {
+    response = await sessionFetch(AuthApiRoutes.MEMBER_ME, await headers(), {
+      signal: AbortSignal.timeout(5000),
+    })
+    body = response.ok ? await response.json() : null
+  } catch (err) {
+    unstable_rethrow(err)
+    console.error("[getCurrentAuthMember] Failed to reach the auth service", { error: err })
+    return { status: "unavailable" }
+  }
+
+  if (response.status === 401) return { status: "unauthenticated" }
+  if (response.status === 404) return { status: "not-found" }
+  if (!response.ok) {
+    console.error("[getCurrentAuthMember] Auth service answered with an error", {
+      status: response.status,
+    })
+    return { status: "unavailable" }
+  }
+
+  const parsed = memberResponseSchema.safeParse(body)
+  if (!parsed.success) {
+    console.error("[getCurrentAuthMember] Auth service returned something that is not a member", {
+      issues: parsed.error.issues.map((issue) => issue.path.join(".")),
+    })
+    return { status: "unavailable" }
+  }
+  return { status: "authenticated", member: parsed.data }
+})
+
+/**
+ * Fetches the playground member with the given username.
+ *
+ * @param username The profile's username, as it appears in the URL.
+ * @returns The member, or `null` if no one has that username.
+ */
 export const getMemberByUsernameCached = async (username: string): Promise<Member | null> => {
   "use cache"
   // Tagged even when no one has it, so taking the username shows its new profile

@@ -1,16 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
+import { mockProject, mockProjectNoImage } from "@/features/project/mocks/Project.mock"
 import { PROJECTS_PER_PAGE } from "@/features/project/project.constants"
-import { ProjectSort, ProjectTab } from "@/features/project/types/enums"
-import type { Project } from "../ProjectCard/ProjectCard"
+import { ProjectSort } from "@/features/project/types/enums"
+import type { Project } from "@/payload/payload-types"
 import { DiscoverProjectsSkeleton } from "./DiscoverProjectsSkeleton"
 import { DiscoverProjectsView } from "./DiscoverProjectsView"
 
 const mockProjects: Project[] = Array.from({ length: PROJECTS_PER_PAGE }, (_, i) => ({
+  ...(i % 4 === 3 ? mockProjectNoImage : mockProject),
   id: String(i + 1),
-  title: `Project ${i + 1}`,
-  imageURL: i % 4 === 3 ? undefined : "https://placehold.co/400x300",
-  authorName: "Name Of Author",
-  likes: 0,
+  name: `Project ${i + 1}`,
+  likeCount: 0,
 }))
 
 const meta = {
@@ -20,7 +20,6 @@ const meta = {
     layout: "padded",
   },
   args: {
-    tab: ProjectTab.DISCOVER,
     sort: ProjectSort.RECENT,
     page: 1,
     totalPages: 12,
@@ -28,7 +27,6 @@ const meta = {
   },
   argTypes: {
     sort: { control: "select", options: Object.values(ProjectSort) },
-    tab: { control: false },
     projects: { control: false },
   },
 } satisfies Meta<typeof DiscoverProjectsView>

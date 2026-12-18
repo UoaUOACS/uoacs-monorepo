@@ -48,7 +48,7 @@ export const PROJECT_TABS: ProjectTabOption[] = [
   {
     value: ProjectTab.AWARDS,
     label: "Awards",
-    enabled: true,
+    enabled: false,
     where: { awardType: { exists: true } },
   },
   { value: ProjectTab.STAFF_PICKS, label: "Staff-picks", enabled: false },
@@ -59,9 +59,24 @@ export const PROJECT_TITLE_MAX_LENGTH = 40
 export const PROJECT_SUMMARY_MAX_LENGTH = 200
 
 /**
+ * Most characters in a hackathon's name
+ */
+export const HACKATHON_NAME_MAX_LENGTH = 40
+
+/**
  * Most blocks a project page can have.
  */
 export const PROJECT_MAX_BLOCKS = 50
+
+/**
+ * Most collaborators a project can credit, so only real collaborators are added
+ */
+export const PROJECT_MAX_COLLABORATORS = 10
+
+/**
+ * Most collaborator pictures shown overlapping before the rest are only counted
+ */
+export const COLLABORATORS_MAX_STACKED_AVATARS = 3
 
 export const IMAGE_GRID_MAX_IMAGES = 12
 

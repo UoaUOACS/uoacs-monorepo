@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {
+    // Renovate handles Next.js upgrades, so turn off upgrade reminders in dev and build
+    agentUpgrade: false,
     // Room for one image upload through the uploadMedia action
     serverActions: { bodySizeLimit: "5mb" },
   },

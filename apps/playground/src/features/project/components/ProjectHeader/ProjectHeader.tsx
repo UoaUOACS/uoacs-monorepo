@@ -1,29 +1,41 @@
 import { UserIcon } from "@heroicons/react/24/outline"
+import { LightBulbIcon } from "@heroicons/react/24/solid"
 import { Heading, LazyImage, Skeleton } from "@uoacs/ui"
 import Link from "next/link"
 import type { HTMLAttributes, ReactNode } from "react"
 import { UNKNOWN_AUTHOR_NAME } from "@/features/project/project.constants"
 import { Routes } from "@/lib/routes"
-import type { Project } from "@/payload/payload-types"
+import type { Member, Project } from "@/payload/payload-types"
 
 const AVATAR_CLASS_NAME = "relative size-12 shrink-0 overflow-hidden rounded-full bg-gray-200"
+
+/**
+ * The author fields that a project page shows
+ */
+export type ProjectAuthor = Pick<Member, "firstName" | "lastName" | "username" | "profilePicture">
 
 export interface ProjectHeaderProps {
   /**
    * A project with its author and the author's profile picture populated
    */
-  project: Pick<Project, "name" | "summary" | "author" | "anonymous">
+  project: Pick<Project, "name" | "summary" | "hackathon" | "anonymous"> & {
+    author: string | ProjectAuthor
+  }
   /**
    * The like button and the author's edit link
    */
   actions?: ReactNode
+  /**
+   * Show the author without a link, as a link prefetches its page
+   */
+  removeAuthorLink?: boolean
 }
 
 /**
  * The top of a project page: the author, the project's name and summary, and actions.
  */
-export const ProjectHeader = ({ project, actions }: ProjectHeaderProps) => {
-  const { name, summary, author, anonymous } = project
+export const ProjectHeader = ({ project, actions, removeAuthorLink }: ProjectHeaderProps) => {
+  const { name, summary, author, anonymous, hackathon } = project
   // An unpopulated author is just an ID (e.g. deleted member), or null when anonymous
   const populatedAuthor =
     !anonymous && author !== null && typeof author === "object" ? author : null
@@ -38,12 +50,16 @@ export const ProjectHeader = ({ project, actions }: ProjectHeaderProps) => {
   const profilePictureURL =
     profilePicture !== null && typeof profilePicture === "object" ? profilePicture.url : undefined
 
-  const authorHref = populatedAuthor ? Routes.PROFILE.USERNAME(populatedAuthor.username) : undefined
+  const authorHref =
+    populatedAuthor && !removeAuthorLink
+      ? Routes.PROFILE.USERNAME(populatedAuthor.username)
+      : undefined
 
   return (
     <header className="flex w-full flex-col gap-6">
+      {/* Stacks below md, so the author's name never competes with the actions for one line */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="group/author flex min-w-0 items-center gap-4">
+        <div className="group/author flex min-w-0 items-center gap-4 md:mr-auto">
           {/* Duplicates the name link, so hide it from keyboard and screen reader users */}
           <AuthorLink
             aria-hidden="true"
@@ -75,7 +91,20 @@ export const ProjectHeader = ({ project, actions }: ProjectHeaderProps) => {
             </AuthorLink>
           </div>
         </div>
-        {actions}
+        {/* empty:hidden, so a passed component that renders nothing cannot leave a stray gap */}
+        {actions ? (
+          <div className="flex min-w-0 items-center justify-end gap-4 empty:hidden md:order-last">
+            {actions}
+          </div>
+        ) : null}
+        {/* On phones the badge gets its own line above the summary, so the name always has room.
+            From md up it joins the actions, with a minimum width so it cannot shrink away. */}
+        {hackathon ? (
+          <div className="flex min-w-0 items-center justify-end gap-1.5 text-gray-900 md:min-w-40">
+            <LightBulbIcon aria-hidden="true" className="size-5 shrink-0" />
+            <span className="paragraph truncate font-semibold">{hackathon}</span>
+          </div>
+        ) : null}
       </div>
       <p className="text-pretty text-gray-600">{summary}</p>
     </header>
@@ -101,7 +130,9 @@ export const ProjectHeaderSkeleton = () => (
           <Skeleton className="h-5 w-28" shape="text" />
         </div>
       </div>
-      <ProjectHeaderActionsSkeleton />
+      <div className="flex justify-end">
+        <ProjectHeaderActionsSkeleton />
+      </div>
     </div>
     <Skeleton className="h-12 w-full" shape="text" />
   </div>

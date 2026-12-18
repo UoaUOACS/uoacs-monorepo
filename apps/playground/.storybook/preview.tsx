@@ -1,6 +1,7 @@
 import type { Preview } from "@storybook/nextjs-vite"
 import { Toaster } from "@uoacs/ui/toast"
 import { sb } from "storybook/test"
+import { LeaveGuardProvider } from "../src/features/layout/context/LeaveGuardContext"
 import "../src/app/globals.css"
 import "@uoacs/ui/styles/fonts.css"
 
@@ -13,14 +14,15 @@ sb.mock(import("../src/features/member/actions/editMember.ts"))
 sb.mock(import("../src/features/member/actions/uploadProfilePicture.ts"))
 // The real queries read the session and Payload
 sb.mock(import("../src/features/member/member.queries.ts"))
+sb.mock(import("../src/features/member/actions/searchMembers.ts"))
 
 const preview: Preview = {
   decorators: [
     (Story) => (
-      <>
+      <LeaveGuardProvider>
         <Story />
         <Toaster />
-      </>
+      </LeaveGuardProvider>
     ),
   ],
   parameters: {

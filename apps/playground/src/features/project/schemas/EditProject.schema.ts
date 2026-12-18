@@ -1,8 +1,10 @@
 import { z } from "zod"
 import { validateGithubURL, validateWebsiteURL } from "@/features/project/helpers/links"
 import {
+  HACKATHON_NAME_MAX_LENGTH,
   IMAGE_TITLE_MAX_LENGTH,
   PROJECT_MAX_BLOCKS,
+  PROJECT_MAX_COLLABORATORS,
   PROJECT_SUMMARY_MAX_LENGTH,
   PROJECT_TITLE_MAX_LENGTH,
 } from "@/features/project/project.constants"
@@ -37,10 +39,24 @@ export const editProjectSchema = z.object({
   anonymous: z.boolean().default(false),
   unfinished: z.boolean().default(false),
   coverImage: z.string("Add a cover image").pipe(objectIDSchema),
+  // The hackathon's name, e.g. "UOACS x DEV Hackathon 2026". Empty saves as no hackathon.
+  hackathon: z
+    .string()
+    .trim()
+    .max(HACKATHON_NAME_MAX_LENGTH)
+    .transform((name) => name || null),
   pageContent: z
     .array(z.discriminatedUnion("blockType", [textBlockSchema, imageGridBlockSchema]))
     .min(1, "Add at least one section")
     .max(PROJECT_MAX_BLOCKS, `A project can have ${PROJECT_MAX_BLOCKS} sections or fewer`),
+  // By Member ID. The collection rejects the author.
+  collaborators: z
+    .array(objectIDSchema)
+    .max(
+      PROJECT_MAX_COLLABORATORS,
+      `A project can have ${PROJECT_MAX_COLLABORATORS} collaborators or fewer`,
+    )
+    .refine((ids) => new Set(ids).size === ids.length, "Add each collaborator only once"),
   // By Media ID. Saved as each image's alt text.
   imageTitles: z
     .record(objectIDSchema, z.string().trim().min(1, "Add a title").max(IMAGE_TITLE_MAX_LENGTH))

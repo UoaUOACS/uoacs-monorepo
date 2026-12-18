@@ -2,15 +2,10 @@ import { getCurrentMember } from "@/features/member/member.queries"
 import { isProjectAuthor } from "../../project.queries"
 import { BaseProjectCard } from "./BaseProjectCard"
 import { ProfileProjectCard } from "./ProfileProjectCard"
-import type { Project } from "./ProjectCard.types"
+import type { Project, ProjectCardVariantProps } from "./ProjectCard.types"
 import type { ProjectCardVariants } from "./ProjectCard.variants"
 
-export type { Project } from "./ProjectCard.types"
-
-interface ProjectCardProps extends ProjectCardVariants {
-  project: Project
-  className?: string
-}
+type ProjectCardProps = ProjectCardVariants & Omit<ProjectCardVariantProps, "isOwner">
 
 // The session only decides the owner's menu, so hide it on failure
 const isCurrentMemberAuthor = (project: Pick<Project, "id" | "authorID" | "anonymous">) =>

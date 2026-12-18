@@ -4,6 +4,7 @@ import { CacheTags } from "@/lib/cache"
 import { Slugs } from "@/lib/payload/slugs"
 import { ProfileLink } from "../fields/ProfileLink"
 import { makeDeleteLikesHook } from "../hooks/deleteLikes"
+import { removeCollaborator } from "../hooks/removeCollaborator"
 import { makeRevalidateHooks } from "../hooks/revalidate"
 import type { Member as MemberDoc } from "../payload-types"
 
@@ -75,7 +76,7 @@ export const Member: CollectionConfig = {
   ],
   hooks: {
     afterChange: [afterChange],
-    beforeDelete: [makeDeleteLikesHook("member")],
+    beforeDelete: [makeDeleteLikesHook("member"), removeCollaborator],
     afterDelete: [afterDelete],
   },
 }

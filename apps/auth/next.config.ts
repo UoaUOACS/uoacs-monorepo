@@ -8,6 +8,10 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  experimental: {
+    // Renovate handles Next.js upgrades, so turn off upgrade reminders in dev and build
+    agentUpgrade: false,
+  },
   async headers() {
     return noIndexHeaders(process.env.NEXT_PUBLIC_AUTH_URL, ProductionHostnames.AUTH)
   },

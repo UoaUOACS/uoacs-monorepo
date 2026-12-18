@@ -3,8 +3,9 @@
 import { useSelector } from "@tanstack/react-form"
 import { toast } from "@uoacs/ui/toast"
 import { useRouter } from "next/navigation"
-import { useEffect, useRef, useState } from "react"
+import { Activity, useEffect, useRef, useState, useTransition } from "react"
 import { type SaveProjectResult, saveProject } from "@/features/project/actions/saveProject"
+import type { ProjectAuthor } from "@/features/project/components/ProjectHeader/ProjectHeader"
 import {
   type BlockValue,
   type EditProjectValues,
@@ -20,10 +21,12 @@ import { useAppForm } from "@/lib/form/useAppForm"
 import { Slugs } from "@/lib/payload/slugs"
 import { Routes } from "@/lib/routes"
 import { blockElementID } from "./Blocks/BlockFrame"
-import { BlockList } from "./Blocks/BlockList"
-import { ProjectEditorToolbar } from "./ProjectEditorToolbar"
+import { BlockList, preloadReorderList } from "./Blocks/BlockList"
+import { type EditorMode, ProjectEditorToolbar } from "./ProjectEditorToolbar"
 import { ProjectHeaderEditor } from "./ProjectHeaderEditor/ProjectHeaderEditor"
 import { ProjectLinksEditor } from "./ProjectLinksEditor/ProjectLinksEditor"
+import { ProjectPreview } from "./ProjectPreview"
+import { UnsavedChangesGuard } from "./UnsavedChangesGuard"
 
 const SAVE_ERROR_MESSAGES: Record<Extract<SaveProjectResult, { ok: false }>["error"], string> = {
   invalid: "Fix the highlighted fields",
@@ -47,6 +50,14 @@ export interface ProjectEditorProps {
    * The saved images of the page's image grids
    */
   media?: MediaLookup
+  /**
+   * The project's saved like count, shown in preview mode. Omitted when creating a project.
+   */
+  likeCount?: number
+  /**
+   * The signed-in member, shown as the author in preview mode
+   */
+  author: ProjectAuthor
 }
 
 const BLOCK_ERROR_PATH = /^pageContent\[(\d+)\]/
@@ -73,22 +84,54 @@ export const ProjectEditor = ({
   projectID,
   initialValues,
   coverImageURL,
-  media: initialMedia = {},
+  media: initialMedia,
+  likeCount = 0,
+  author,
 }: ProjectEditorProps) => {
   const router = useRouter()
   // Set by the first save on create, so a second save before the redirect updates that project
   const savedID = useRef(projectID)
-  // The titles as last saved, so a save sends only the titles changed since
-  const savedTitles = useRef(initialValues.imageTitles)
   // Only this block mounts an editor
   const [activeKey, setActiveKey] = useState<string | null>(null)
   // In state, as TanStack clears a form-level error on the next change
   const [saveError, setSaveError] = useState<string>()
-  const [media, setMedia] = useState(initialMedia)
+  const [media, setMedia] = useState(initialMedia ?? {})
+  // Merged, so fresh server images do not drop the images uploaded since
+  const [lastInitialMedia, setLastInitialMedia] = useState(initialMedia)
+  if (initialMedia !== lastInitialMedia) {
+    setLastInitialMedia(initialMedia)
+    setMedia((current) => ({ ...current, ...initialMedia }))
+  }
+  // Its titles let a save send only the titles changed since the last save
+  const [savedValues, setSavedValues] = useState(initialValues)
+  // Fresh server values replace the saved values, so TanStack resets an untouched form to them
+  const [lastInitialValues, setLastInitialValues] = useState(initialValues)
+  if (initialValues !== lastInitialValues) {
+    setLastInitialValues(initialValues)
+    setSavedValues(initialValues)
+  }
+  const [mode, setMode] = useState<EditorMode>("edit")
+  const [reorderKey, setReorderKey] = useState<string | null>(null)
+  // A transition keeps the blocks on screen while the reorder code loads
+  const [, startModeTransition] = useTransition()
+
+  const changeMode = (next: EditorMode, key: string | null = null) => {
+    if (next === mode) return
+    if (next === "edit") return setMode(next)
+    // Blur first, so a text field flushes its debounced value before it hides
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    setActiveKey(null)
+    if (next === "reorder") preloadReorderList()
+    startModeTransition(() => {
+      setReorderKey(key)
+      setMode(next)
+    })
+  }
 
   const showBlock = (index: number) => {
     const key = form.state.values.pageContent[index]?._key
     if (!key) return
+    setMode("edit")
     setActiveKey(key)
     // Instant: a smooth scroll aims at the sizes that idle blocks guess before they render
     requestAnimationFrame(() =>
@@ -103,7 +146,7 @@ export const ProjectEditor = ({
     const kept = value.pageContent.flatMap((block, index) => (isEmptyBlock(block) ? [] : [index]))
     const pageContent = kept.map((index) => value.pageContent[index])
     const result = await saveProject(
-      toSaveInput({ ...value, pageContent }, savedID.current, savedTitles.current),
+      toSaveInput({ ...value, pageContent }, savedID.current, savedValues.imageTitles),
     )
     if (!result.ok) {
       // Back to editor indexes, as the server counts only the saved blocks
@@ -115,41 +158,43 @@ export const ProjectEditor = ({
       )
       setSaveError(SAVE_ERROR_MESSAGES[result.error])
       setSaveErrors(form, fields)
+      // A save from preview shows the editor, so the highlighted fields are visible
+      setMode("edit")
       const index = firstBlockWithError(fields, value.pageContent)
       if (index !== undefined) showBlock(index)
       return
     }
     savedID.current = result.id
-    savedTitles.current = value.imageTitles
-    // Not dirty, so leaving does not warn about unsaved changes. Keeps the default values, as new
-    // ones differ from the `defaultValues` option, which makes TanStack reset to that option.
-    form.reset(value, { keepDefaultValues: true })
+    // The saved values become the defaults, so an undo back to them does not warn. The option
+    // must follow, as TanStack resets the form when the option differs from its defaults.
+    setSavedValues(value)
+    form.reset(value)
     toast.success({ description: "Saved" })
     router.push(Routes.PROJECTS.ID(result.id))
   }
 
   const form = useAppForm({
     ...projectFormOptions,
-    defaultValues: initialValues,
+    defaultValues: savedValues,
     // A failed save's errors make the form invalid, which would disable the button
     canSubmitWhenInvalid: true,
     onSubmit: ({ value }) => save(value),
   })
 
-  // Most edits open a text block, so load the editor once the page is idle.
+  // Most edits open a text block, and reorder mode is slow to load on first open, so load both
+  // once the page is idle.
   useEffect(() => {
-    if (!("requestIdleCallback" in window)) return preloadRichTextEditor()
-    const id = requestIdleCallback(preloadRichTextEditor)
+    const preload = () => {
+      preloadRichTextEditor()
+      preloadReorderList()
+    }
+    if (!("requestIdleCallback" in window)) return preload()
+    const id = requestIdleCallback(preload)
     return () => cancelIdleCallback(id)
   }, [])
 
-  const isDirty = useSelector(form.store, (state) => state.isDirty)
-  useEffect(() => {
-    if (!isDirty) return
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
-    window.addEventListener("beforeunload", warn)
-    return () => window.removeEventListener("beforeunload", warn)
-  }, [isDirty])
+  // Not `isDirty`, as it stays true after an undo
+  const hasUnsavedChanges = useSelector(form.store, (state) => !state.isDefaultValue)
 
   return (
     <form
@@ -163,18 +208,35 @@ export const ProjectEditor = ({
       }}
     >
       <form.AppForm>
-        <ProjectEditorToolbar error={saveError} form={form} projectID={projectID} />
-        <div className="flex flex-col gap-12 md:gap-15">
-          <ProjectHeaderEditor coverImageURL={coverImageURL} form={form} />
-          <BlockList
-            activeKey={activeKey}
-            form={form}
-            media={media}
-            onActiveKeyChange={setActiveKey}
-            onUpload={(image) => setMedia((current) => ({ ...current, [image.id]: image }))}
-          />
-          <ProjectLinksEditor form={form} />
-        </div>
+        <ProjectEditorToolbar
+          error={saveError}
+          form={form}
+          mode={mode}
+          onModeChange={changeMode}
+          projectID={projectID}
+        />
+        {mode === "preview" && (
+          <ProjectPreview author={author} form={form} likeCount={likeCount} media={media} />
+        )}
+        <Activity mode={mode === "preview" ? "hidden" : "visible"}>
+          <div className="flex flex-col gap-12 md:gap-15">
+            <ProjectHeaderEditor coverImageURL={coverImageURL} form={form} />
+            <BlockList
+              activeKey={activeKey}
+              form={form}
+              media={media}
+              onActiveKeyChange={setActiveKey}
+              onReorder={(key) => changeMode("reorder", key)}
+              onUpload={(image) => setMedia((current) => ({ ...current, [image.id]: image }))}
+              reordering={mode === "reorder"}
+              reorderKey={reorderKey}
+            />
+            <Activity mode={mode === "reorder" ? "hidden" : "visible"}>
+              <ProjectLinksEditor form={form} />
+            </Activity>
+          </div>
+        </Activity>
+        <UnsavedChangesGuard hasUnsavedChanges={hasUnsavedChanges} />
       </form.AppForm>
     </form>
   )
