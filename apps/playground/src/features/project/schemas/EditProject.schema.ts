@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { validateGithubURL, validateWebsiteURL } from "@/features/project/helpers/links"
 import {
+  HACKATHON_NAME_MAX_LENGTH,
   IMAGE_TITLE_MAX_LENGTH,
   PROJECT_MAX_BLOCKS,
   PROJECT_MAX_COLLABORATORS,
@@ -36,6 +37,12 @@ export const editProjectSchema = z.object({
   github: optionalLink(validateGithubURL),
   website: optionalLink(validateWebsiteURL),
   coverImage: z.string("Add a cover image").pipe(objectIDSchema),
+  // The hackathon's name, e.g. "UOACS x DEV Hackathon 2026". Empty saves as no hackathon.
+  hackathon: z
+    .string()
+    .trim()
+    .max(HACKATHON_NAME_MAX_LENGTH)
+    .transform((name) => name || null),
   pageContent: z
     .array(z.discriminatedUnion("blockType", [textBlockSchema, imageGridBlockSchema]))
     .min(1, "Add at least one section")

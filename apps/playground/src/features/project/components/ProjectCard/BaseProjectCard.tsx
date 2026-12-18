@@ -1,4 +1,5 @@
 import { UserIcon } from "@heroicons/react/24/outline"
+import { LightBulbIcon } from "@heroicons/react/24/solid"
 import { IntentPrefetchLink, LazyImage } from "@uoacs/ui"
 import { cn } from "@uoacs/ui/utils"
 import AwardIcon from "@/features/project/components/AwardIcon/AwardIcon"
@@ -15,7 +16,7 @@ export const BaseProjectCard = ({
   isOwner,
   className,
 }: ProjectCardVariantProps) => {
-  const { id, name, author, coverImage, likeCount, awardType } = project
+  const { id, name, author, coverImage, likeCount, awardType, hackathon } = project
   const image = typeof coverImage === "object" ? coverImage : undefined
   const authorName = typeof author === "object" ? author.username : UNKNOWN_AUTHOR_NAME
   const {
@@ -65,6 +66,9 @@ export const BaseProjectCard = ({
         </div>
 
         <div className={statsGroup()}>
+          {hackathon && (
+            <LightBulbIcon aria-hidden="true" className={cn(awardIcon(), "h-4.5 w-4.5")} />
+          )}
           {awardType && <AwardIcon className={cn(awardIcon(), "h-4.5 w-4.5")} />}
           <LikeButton
             className={likesGroup()}

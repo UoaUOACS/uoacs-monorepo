@@ -68,6 +68,23 @@ export const UnknownAuthor: Story = {
   args: { project: { ...project, author: "68e380871023ec09c1a45eb1" } },
 }
 
+export const WithHackathon: Story = {
+  args: { project: { ...project, hackathon: "UOACS x DEV Hackathon 2026" } },
+}
+
+/**
+ * A long name truncates so it cannot push the like button off narrow screens
+ */
+export const WithLongHackathon: Story = {
+  name: "With long hackathon (truncates)",
+  args: {
+    project: {
+      ...project,
+      hackathon: "UOACS x DEV Hackathon 2026 – Sustainability Track",
+    },
+  },
+}
+
 export const Loading: Story = {
   render: () => <ProjectHeaderSkeleton />,
 }
