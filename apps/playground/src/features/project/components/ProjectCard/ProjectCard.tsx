@@ -1,6 +1,6 @@
 import { getCurrentMember } from "@/features/member/member.queries"
+import { isCurrentUserProjectAuthor } from "@/features/project/actions/checkProjectAuthor"
 import { getRelationID } from "@/lib/payload/getRelationID"
-import { isProjectAuthor } from "../../project.queries"
 import { BaseProjectCard } from "./BaseProjectCard"
 import { ProfileProjectCard } from "./ProfileProjectCard"
 import type { ProjectCardVariantProps } from "./ProjectCard.types"
@@ -11,17 +11,25 @@ type ProjectCardProps = ProjectCardVariants & Omit<ProjectCardVariantProps, "isO
 // The session only decides the owner's menu, so hide it on failure
 const isCurrentMemberAuthor = (
   project: Pick<ProjectCardVariantProps["project"], "id" | "author" | "anonymous">,
-) =>
-  getCurrentMember()
-    .then(async (current) => {
-      if (current.status !== "authenticated") return false
-      if (project.author) return current.member.id === getRelationID(project.author)
-      return project.anonymous ? isProjectAuthor(project.id, current.member.id) : false
+) => {
+  if (!project.author && project.anonymous) {
+    return isCurrentUserProjectAuthor(project.id).catch((error) => {
+      console.error("[ProjectCard] Failed to verify anonymous project author", { error })
+      return false
     })
+  }
+
+  return getCurrentMember()
+    .then((current) =>
+      current.status === "authenticated" && project.author
+        ? current.member.id === getRelationID(project.author)
+        : false,
+    )
     .catch((error) => {
       console.error("[ProjectCard] Failed to load the session's member", { error })
       return false
     })
+}
 
 export const ProjectCard = ({ variant, ...props }: ProjectCardProps) => {
   // Not awaited, so the card renders under cached fetches and the menu streams in.
