@@ -36,8 +36,12 @@ export const ProjectEditorToolbar = withForm({
     error: undefined as string | undefined,
     mode: "edit" as EditorMode,
     onModeChange: (_mode: EditorMode) => {},
+    /**
+     * Called before Discard Changes leaves the page
+     */
+    onDiscard: undefined as (() => void) | undefined,
   },
-  render: function Render({ form, projectID, isPublished, error, mode, onModeChange }) {
+  render: function Render({ form, projectID, isPublished, error, mode, onModeChange, onDiscard }) {
     const router = useRouter()
     const [deleteOpen, setDeleteOpen] = useState(false)
 
@@ -96,11 +100,12 @@ export const ProjectEditorToolbar = withForm({
             className="max-sm:px-2"
             // Client navigation, so the unsaved changes warning does not show
             // A draft has no public page, so it goes back to the profile like a new project
-            onClick={() =>
+            onClick={() => {
+              onDiscard?.()
               router.push(
                 projectID && isPublished ? Routes.PROJECTS.ID(projectID) : Routes.PROFILE.ROOT,
               )
-            }
+            }}
             theme="ghost"
           >
             {/* One span, as the button spaces out its children */}

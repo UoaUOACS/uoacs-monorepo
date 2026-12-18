@@ -83,34 +83,33 @@ const firstBlockWithError = (fieldErrors: Record<string, string>, blocks: BlockV
 
 /**
  * The project editor. Next.js keeps a page mounted but hidden after you leave it, and shows it
- * again on return. So the create page starts a fresh editor once a save has taken you away, or it
- * would show the project just saved, and its next save would update that project.
+ * again on return. So the editor starts fresh once you leave it by discarding, or it would show the
+ * discarded changes. The create page also starts fresh after a save, or it would show the project
+ * just saved, and its next save would update that project.
  */
 export const ProjectEditor = (props: ProjectEditorProps) => {
   const [editorKey, setEditorKey] = useState(0)
-  const saved = useRef(false)
+  const resetOnHide = useRef(false)
   // A layout effect's cleanup runs as Next.js hides the page, so the reset is never seen
   useLayoutEffect(
     () => () => {
-      if (!saved.current) return
-      saved.current = false
+      if (!resetOnHide.current) return
+      resetOnHide.current = false
       setEditorKey((key) => key + 1)
     },
     [],
   )
+  const reset = () => {
+    resetOnHide.current = true
+  }
 
   return (
     <ProjectEditorForm
       {...props}
       key={editorKey}
+      onDiscard={reset}
       // The edit page keeps its state, as it holds the project as saved
-      onSaved={
-        props.projectID
-          ? undefined
-          : () => {
-              saved.current = true
-            }
-      }
+      onSaved={props.projectID ? undefined : reset}
     />
   )
 }
@@ -122,8 +121,13 @@ const ProjectEditorForm = ({
   coverImageURL,
   media: initialMedia = {},
   author,
+  onDiscard,
   onSaved,
 }: ProjectEditorProps & {
+  /**
+   * Called when the changes are discarded, before leaving the page
+   */
+  onDiscard?: () => void
   /**
    * Called after a successful save, before leaving the page
    */
@@ -261,6 +265,7 @@ const ProjectEditorForm = ({
           form={form}
           isPublished={isPublished}
           mode={mode}
+          onDiscard={onDiscard}
           onModeChange={changeMode}
           projectID={projectID}
         />

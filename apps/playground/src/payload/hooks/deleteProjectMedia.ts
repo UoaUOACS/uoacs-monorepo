@@ -1,4 +1,9 @@
-import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, PayloadRequest } from "payload"
+import type {
+  CollectionAfterChangeHook,
+  CollectionAfterDeleteHook,
+  CollectionBeforeDeleteHook,
+  PayloadRequest,
+} from "payload"
 import { getRelationID } from "@/lib/payload/getRelationID"
 import { Slugs } from "@/lib/payload/slugs"
 import type { Project } from "../payload-types"
@@ -6,7 +11,7 @@ import type { Project } from "../payload-types"
 const getMediaIDs = (project: Pick<Project, "coverImage" | "pageContent">): string[] => [
   // A draft may have no cover yet
   ...(project.coverImage ? [getRelationID(project.coverImage)] : []),
-  ...project.pageContent.flatMap((block) =>
+  ...(project.pageContent ?? []).flatMap((block) =>
     block.blockType === Slugs.Blocks.IMAGE_GRID ? block.images.map(getRelationID) : [],
   ),
 ]
@@ -47,11 +52,32 @@ const deleteUnusedMedia = async (
   }
 }
 
+// Where `collectProjectMedia` leaves a project's images for `deleteProjectMedia`
+const mediaContextKey = (projectID: string) => `projectMedia:${projectID}`
+
+/**
+ * Notes the images of a project's latest save before it is deleted. Payload deletes a project's
+ * saves before `afterDelete`, which only gets the main record: for a draft, its first save.
+ */
+export const collectProjectMedia: CollectionBeforeDeleteHook = async ({ id, req }) => {
+  const latest = await req.payload.findByID({
+    collection: Slugs.Collections.PROJECT,
+    id,
+    draft: true,
+    select: { coverImage: true, pageContent: true },
+    depth: 0,
+    disableErrors: true,
+    req,
+  })
+  if (latest) req.context[mediaContextKey(String(id))] = getMediaIDs(latest)
+}
+
 /**
  * Deletes a deleted project's images, except any that another project still uses
  */
 export const deleteProjectMedia: CollectionAfterDeleteHook<Project> = async ({ doc, req }) => {
-  await deleteUnusedMedia([...new Set(getMediaIDs(doc))], req, doc.id)
+  const latest = (req.context[mediaContextKey(doc.id)] as string[] | undefined) ?? []
+  await deleteUnusedMedia([...new Set([...getMediaIDs(doc), ...latest])], req, doc.id)
 }
 
 /**

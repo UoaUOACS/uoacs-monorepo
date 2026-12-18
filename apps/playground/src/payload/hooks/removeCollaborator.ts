@@ -9,16 +9,25 @@ import { Slugs } from "@/lib/payload/slugs"
  * from being saved. Runs in the request's transaction, so a failed update stops the delete.
  */
 export const removeCollaborator: CollectionBeforeDeleteHook = async ({ id, req }) => {
-  const { docs: projects } = await req.payload.find({
+  const query = {
     collection: Slugs.Collections.PROJECT,
     where: { collaborators: { contains: id } },
-    select: { collaborators: true },
+    select: { collaborators: true, _status: true },
     depth: 0,
     pagination: false,
     req,
-  })
+  } as const
+  // A draft's later saves are kept apart from its main record, so search each project's latest save
+  const { docs: latest } = await req.payload.find({ ...query, draft: true })
+  const projects = new Map(latest.map((project) => [project.id, project]))
+  // Projects from before drafts have no saved versions, so add published main records too. A
+  // draft's main record is its first save, which may list collaborators it no longer has.
+  const { docs: records } = await req.payload.find(query)
+  for (const project of records) {
+    if (project._status !== "draft" && !projects.has(project.id)) projects.set(project.id, project)
+  }
 
-  for (const project of projects) {
+  for (const project of projects.values()) {
     await req.payload.update({
       collection: Slugs.Collections.PROJECT,
       id: project.id,
@@ -27,6 +36,8 @@ export const removeCollaborator: CollectionBeforeDeleteHook = async ({ id, req }
           .map(getRelationID)
           .filter((collaborator) => collaborator !== id),
       },
+      // Saved as a draft, so Payload skips the checks that an unfinished draft would fail
+      draft: project._status === "draft",
       depth: 0,
       req,
     })
