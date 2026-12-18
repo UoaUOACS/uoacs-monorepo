@@ -62,6 +62,11 @@ export const PROJECT_TITLE_MAX_LENGTH = 40
 export const PROJECT_SUMMARY_MAX_LENGTH = 200
 
 /**
+ * Most characters in a hackathon's name
+ */
+export const HACKATHON_NAME_MAX_LENGTH = 40
+
+/**
  * Most blocks a project page can have.
  */
 export const PROJECT_MAX_BLOCKS = 50

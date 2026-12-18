@@ -59,6 +59,24 @@ export const WithAward: Story = {
   },
 }
 
+export const WithHackathon: Story = {
+  name: "With hackathon",
+  args: {
+    project: { ...mockProject, hackathon: "UOACS x DEV Hackathon 2026" },
+  },
+}
+
+export const WithHackathonAndAward: Story = {
+  name: "With hackathon and award",
+  args: {
+    project: {
+      ...mockProject,
+      hackathon: "UOACS x DEV Hackathon 2026",
+      awardType: "Best Design",
+    },
+  },
+}
+
 export const Owner: Story = {
   name: "Owner (actions menu on hover)",
   beforeEach: signInAsAuthor,
@@ -132,6 +150,31 @@ export const ProfileWithAward: Story = {
   parameters: { layout: "padded" },
   decorators: profileDecorators,
   args: { variant: "profile", project: mockProfileProject },
+}
+
+export const ProfileWithHackathon: Story = {
+  name: "Profile with hackathon",
+  parameters: { layout: "padded" },
+  decorators: profileDecorators,
+  args: {
+    variant: "profile",
+    project: {
+      ...mockProfileProject,
+      hackathon: "UOACS x DEV Hackathon 2026",
+      awardType: undefined,
+      awardEvent: undefined,
+    },
+  },
+}
+
+export const ProfileWithAwardAndHackathon: Story = {
+  name: "Profile with award and hackathon",
+  parameters: { layout: "padded" },
+  decorators: profileDecorators,
+  args: {
+    variant: "profile",
+    project: { ...mockProfileProject, hackathon: "UOACS x DEV Hackathon 2026" },
+  },
 }
 
 export const ProfileNoImage: Story = {
