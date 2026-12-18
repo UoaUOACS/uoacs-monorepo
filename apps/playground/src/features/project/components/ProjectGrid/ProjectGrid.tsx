@@ -20,7 +20,7 @@ export const ProjectGrid = ({ projects, likedIDs }: ProjectGridProps) => {
   if (projects.length === 0) {
     return (
       <EmptyState
-        description="Projects will show up here once they've been added to this tab."
+        description="Projects will show up here once they've been added."
         title="No projects yet"
       />
     )
