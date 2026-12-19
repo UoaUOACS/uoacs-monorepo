@@ -32,6 +32,8 @@ const deleteUnusedMedia = async (
     collection: Slugs.Collections.PROJECT,
     where: { or: [{ coverImage: { in: ids } }, { "pageContent.images": { in: ids } }] },
     select: { coverImage: true, pageContent: true },
+    // Each project's latest save, as a draft save leaves its main record as first saved
+    draft: true,
     depth: 0,
     pagination: false,
     req,
