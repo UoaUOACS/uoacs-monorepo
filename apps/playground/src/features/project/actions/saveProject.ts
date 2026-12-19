@@ -82,7 +82,9 @@ export async function saveProject(input: unknown): Promise<SaveProjectResult> {
         data: { ...data, author: memberID },
         depth: 0,
         overrideAccess: true,
+        context: { preserveAuthor: true },
       })
+      updateTag(CacheTags.PROJECTS.ROOT)
       updateTag(CacheTags.PROJECTS.AUTHOR(memberID))
       return { ok: true, id: created.id }
     }
@@ -93,8 +95,9 @@ export async function saveProject(input: unknown): Promise<SaveProjectResult> {
       select: { author: true },
       depth: 0,
       disableErrors: true,
+      context: { preserveAuthor: true },
     })
-    if (!existing || getRelationID(existing.author) !== memberID) {
+    if (!existing?.author || getRelationID(existing.author) !== memberID) {
       return { ok: false, error: "not-found" }
     }
 
@@ -104,8 +107,10 @@ export async function saveProject(input: unknown): Promise<SaveProjectResult> {
       data,
       depth: 0,
       overrideAccess: true,
+      context: { preserveAuthor: true },
     })
     await saveImageTitles(payload, memberID, imageTitles)
+    updateTag(CacheTags.PROJECTS.ROOT)
     updateTag(CacheTags.PROJECTS.ID(id))
     updateTag(CacheTags.PROJECTS.AUTHOR(memberID))
     return { ok: true, id }

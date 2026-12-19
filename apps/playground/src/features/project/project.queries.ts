@@ -73,7 +73,10 @@ export const searchProjects = async ({ q, sort, page }: SearchState) => {
   })
 }
 
-export const getProjectByID = async (id: string) => {
+export const getProjectByID = async (
+  id: string,
+  { preserveAuthor = false }: { preserveAuthor?: boolean } = {},
+) => {
   if (!objectIDSchema.safeParse(id).success) return null
 
   const payload = await getPayloadClient()
@@ -83,6 +86,7 @@ export const getProjectByID = async (id: string) => {
     // 2 so the author's profile picture is populated too
     depth: 2,
     disableErrors: true,
+    ...(preserveAuthor ? { context: { preserveAuthor: true } } : {}),
     populate: {
       [Slugs.Collections.MEMBER]: {
         username: true,
@@ -106,23 +110,31 @@ export const getProjectByIDCached = async (id: string) => {
   const project = await getProjectByID(id)
   if (!project) return null
   // Collaborators show with their names and pictures thus refresh when any of them change
-  cacheTag(
-    ...[project.author, ...(project.collaborators ?? [])].map((member) =>
-      CacheTags.MEMBERS.ID(getRelationID(member)),
-    ),
-  )
+  const memberTags = [project.author, ...(project.collaborators ?? [])]
+    .filter((member): member is NonNullable<typeof member> => Boolean(member))
+    .map((member) => CacheTags.MEMBERS.ID(getRelationID(member)))
+
+  if (memberTags.length > 0) {
+    cacheTag(...memberTags)
+  }
   return project
 }
 
-export const getProjectsByAuthor = async (memberID: string) => {
+export const getProjectsByAuthor = async (
+  memberID: string,
+  { includeAnonymous = false }: { includeAnonymous?: boolean } = {},
+) => {
   const payload = await getPayloadClient()
   const { docs } = await payload.find({
     collection: Slugs.Collections.PROJECT,
-    where: { author: { equals: memberID } },
+    where: includeAnonymous
+      ? { author: { equals: memberID } }
+      : { author: { equals: memberID }, anonymous: { not_equals: true } },
     sort: "-createdAt",
     pagination: false,
     // 2 so the collaborators' profile pictures are populated too
     depth: 2,
+    ...(includeAnonymous ? { context: { preserveAuthor: true } } : {}),
     ...projectCardQuery,
     populate: {
       [Slugs.Collections.MEMBER]: {
@@ -158,6 +170,17 @@ export const getProjectsByAuthorCached = async (memberID: string) => {
   return projects
 }
 
+export const isProjectAuthor = async (projectID: string, memberID: string): Promise<boolean> => {
+  const payload = await getPayloadClient()
+  const { totalDocs } = await payload.count({
+    collection: Slugs.Collections.PROJECT,
+    where: {
+      and: [{ id: { equals: projectID } }, { author: { equals: memberID } }],
+    },
+  })
+  return totalDocs > 0
+}
+
 /** `not-found` also covers another member's project, so its ID stays hidden. */
 export type EditableProjectResult =
   | { status: "found"; project: Project; member: Member }
@@ -181,6 +204,7 @@ export const getEditableProject = async (id: string): Promise<EditableProjectRes
     // 2 so the collaborators' profile pictures are populated too
     depth: 2,
     disableErrors: true,
+    context: { preserveAuthor: true },
     // The editor shows each collaborator's name and picture
     populate: {
       [Slugs.Collections.MEMBER]: {
@@ -191,7 +215,7 @@ export const getEditableProject = async (id: string): Promise<EditableProjectRes
       },
     },
   })
-  if (!project || getRelationID(project.author) !== current.member.id) {
+  if (!project?.author || getRelationID(project.author) !== current.member.id) {
     return { status: "not-found" }
   }
 

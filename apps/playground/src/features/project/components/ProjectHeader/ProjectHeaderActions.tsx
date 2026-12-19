@@ -8,6 +8,7 @@ import { getLikedProjectIDs } from "@/features/project/like.queries"
 import { getRelationID } from "@/lib/payload/getRelationID"
 import { Routes } from "@/lib/routes"
 import type { Project } from "@/payload/payload-types"
+import { isProjectAuthor } from "../../project.queries"
 
 // Liked state and the edit link are extras, so show the page without them rather than fail it
 const logSessionError = (err: unknown) => {
@@ -21,7 +22,7 @@ const logSessionError = (err: unknown) => {
 export const ProjectHeaderActions = async ({
   project,
 }: {
-  project: Pick<Project, "id" | "author" | "likeCount">
+  project: Pick<Project, "id" | "author" | "likeCount" | "anonymous" | "unfinished">
 }) => {
   const member = await getCurrentMember().catch((err) => {
     logSessionError(err)
@@ -32,10 +33,15 @@ export const ProjectHeaderActions = async ({
     return []
   })
   const isAuthor =
-    member.status === "authenticated" && member.member.id === getRelationID(project.author)
+    member.status === "authenticated" &&
+    (project.author
+      ? member.member.id === getRelationID(project.author)
+      : Boolean(project.anonymous) && (await isProjectAuthor(project.id, member.member.id)))
+  const isUnfinished = Boolean(project.unfinished)
 
   return (
     <div className="flex items-center justify-between gap-4 md:flex-row md:justify-end">
+      {isUnfinished && <span>Unfinished</span>}
       <LikeButton
         className="flex items-center gap-1"
         countClassName="text-gray-500 text-sm font-medium"

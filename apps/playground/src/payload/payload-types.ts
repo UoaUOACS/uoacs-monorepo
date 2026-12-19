@@ -183,6 +183,8 @@ export interface Project {
   author: string | Member;
   collaborators?: (string | Member)[] | null;
   github?: string | null;
+  anonymous?: boolean | null;
+  unfinished?: boolean | null;
   website?: string | null;
   coverImage: string | ProjectMedia;
   /**
@@ -571,6 +573,8 @@ export interface ProjectSelect<T extends boolean = true> {
   author?: T;
   collaborators?: T;
   github?: T;
+  anonymous?: T;
+  unfinished?: T;
   website?: T;
   coverImage?: T;
   likeCount?: T;

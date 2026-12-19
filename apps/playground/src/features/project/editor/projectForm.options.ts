@@ -50,6 +50,8 @@ export type EditProjectValues = {
    * Image grid titles by Media ID, saved as each image's alt text
    */
   imageTitles: Record<string, string>
+  anonymous: boolean
+  unfinished: boolean
 }
 
 const defaultValues: EditProjectValues = {
@@ -62,6 +64,8 @@ const defaultValues: EditProjectValues = {
   pageContent: [],
   collaborators: [],
   imageTitles: {},
+  anonymous: false,
+  unfinished: false,
 }
 
 export const projectFormOptions = formOptions({ defaultValues })
@@ -118,6 +122,8 @@ export const toFormValues = (project: Project): EditProjectValues => ({
   imageTitles: Object.fromEntries(
     Object.values(toMediaLookup(project)).map((image) => [image.id, image.alt]),
   ),
+  anonymous: project.anonymous ?? false,
+  unfinished: project.unfinished ?? false,
 })
 
 /**

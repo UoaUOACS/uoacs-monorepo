@@ -77,6 +77,20 @@ export const ProjectHeaderEditor = withForm({
             />
           )}
         </form.AppField>
+        <form.AppField name="anonymous">
+          {(field) => (
+            <field.SwitchField description="Hide your name from this project" label="Anonymous" />
+          )}
+        </form.AppField>
+        <form.AppField name="unfinished">
+          {(field) => (
+            <field.SwitchField
+              description="Mark this project as still in development"
+              label="Unfinished"
+            />
+          )}
+        </form.AppField>
+
         <CollaboratorsEditor form={form} />
       </div>
     </div>

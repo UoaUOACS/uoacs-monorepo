@@ -21,6 +21,8 @@ const ProjectContent = async ({ params }: Pick<PageProps<"/projects/[id]">, "par
   const project = await getProjectByIDCached(id)
   if (!project) notFound()
 
+  const visibleCollaborators = project.anonymous ? [] : (project.collaborators ?? [])
+
   return (
     <article className={base()}>
       <ProjectHeader
@@ -39,7 +41,7 @@ const ProjectContent = async ({ params }: Pick<PageProps<"/projects/[id]">, "par
           ))}
         </div>
       </div>
-      <ProjectCollaborators collaborators={toMemberSummaries(project.collaborators)} />
+      <ProjectCollaborators collaborators={toMemberSummaries(visibleCollaborators)} />
     </article>
   )
 }

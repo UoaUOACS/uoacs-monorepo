@@ -18,7 +18,9 @@ export interface ProjectHeaderProps {
   /**
    * A project with its author and the author's profile picture populated
    */
-  project: Pick<Project, "name" | "summary" | "hackathon"> & { author: string | ProjectAuthor }
+  project: Pick<Project, "name" | "summary" | "hackathon" | "anonymous"> & {
+    author: string | ProjectAuthor
+  }
   /**
    * The like button and the author's edit link
    */
@@ -33,15 +35,24 @@ export interface ProjectHeaderProps {
  * The top of a project page: the author, the project's name and summary, and actions.
  */
 export const ProjectHeader = ({ project, actions, removeAuthorLink }: ProjectHeaderProps) => {
-  const { name, summary, author, hackathon } = project
-  // An unpopulated author is just an ID, e.g. when the member has since been deleted
-  const authorName =
-    typeof author === "object" ? `${author.firstName} ${author.lastName}` : UNKNOWN_AUTHOR_NAME
-  const profilePicture = typeof author === "object" ? author.profilePicture : undefined
-  const profilePictureURL = typeof profilePicture === "object" ? profilePicture?.url : undefined
+  const { name, summary, author, anonymous, hackathon } = project
+  // An unpopulated author is just an ID (e.g. deleted member), or null when anonymous
+  const populatedAuthor =
+    !anonymous && author !== null && typeof author === "object" ? author : null
+
+  const authorName = anonymous
+    ? "Anonymous"
+    : populatedAuthor
+      ? `${populatedAuthor.firstName} ${populatedAuthor.lastName}`
+      : UNKNOWN_AUTHOR_NAME
+
+  const profilePicture = populatedAuthor?.profilePicture
+  const profilePictureURL =
+    profilePicture !== null && typeof profilePicture === "object" ? profilePicture.url : undefined
+
   const authorHref =
-    typeof author === "object" && !removeAuthorLink
-      ? Routes.PROFILE.USERNAME(author.username)
+    populatedAuthor && !removeAuthorLink
+      ? Routes.PROFILE.USERNAME(populatedAuthor.username)
       : undefined
 
   return (
