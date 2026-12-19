@@ -13,7 +13,11 @@ import { Slugs } from "@/lib/payload/slugs"
 import { ImageGrid } from "../blocks/ImageGrid"
 import { Text } from "../blocks/Text"
 import { makeDeleteLikesHook } from "../hooks/deleteLikes"
-import { deleteProjectMedia, deleteRemovedProjectMedia } from "../hooks/deleteProjectMedia"
+import {
+  collectProjectMedia,
+  deleteProjectMedia,
+  deleteRemovedProjectMedia,
+} from "../hooks/deleteProjectMedia"
 import { makeRevalidateHooks } from "../hooks/revalidate"
 import type { Project as ProjectDoc } from "../payload-types"
 import { authorsProjectMedia } from "./ProjectMedia"
@@ -30,11 +34,14 @@ const validateWebsite: TextFieldSingleValidation = (value) => !value || validate
 
 export const Project: CollectionConfig = {
   slug: Slugs.Collections.PROJECT,
+  versions: { drafts: true },
   admin: {
     useAsTitle: "name",
   },
   access: {
-    read: () => true,
+    // The app reads through the Local API, which skips this. Over the REST and GraphQL APIs, only
+    // admins see drafts.
+    read: ({ req }) => (req.user ? true : { _status: { equals: "published" } }),
   },
   fields: [
     {
@@ -136,7 +143,7 @@ export const Project: CollectionConfig = {
   ],
   hooks: {
     afterChange: [afterChange, deleteRemovedProjectMedia],
-    beforeDelete: [makeDeleteLikesHook("project")],
+    beforeDelete: [makeDeleteLikesHook("project"), collectProjectMedia],
     afterDelete: [afterDelete, deleteProjectMedia],
   },
 }

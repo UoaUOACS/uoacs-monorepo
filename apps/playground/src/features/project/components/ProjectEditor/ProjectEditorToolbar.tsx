@@ -15,8 +15,9 @@ const group = "flex items-center gap-x-1 sm:gap-x-4"
 export type EditorMode = "edit" | "reorder" | "preview"
 
 /**
- * Sticky actions above the editor: the editor mode, discard,
- * save, the save error, and a menu with delete
+ * Sticky actions above the editor: the editor mode, discard, save, the save error, and a menu
+ * with delete. A new project or a draft can be saved as a draft or submitted; a published one is
+ * updated.
  */
 export const ProjectEditorToolbar = withForm({
   ...projectFormOptions,
@@ -26,13 +27,21 @@ export const ProjectEditorToolbar = withForm({
      */
     projectID: undefined as string | undefined,
     /**
+     * Whether the saved project is published
+     */
+    isPublished: false as boolean,
+    /**
      * The last failed save's summary, until the next save
      */
     error: undefined as string | undefined,
     mode: "edit" as EditorMode,
     onModeChange: (_mode: EditorMode) => {},
+    /**
+     * Called before Discard Changes leaves the page
+     */
+    onDiscard: undefined as (() => void) | undefined,
   },
-  render: function Render({ form, projectID, error, mode, onModeChange }) {
+  render: function Render({ form, projectID, isPublished, error, mode, onModeChange, onDiscard }) {
     const router = useRouter()
     const [deleteOpen, setDeleteOpen] = useState(false)
 
@@ -90,9 +99,13 @@ export const ProjectEditorToolbar = withForm({
           <Button
             className="max-sm:px-2"
             // Client navigation, so the unsaved changes warning does not show
-            onClick={() =>
-              router.push(projectID ? Routes.PROJECTS.ID(projectID) : Routes.PROFILE.ROOT)
-            }
+            // A draft has no public page, so it goes back to the profile like a new project
+            onClick={() => {
+              onDiscard?.()
+              router.push(
+                projectID && isPublished ? Routes.PROJECTS.ID(projectID) : Routes.PROFILE.ROOT,
+              )
+            }}
             theme="ghost"
           >
             {/* One span, as the button spaces out its children */}
@@ -100,12 +113,29 @@ export const ProjectEditorToolbar = withForm({
               Discard<span className="max-sm:hidden"> Changes</span>
             </span>
           </Button>
-          <form.SubmitButton theme="dark">
-            <span>
-              {projectID ? "Update" : "Create"}
-              <span className="max-sm:hidden"> Project</span>
-            </span>
-          </form.SubmitButton>
+          {/* The editor reads each button's value to tell a draft save from a publish */}
+          {isPublished ? (
+            <form.SubmitButton theme="dark" value="publish">
+              <span>
+                Update<span className="max-sm:hidden"> Project</span>
+              </span>
+            </form.SubmitButton>
+          ) : (
+            <>
+              {/* First, so Enter saves a draft rather than publishing. Skips the browser's check of
+                  required fields, as a draft needs only a title, which the server checks. */}
+              <form.SubmitButton className="max-sm:px-2" formNoValidate theme="light" value="draft">
+                <span>
+                  Save<span className="max-sm:hidden"> Draft</span>
+                </span>
+              </form.SubmitButton>
+              <form.SubmitButton theme="dark" value="publish">
+                <span>
+                  Submit<span className="max-sm:hidden"> Project</span>
+                </span>
+              </form.SubmitButton>
+            </>
+          )}
           {projectID && (
             <>
               <Dropdown
