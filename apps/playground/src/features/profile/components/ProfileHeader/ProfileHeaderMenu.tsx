@@ -1,32 +1,29 @@
 "use client"
 
-import { EllipsisHorizontalIcon } from "@heroicons/react/24/outline"
-import { Dropdown, type DropdownProps } from "@uoacs/ui"
+import { EllipsisHorizontalIcon, PlusIcon } from "@heroicons/react/24/outline"
+import { Dropdown, type DropdownOption } from "@uoacs/ui"
+import { Routes } from "@/lib/routes"
 
-// TODO: The menu's real actions are not decided yet, so a placeholder stands in for them
-const MENU_OPTIONS: DropdownProps["options"] = [
+const MENU_OPTIONS: DropdownOption[] = [
   {
-    label: "Placeholder",
-    theme: "dark",
+    href: Routes.PROJECTS.CREATE,
+    icon: <PlusIcon aria-hidden="true" className="size-4" />,
+    label: "Create new project",
   },
 ]
 
 /**
- * The profile owner's circular "..." menu, to the right of the edit button. The menu's actions are
- * not decided yet, so it currently only shows a placeholder option.
+ * The profile owner's circular "..." menu, to the right of the edit button.
  */
 export const ProfileHeaderMenu = () => (
   <Dropdown
-    label={
-      <>
-        <EllipsisHorizontalIcon aria-hidden="true" className="size-6" />
-        <span className="sr-only">Profile options</span>
-      </>
-    }
+    aria-label="Profile options"
+    indicator={false}
+    label={<EllipsisHorizontalIcon aria-hidden="true" className="size-6" />}
     options={MENU_OPTIONS}
     shape="pill"
     size="icon"
+    surface="floating"
     theme="dark"
-    trigger={{ triggerIcon: false }}
   />
 )

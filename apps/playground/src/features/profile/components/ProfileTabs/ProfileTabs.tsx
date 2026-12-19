@@ -1,7 +1,7 @@
 "use client"
 
 import { getTabPanelProps, Tabs } from "@uoacs/ui"
-import { Activity, type ReactNode, Suspense, use, useId, useState } from "react"
+import { Activity, type ReactNode, useEffect, useId, useState } from "react"
 import { type ProfileTabsVariants, profileTabsVariants } from "./ProfileTabs.variants"
 
 export type ProfileTab = {
@@ -19,9 +19,14 @@ export type ProfileTab = {
 interface ProfileTabsProps {
   tabs: ProfileTab[]
   /**
-   * More tabs, appended after `tabs` once they resolve. The base tabs render while they are
-   * pending, so slow tabs do not hold the rest back, e.g. the owner's Drafts tab waiting on
-   * the session.
+   * More tabs, appended after `tabs` once the promise resolves, in the same view. The base
+   * tabs render while it is pending, so slow tabs do not hold the rest back, e.g. the owner's
+   * Drafts tab waiting on the session.
+   *
+   * The promise must be stable across renders — e.g. created in a server component and
+   * passed down. Replacing it (or removing the prop) clears the streamed tabs until the
+   * replacement resolves, so a promise made during a client render would reset the tabs
+   * and restart the wait on every render.
    */
   moreTabs?: Promise<ProfileTab[]>
   defaultTabId?: string
@@ -37,43 +42,36 @@ export const ProfileTabs = ({
   defaultTabId,
   orientation = "horizontal",
 }: ProfileTabsProps) => {
-  const view = <ProfileTabsView defaultTabId={defaultTabId} orientation={orientation} tabs={tabs} />
-
-  return moreTabs ? (
-    // The fallback is the same view without the streamed tabs, so switching to them only
-    // appends tabs to what is already showing
-    <Suspense fallback={view}>
-      <StreamedTabs
-        defaultTabId={defaultTabId}
-        moreTabs={moreTabs}
-        orientation={orientation}
-        tabs={tabs}
-      />
-    </Suspense>
-  ) : (
-    view
-  )
-}
-
-const StreamedTabs = ({
-  tabs,
-  moreTabs,
-  ...rest
-}: ProfileTabsProps & { moreTabs: Promise<ProfileTab[]> }) => {
-  const streamed = use(moreTabs)
-  return <ProfileTabsView tabs={[...tabs, ...streamed]} {...rest} />
-}
-
-const ProfileTabsView = ({
-  tabs,
-  defaultTabId,
-  orientation = "horizontal",
-}: Omit<ProfileTabsProps, "moreTabs">) => {
   const tabsId = useId()
   const [selected, setSelected] = useState(defaultTabId ?? tabs[0]?.id)
+  // Starts empty, so the base tabs render on the server and first client render alike
+  const [streamed, setStreamed] = useState<ProfileTab[]>([])
+
+  // Appends in this same view once the promise resolves, so the selection and every panel's
+  // state survive. Any replacement or removal clears the streamed tabs first, so stale ones
+  // never outlive their promise, and a rejection degrades to no streamed tabs. The cancelled
+  // flag drops updates from a promise that was replaced before it settled.
+  useEffect(() => {
+    setStreamed([])
+    if (!moreTabs) return
+    let cancelled = false
+    moreTabs.then(
+      (resolved) => {
+        if (!cancelled) setStreamed(resolved)
+      },
+      () => {
+        if (!cancelled) setStreamed([])
+      },
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [moreTabs])
+
+  const allTabs = [...tabs, ...streamed]
   // The tabs can change between renders, e.g. the owner's Drafts tab vanishing on sign-out,
   // so ignore a selection that no longer exists
-  const selectedId = tabs.some(({ id }) => id === selected) ? selected : tabs[0]?.id
+  const selectedId = allTabs.some(({ id }) => id === selected) ? selected : allTabs[0]?.id
   const { root, list, panels } = profileTabsVariants({ orientation })
 
   return (
@@ -84,14 +82,14 @@ const ProfileTabsView = ({
         id={tabsId}
         onTabChange={setSelected}
         orientation={orientation}
-        tabs={tabs.map(({ id, label }) => ({ value: id, label }))}
+        tabs={allTabs.map(({ id, label }) => ({ value: id, label }))}
       />
       {orientation === "horizontal" && (
         <div aria-hidden="true" className="h-px bg-linear-to-r from-pink-300 to-blue-400" />
       )}
       <div className={panels()}>
         {/* Hidden panels keep their state (such as form input) but skip rendering work */}
-        {tabs.map(({ id, content }) => (
+        {allTabs.map(({ id, content }) => (
           <Activity key={id} mode={id === selectedId ? "visible" : "hidden"}>
             <section {...getTabPanelProps(tabsId, id)}>{content}</section>
           </Activity>

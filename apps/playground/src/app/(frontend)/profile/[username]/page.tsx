@@ -1,5 +1,5 @@
 import { AnimatedSuspense } from "@uoacs/ui"
-import { notFound, unstable_rethrow } from "next/navigation"
+import { notFound } from "next/navigation"
 import { getCurrentMember, getMemberByUsernameCached } from "@/features/member/member.queries"
 import { ProfileAbout } from "@/features/profile/components/ProfileAbout/ProfileAbout"
 import { ProfileProjects } from "@/features/profile/components/ProfileProjects/ProfileProjects"
@@ -11,7 +11,7 @@ const ProfileContent = async ({ params }: Pick<PageProps<"/profile/[username]">,
   const member = await getMemberByUsernameCached(username)
   if (!member) notFound()
 
-  // The Drafts tab streams in once the session has been checked, so the base tabs do not wait
+  // The Drafts tab is appended once the session has been checked, so the base tabs do not wait
   // on auth. It is empty until the drafts page exists, and only the owner is offered it at all.
   const moreTabs: Promise<ProfileTab[]> = getCurrentMember()
     .then((current) =>
@@ -20,7 +20,8 @@ const ProfileContent = async ({ params }: Pick<PageProps<"/profile/[username]">,
         : [],
     )
     .catch((error) => {
-      unstable_rethrow(error)
+      // The promise is read in a client component, where a rejection has no error boundary
+      // to land in, so every failure degrades to no streamed tabs
       console.error("[ProfilePage] Failed to load the session's member data", { error })
       return []
     })
