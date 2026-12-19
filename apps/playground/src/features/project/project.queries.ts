@@ -134,6 +134,7 @@ export const getProjectsByAuthor = async (
     pagination: false,
     // 2 so the collaborators' profile pictures are populated too
     depth: 2,
+    ...(includeAnonymous ? { context: { preserveAuthor: true } } : {}),
     ...projectCardQuery,
     populate: {
       [Slugs.Collections.MEMBER]: {
