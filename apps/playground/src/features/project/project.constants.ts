@@ -1,4 +1,4 @@
-import type { Where } from "payload"
+import type { Sort, Where } from "payload"
 import { ProjectSort, ProjectTab } from "./types/enums"
 
 /**
@@ -11,12 +11,15 @@ export const PROJECTS_PER_PAGE = 9
  */
 export const UNKNOWN_AUTHOR_NAME = "Unknown author"
 
-export const DEFAULT_PROJECT_SORT = ProjectSort.RECENT
+export const DEFAULT_PROJECT_SORT = ProjectSort.POPULAR
 
 /**
  * Sort options in the order they appear in the sort dropdown, mapped to Payload's `sort` syntax.
+ * Popular breaks ties by newest first, so projects with the same like count keep a stable order
+ * across pages.
  */
-export const PROJECT_SORT_OPTIONS: Record<ProjectSort, { label: string; payloadSort: string }> = {
+export const PROJECT_SORT_OPTIONS: Record<ProjectSort, { label: string; payloadSort: Sort }> = {
+  [ProjectSort.POPULAR]: { label: "Popular", payloadSort: ["-likeCount", "-createdAt"] },
   [ProjectSort.RECENT]: { label: "Recent", payloadSort: "-createdAt" },
   [ProjectSort.A_TO_Z]: { label: "A-Z", payloadSort: "name" },
   [ProjectSort.Z_TO_A]: { label: "Z-A", payloadSort: "-name" },
