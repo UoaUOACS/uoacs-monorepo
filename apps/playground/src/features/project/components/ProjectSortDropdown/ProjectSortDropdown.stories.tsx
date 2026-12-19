@@ -9,7 +9,7 @@ const meta = {
     layout: "centered",
   },
   args: {
-    sort: ProjectSort.RECENT,
+    sort: ProjectSort.POPULAR,
     getSortHref: (sort: ProjectSort) => `?sort=${sort}`,
   },
   argTypes: {
@@ -28,9 +28,19 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Recent: Story = {}
+export const Popular: Story = {}
+
+export const Recent: Story = {
+  name: "Recent",
+  args: { sort: ProjectSort.RECENT },
+}
 
 export const AToZ: Story = {
   name: "A-Z",
   args: { sort: ProjectSort.A_TO_Z },
+}
+
+export const ZToA: Story = {
+  name: "Z-A",
+  args: { sort: ProjectSort.Z_TO_A },
 }

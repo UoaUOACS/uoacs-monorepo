@@ -109,23 +109,20 @@ export const ProjectEditorToolbar = withForm({
           {projectID && (
             <>
               <Dropdown
-                label={<span className="sr-only">More actions</span>}
+                aria-label="More actions"
+                className="size-8 sm:size-10"
+                indicator={false}
+                label={<EllipsisHorizontalIcon aria-hidden className="size-5 sm:size-6" />}
                 options={[
                   {
                     label: "Delete project",
                     onClick: () => setDeleteOpen(true),
-                    theme: "ghost",
-                    className: "w-full text-red-600",
+                    tone: "destructive",
                   },
                 ]}
-                popoverClassName="items-stretch gap-0 rounded-lg border border-gray-200 bg-white p-1 shadow-md"
                 shape="pill"
                 size="icon"
                 theme="ghost"
-                trigger={{
-                  triggerClassName: "size-8 sm:size-10",
-                  triggerIcon: <EllipsisHorizontalIcon aria-hidden className="size-5 sm:size-6" />,
-                }}
               />
               <DeleteProjectDialog
                 onClose={() => setDeleteOpen(false)}

@@ -1,14 +1,14 @@
 import { cn } from "@uoacs/ui/utils"
-import { useId } from "react"
+import Form from "next/form"
 import { type DiscoverState, getDiscoverHref } from "@/features/project/helpers/discover"
-import { PROJECT_TABS } from "@/features/project/project.constants"
+import { SearchBar } from "@/features/search/components/SearchBar/SearchBar"
+import { Routes } from "@/lib/routes"
 import type { Project } from "@/payload/payload-types"
 import { PaginatedProjectGrid } from "../PaginatedProjectGrid/PaginatedProjectGrid"
 import { ProjectSortDropdown } from "../ProjectSortDropdown/ProjectSortDropdown"
-import { ProjectTabs } from "../ProjectTabs/ProjectTabs"
 import { discoverProjectsVariants } from "./DiscoverProjects.variants"
 
-interface DiscoverProjectsViewProps extends DiscoverState {
+interface DiscoverProjectsViewProps extends Omit<DiscoverState, "tab"> {
   projects: Omit<Project, "pageContent">[]
   /** IDs of the projects the signed-in member has liked, streamed in after the grid */
   likedIDs?: Promise<string[]>
@@ -21,7 +21,6 @@ interface DiscoverProjectsViewProps extends DiscoverState {
  * {@link DiscoverProjects} fetches the data; this component only renders it.
  */
 export const DiscoverProjectsView = ({
-  tab,
   sort,
   page,
   projects,
@@ -29,28 +28,24 @@ export const DiscoverProjectsView = ({
   totalPages,
   className,
 }: DiscoverProjectsViewProps) => {
-  const { root, header, sort: sortClass, heading } = discoverProjectsVariants()
-  const tabLabel = PROJECT_TABS.find((option) => option.value === tab)?.label
-  const headingId = useId()
+  const { root, header } = discoverProjectsVariants()
 
   return (
-    <section aria-labelledby={headingId} className={cn(root(), className)}>
+    <section className={cn(root(), className)}>
       <div className={header()}>
-        <ProjectTabs activeTab={tab} sort={sort} />
-        <div className={sortClass()}>
+        <div className="flex w-[80%] flex-col items-center justify-center gap-4 md:w-[70%] md:flex-row md:gap-10">
+          <Form action={Routes.SEARCH} className="w-full">
+            <SearchBar name="q" />
+          </Form>
           <ProjectSortDropdown
-            getSortHref={(value) => getDiscoverHref({ tab, sort: value })}
+            getSortHref={(value) => getDiscoverHref({ sort: value })}
             sort={sort}
           />
         </div>
       </div>
 
-      <h2 className={heading()} id={headingId}>
-        {tabLabel}
-      </h2>
-
       <PaginatedProjectGrid
-        getPageHref={(target) => getDiscoverHref({ tab, sort, page: target })}
+        getPageHref={(target) => getDiscoverHref({ sort, page: target })}
         likedIDs={likedIDs}
         page={page}
         prefetchNeighbours

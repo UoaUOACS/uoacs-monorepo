@@ -182,6 +182,8 @@ export const EditProfileForm = ({ member }: EditProfileFormProps) => {
                       <form.Field name={`links[${index}].name`}>
                         {(field) => (
                           <Select
+                            aria-label="Link platform"
+                            className="min-h-11 font-sans text-sm"
                             error={getFieldError(field.state.meta.errors)}
                             onChange={(value) => field.handleChange(value as LinkName)}
                             options={LINK_OPTIONS}

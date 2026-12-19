@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { mockProject, mockProjectNoImage } from "@/features/project/mocks/Project.mock"
 import { PROJECTS_PER_PAGE } from "@/features/project/project.constants"
-import { ProjectSort, ProjectTab } from "@/features/project/types/enums"
+import { ProjectSort } from "@/features/project/types/enums"
 import type { Project } from "@/payload/payload-types"
 import { DiscoverProjectsSkeleton } from "./DiscoverProjectsSkeleton"
 import { DiscoverProjectsView } from "./DiscoverProjectsView"
@@ -20,15 +20,13 @@ const meta = {
     layout: "padded",
   },
   args: {
-    tab: ProjectTab.DISCOVER,
-    sort: ProjectSort.RECENT,
+    sort: ProjectSort.POPULAR,
     page: 1,
     totalPages: 12,
     projects: mockProjects,
   },
   argTypes: {
     sort: { control: "select", options: Object.values(ProjectSort) },
-    tab: { control: false },
     projects: { control: false },
   },
 } satisfies Meta<typeof DiscoverProjectsView>

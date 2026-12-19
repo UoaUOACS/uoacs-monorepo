@@ -33,7 +33,7 @@ import {
 } from "@/features/project/editor/projectForm.options"
 import { withForm } from "@/lib/form/useAppForm"
 import { Slugs } from "@/lib/payload/slugs"
-import { blockLabel, menuOption } from "./BlockFrame"
+import { blockLabel } from "./BlockFrame"
 
 /**
  * The DOM ID of a block's row, apart from its frame's, as the frames stay mounted while hidden
@@ -194,20 +194,19 @@ const SortableBlockRow = ({
         />
       </div>
       <Dropdown
-        fast
-        label={<span className="sr-only">{label} actions</span>}
+        aria-label={`${label} actions`}
+        className="size-8 shrink-0 text-gray-500"
+        indicator={false}
+        label={<EllipsisVerticalIcon aria-hidden className="size-5" />}
         options={[
-          ...(index === 0 ? [] : [menuOption("Move to top", () => onMove(0))]),
-          ...(index === total - 1 ? [] : [menuOption("Move to bottom", () => onMove(total - 1))]),
+          ...(index === 0 ? [] : [{ label: "Move to top", onClick: () => onMove(0) }]),
+          ...(index === total - 1
+            ? []
+            : [{ label: "Move to bottom", onClick: () => onMove(total - 1) }]),
         ]}
-        popoverClassName="items-stretch gap-0 rounded-lg border border-gray-200 bg-white p-1 shadow-md"
         shape="pill"
         size="icon"
         theme="ghost"
-        trigger={{
-          triggerClassName: "size-8 shrink-0 text-gray-500",
-          triggerIcon: <EllipsisVerticalIcon aria-hidden className="size-5" />,
-        }}
       />
     </li>
   )
