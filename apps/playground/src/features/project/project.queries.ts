@@ -73,6 +73,25 @@ export const searchProjects = async ({ q, sort, page }: SearchState) => {
   })
 }
 
+/**
+ * Every project's ID and when it last changed, for the sitemap
+ */
+export const getProjectSitemapEntriesCached = async () => {
+  "use cache"
+  cacheTag(CacheTags.PROJECTS.ROOT)
+  cacheLife("max")
+
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({
+    collection: Slugs.Collections.PROJECT,
+    sort: "-updatedAt",
+    pagination: false,
+    depth: 0,
+    select: { updatedAt: true },
+  })
+  return docs
+}
+
 export const getProjectByID = async (id: string) => {
   if (!objectIDSchema.safeParse(id).success) return null
 
