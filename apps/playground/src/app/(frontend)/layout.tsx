@@ -1,6 +1,7 @@
 import { cn } from "@uoacs/ui/utils"
 import type { Metadata } from "next"
 import localFont from "next/font/local"
+import { Suspense } from "react"
 import { Providers } from "@/features/layout/components/Providers/Providers"
 import "../globals.css"
 import { Footer } from "@/features/layout/components/Footer/Footer"
@@ -82,7 +83,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-screen flex-col overflow-x-clip">
         <Providers>
-          <ScrollToTopOnNavigate />
+          {/* It reads the pathname, which isn't known until request time on dynamic routes */}
+          <Suspense fallback={null}>
+            <ScrollToTopOnNavigate />
+          </Suspense>
           <PlaygroundNavbar />
           <div className="mx-auto flex w-full max-w-[1480px] grow flex-col px-4 pb-6 md:px-12 lg:px-20">
             <main className="flex grow flex-col items-center gap-14 py-9 md:gap-30">
