@@ -1,4 +1,5 @@
 import { AnimatedSuspense, EmptyState, Heading, Skeleton } from "@uoacs/ui"
+import type { Metadata } from "next"
 import Form from "next/form"
 import { redirect } from "next/navigation"
 import type { SearchParams } from "nuqs/server"
@@ -9,6 +10,14 @@ import { searchProjects } from "@/features/project/project.queries"
 import { SearchBar } from "@/features/search/components/SearchBar/SearchBar"
 import { getSearchHref, loadSearchState } from "@/features/search/helpers/search"
 import { Routes } from "@/lib/routes"
+
+export async function generateMetadata({ searchParams }: PageProps<"/search">): Promise<Metadata> {
+  const { q } = await loadSearchState(searchParams)
+  return {
+    title: q ? `Search results for "${q}"` : "Search projects",
+    description: "Search projects built by University of Auckland Computer Society members.",
+  }
+}
 
 const SearchResults = async ({ searchParams }: { searchParams: Promise<SearchParams> }) => {
   const state = await loadSearchState(searchParams)

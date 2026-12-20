@@ -1,4 +1,5 @@
 import { AnimatedSuspense, Skeleton } from "@uoacs/ui"
+import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { toMemberSummaries } from "@/features/member/helpers/toMemberSummaries"
@@ -13,8 +14,36 @@ import { ProjectHeaderActions } from "@/features/project/components/ProjectHeade
 import { ProjectLinks } from "@/features/project/components/ProjectLinks/ProjectLinks"
 import { projectPageVariants } from "@/features/project/components/ProjectPage/ProjectPage.variants"
 import { getProjectByIDCached } from "@/features/project/project.queries"
+import { baseOpenGraph } from "@/lib/metadata"
 
 const { base, content, blocks } = projectPageVariants()
+
+export async function generateMetadata({ params }: PageProps<"/projects/[id]">): Promise<Metadata> {
+  const { id } = await params
+  const project = await getProjectByIDCached(id)
+  if (!project) return { title: "Project not found" }
+
+  const { coverImage } = project
+  return {
+    title: project.name,
+    description: project.summary,
+    openGraph: {
+      ...baseOpenGraph,
+      type: "article",
+      images:
+        typeof coverImage === "object" && coverImage.url
+          ? [
+              {
+                url: coverImage.url,
+                alt: coverImage.alt,
+                width: coverImage.width ?? undefined,
+                height: coverImage.height ?? undefined,
+              },
+            ]
+          : undefined,
+    },
+  }
+}
 
 const ProjectContent = async ({ params }: Pick<PageProps<"/projects/[id]">, "params">) => {
   const { id } = await params

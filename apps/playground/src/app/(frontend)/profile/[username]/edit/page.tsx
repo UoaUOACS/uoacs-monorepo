@@ -1,4 +1,5 @@
 import { AnimatedSuspense, SessionUnavailable } from "@uoacs/ui"
+import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import type { ReactNode } from "react"
 import { redirectToLogin } from "@/features/auth/auth.helpers"
@@ -12,6 +13,10 @@ import {
 import { EditProfileForm } from "@/features/profile/components/EditProfileForm/EditProfileForm"
 import { ProfileTabs } from "@/features/profile/components/ProfileTabs/ProfileTabs"
 import { Routes } from "@/lib/routes"
+
+export const metadata: Metadata = {
+  title: "Edit profile",
+}
 
 const EditProfileSection = ({ label, children }: { label: string; children: ReactNode }) => (
   <div className="flex flex-col gap-4">
