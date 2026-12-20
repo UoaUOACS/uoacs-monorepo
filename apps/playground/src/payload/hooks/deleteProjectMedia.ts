@@ -17,14 +17,16 @@ const getMediaIDs = (project: Pick<Project, "coverImage" | "pageContent">): stri
 ]
 
 /**
- * Deletes the given images, except any that a project still uses
+ * Deletes the given images, except any that a project still uses, and any that the project's
+ * author did not upload. Payload skips its checks for drafts, so a draft could hold another
+ * member's image.
  *
  * Runs in the request's transaction, so an image that cannot be deleted stops the write.
  */
 const deleteUnusedMedia = async (
   ids: string[],
   req: PayloadRequest,
-  projectID: string,
+  project: Pick<Project, "id" | "author">,
 ): Promise<void> => {
   if (ids.length === 0) return
 
@@ -44,13 +46,13 @@ const deleteUnusedMedia = async (
 
   const { errors } = await req.payload.delete({
     collection: Slugs.Collections.PROJECT_MEDIA,
-    where: { id: { in: unused } },
+    where: { id: { in: unused }, uploadedBy: { equals: getRelationID(project.author) } },
     depth: 0,
     req,
   })
 
   if (errors.length > 0) {
-    throw new Error(`Failed to delete ${errors.length} image(s) of project ${projectID}`)
+    throw new Error(`Failed to delete ${errors.length} image(s) of project ${project.id}`)
   }
 }
 
@@ -79,7 +81,7 @@ export const collectProjectMedia: CollectionBeforeDeleteHook = async ({ id, req 
  */
 export const deleteProjectMedia: CollectionAfterDeleteHook<Project> = async ({ doc, req }) => {
   const latest = (req.context[mediaContextKey(doc.id)] as string[] | undefined) ?? []
-  await deleteUnusedMedia([...new Set([...getMediaIDs(doc), ...latest])], req, doc.id)
+  await deleteUnusedMedia([...new Set([...getMediaIDs(doc), ...latest])], req, doc)
 }
 
 /**
@@ -95,5 +97,5 @@ export const deleteRemovedProjectMedia: CollectionAfterChangeHook<Project> = asy
 
   const kept = new Set(getMediaIDs(doc))
   const removed = new Set(getMediaIDs(previousDoc).filter((id) => !kept.has(id)))
-  await deleteUnusedMedia([...removed], req, doc.id)
+  await deleteUnusedMedia([...removed], req, doc)
 }

@@ -49,6 +49,52 @@ const saveImageTitles = async (
 type ProjectFields = Omit<EditProjectInput, "id" | "imageTitles">
 
 /**
+ * Checks the images and collaborators a save links to, as Payload skips its own checks for drafts.
+ * Images must be the member's own, or deleting the project would delete another member's image.
+ * Collaborators must be other members. Returns messages keyed by field path, as the schema's are.
+ */
+const checkReferences = async (
+  payload: Payload,
+  memberID: string,
+  { coverImage, pageContent = [], collaborators = [] }: Partial<ProjectFields>,
+): Promise<Record<string, string>> => {
+  const mediaIDs = [
+    ...new Set([
+      ...(coverImage ? [coverImage] : []),
+      ...pageContent.flatMap((block) =>
+        block.blockType === Slugs.Blocks.IMAGE_GRID ? block.images : [],
+      ),
+    ]),
+  ]
+  const [{ docs: ownMedia }, { totalDocs: memberCount }] = await Promise.all([
+    payload.find({
+      collection: Slugs.Collections.PROJECT_MEDIA,
+      where: { id: { in: mediaIDs }, uploadedBy: { equals: memberID } },
+      select: {},
+      depth: 0,
+      pagination: false,
+    }),
+    payload.count({
+      collection: Slugs.Collections.MEMBER,
+      where: { id: { in: collaborators } },
+    }),
+  ])
+  const owned = new Set(ownMedia.map((media) => media.id))
+
+  const errors: Record<string, string> = {}
+  if (coverImage && !owned.has(coverImage)) errors.coverImage = "Upload a new cover image"
+  pageContent.forEach((block, index) => {
+    if (block.blockType === Slugs.Blocks.IMAGE_GRID && block.images.some((id) => !owned.has(id))) {
+      errors[`pageContent[${index}].images`] = "Upload these images again"
+    }
+  })
+  if (collaborators.includes(memberID) || memberCount !== collaborators.length) {
+    errors.collaborators = "Add collaborators again"
+  }
+  return errors
+}
+
+/**
  * Payload's options to publish the fields or save them as a draft. Payload's types require every
  * field to publish, which the publish schema has checked, but TypeScript cannot tie it to `publish`.
  */
@@ -96,8 +142,16 @@ export async function saveProject(
     const memberID = current.member.id
 
     const payload = await getPayloadClient()
+    const checkFields = async () => {
+      const fieldErrors = await checkReferences(payload, memberID, data)
+      return Object.keys(fieldErrors).length > 0
+        ? ({ ok: false, error: "invalid", fieldErrors } as const)
+        : undefined
+    }
 
     if (!id) {
+      const invalid = await checkFields()
+      if (invalid) return invalid
       // Titles first, so a failed title save cannot leave a new project the client has no ID for
       await saveImageTitles(payload, memberID, imageTitles)
       // create the project rather than update
@@ -125,6 +179,8 @@ export async function saveProject(
     // Payload would keep a draft of a published project apart from it, where the editor does not
     // read, so a published project stays published
     if (!publish && existing._status === "published") return { ok: false, error: "published" }
+    const invalid = await checkFields()
+    if (invalid) return invalid
 
     await payload.update({
       collection: Slugs.Collections.PROJECT,
