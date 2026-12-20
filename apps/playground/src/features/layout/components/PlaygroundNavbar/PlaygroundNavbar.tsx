@@ -96,6 +96,7 @@ export function PlaygroundNavbar({
       <Link className="flex flex-row items-center gap-3" href={logoHref}>
         <Image
           alt="UOACS Logo"
+          className="h-9 w-auto"
           height={40}
           loading="eager"
           src="/uoacs-logo-black.svg"
