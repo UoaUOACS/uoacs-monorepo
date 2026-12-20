@@ -24,9 +24,9 @@ interface ProfileTabsProps {
    * Drafts tab waiting on the session.
    *
    * The promise must be stable across renders — e.g. created in a server component and
-   * passed down. Replacing it (or removing the prop) clears the streamed tabs until the
-   * replacement resolves, so a promise made during a client render would reset the tabs
-   * and restart the wait on every render.
+   * passed down. A replacement promise keeps the previous tabs until it settles, so one
+   * made during a client render would restart the wait on every render. Removing the
+   * prop clears the streamed tabs.
    */
   moreTabs?: Promise<ProfileTab[]>
   defaultTabId?: string
@@ -48,12 +48,16 @@ export const ProfileTabs = ({
   const [streamed, setStreamed] = useState<ProfileTab[]>([])
 
   // Appends in this same view once the promise resolves, so the selection and every panel's
-  // state survive. Any replacement or removal clears the streamed tabs first, so stale ones
-  // never outlive their promise, and a rejection degrades to no streamed tabs. The cancelled
-  // flag drops updates from a promise that was replaced before it settled.
+  // state survive. A replacement promise keeps the previous tabs until it settles — server
+  // re-renders send a new one each time, and clearing eagerly would remount the streamed
+  // panels on every one — while removing the prop clears them outright, and a rejection
+  // degrades to none. The cancelled flag drops updates from a promise replaced before it
+  // settled.
   useEffect(() => {
-    setStreamed([])
-    if (!moreTabs) return
+    if (!moreTabs) {
+      setStreamed([])
+      return
+    }
     let cancelled = false
     moreTabs.then(
       (resolved) => {
