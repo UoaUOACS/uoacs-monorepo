@@ -26,7 +26,7 @@ export interface ProjectHeaderProps {
    */
   actions?: ReactNode
   /**
-   * Show the author without a link, as a link prefetches its page
+   * Show the author and collaborators without links, as a link prefetches its page
    */
   removeAuthorLink?: boolean
   /**
@@ -90,7 +90,10 @@ export const ProjectHeader = ({
                   {authorName}
                 </span>
               </AuthorLink>
-              <ProjectCollaborators collaborators={collaborators} />
+              <ProjectCollaborators
+                collaborators={collaborators}
+                removeProfileLinks={removeAuthorLink}
+              />
             </div>
           </div>
         </div>
