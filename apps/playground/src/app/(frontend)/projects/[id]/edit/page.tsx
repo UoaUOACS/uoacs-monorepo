@@ -1,4 +1,5 @@
 import { AnimatedSuspense, SessionUnavailable } from "@uoacs/ui"
+import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { redirectToLogin } from "@/features/auth/auth.helpers"
 import { ProjectEditor } from "@/features/project/components/ProjectEditor/ProjectEditor"
@@ -7,6 +8,10 @@ import { toFormValues, toMediaLookup } from "@/features/project/editor/projectFo
 import { toProjectAuthor } from "@/features/project/helpers/toProjectAuthor"
 import { getEditableProject } from "@/features/project/project.queries"
 import { Routes } from "@/lib/routes"
+
+export const metadata: Metadata = {
+  title: "Edit project",
+}
 
 const EditProjectContent = async ({ params }: Pick<PageProps<"/projects/[id]/edit">, "params">) => {
   const { id } = await params

@@ -1,7 +1,13 @@
+import type { Metadata } from "next"
 import { HeroSection } from "@/features/layout/components/HeroSection/HeroSection"
 import { DiscoverControls } from "@/features/project/components/DiscoverProjects/DiscoverControls"
 import { DiscoverProjects } from "@/features/project/components/DiscoverProjects/DiscoverProjects"
 import { SponsorsSection } from "@/features/sponsor/components/SponsorsSection/SponsorsSection"
+import { SITE_NAME } from "@/lib/metadata"
+
+export const metadata: Metadata = {
+  title: `Home - ${SITE_NAME}`,
+}
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (

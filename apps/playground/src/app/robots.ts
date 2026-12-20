@@ -2,7 +2,9 @@ import { isProductionUrl, ProductionHostnames } from "@uoacs/shared/robots"
 import type { MetadataRoute } from "next"
 
 export default function robots(): MetadataRoute.Robots {
-  if (!isProductionUrl(process.env.NEXT_PUBLIC_PROJECTS_URL, ProductionHostnames.PLAYGROUND)) {
+  const baseUrl = process.env.NEXT_PUBLIC_PROJECTS_URL
+
+  if (!isProductionUrl(baseUrl, ProductionHostnames.PLAYGROUND)) {
     return {
       rules: {
         userAgent: "*",
@@ -19,5 +21,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/payload/admin/", "/payload/api/", "/api/", "/profile/"],
       },
     ],
+    sitemap: `${baseUrl}/sitemap.xml`,
   }
 }
