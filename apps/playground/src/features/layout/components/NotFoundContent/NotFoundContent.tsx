@@ -19,8 +19,8 @@ export function NotFoundContent() {
           Sorry we couldn&apos;t find the page you were looking for
         </p>
         <Link className="mt-6 md:col-start-2" href={Routes.HOME}>
-          <Button className="md:h-16.75 md:px-7.5" shape="pill" size="md" theme="dark">
-            Go Home
+          <Button className="md:h-14 md:px-7.5" shape="pill" size="md" theme="dark">
+            Return
           </Button>
         </Link>
       </div>
