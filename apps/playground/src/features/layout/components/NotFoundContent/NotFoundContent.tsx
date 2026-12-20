@@ -26,7 +26,7 @@ export function NotFoundContent() {
       </div>
       <Image
         alt=""
-        className="size-48 md:size-64"
+        className="size-48 -scale-x-100 md:size-64"
         height={256}
         priority
         src="/sad-mascot.png"
