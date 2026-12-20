@@ -35,6 +35,10 @@ export interface DropdownOption {
    */
   href?: string
   /**
+   * Whether following the option's link scrolls the page. Defaults to `true`.
+   */
+  scroll?: boolean
+  /**
    * Called when the option is activated (also runs before navigation when `href` is set).
    */
   onClick?: () => void
@@ -96,6 +100,7 @@ export const DropdownOptionItem = ({
   icon,
   trailing,
   href,
+  scroll,
   onClick,
   active,
   tone = "default",
@@ -172,6 +177,7 @@ export const DropdownOptionItem = ({
         onClick={disabled ? (e) => e.preventDefault() : onClick}
         ref={setRef}
         rel={isExternal ? "noopener noreferrer" : undefined}
+        scroll={scroll}
         tabIndex={-1}
         target={isExternal ? "_blank" : undefined}
       >

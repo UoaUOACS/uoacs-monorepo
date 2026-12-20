@@ -10,7 +10,7 @@ import { DiscoverProjectsView } from "./DiscoverProjectsView"
 
 interface DiscoverProjectsProps {
   /**
-   * The page's search params, which hold the tab, sort, and page.
+   * The page's search params, which hold the sort and page.
    */
   searchParams: Promise<SearchParams>
 }

@@ -109,13 +109,15 @@ export function PlaygroundNavbar({
         <div className="flex flex-row items-center gap-3">
           <Link href={Routes.PROJECTS.CREATE}>
             <Button
+              className="max-md:size-10 max-md:p-2"
               font="cartograph"
               left={<PlusIcon className="size-4" />}
               size="md"
               tabIndex={-1}
               theme="ghost"
             >
-              <span className="text-base">Create</span>
+              {/* Mobile shows only the plus, so the label stays for screen readers */}
+              <span className="text-base max-md:sr-only">Create</span>
             </Button>
           </Link>
           <Dropdown

@@ -1,9 +1,10 @@
 "use client"
 
 import { useSelector } from "@tanstack/react-form"
+import { getTabPanelProps } from "@uoacs/ui"
 import { toast } from "@uoacs/ui/toast"
 import { useRouter } from "next/navigation"
-import { Activity, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react"
+import { Activity, useEffect, useId, useLayoutEffect, useRef, useState, useTransition } from "react"
 import { type SaveProjectResult, saveProject } from "@/features/project/actions/saveProject"
 import type { ProjectAuthor } from "@/features/project/components/ProjectHeader/ProjectHeader"
 import {
@@ -27,6 +28,7 @@ import { type EditorMode, ProjectEditorToolbar } from "./ProjectEditorToolbar"
 import { ProjectHeaderEditor } from "./ProjectHeaderEditor/ProjectHeaderEditor"
 import { ProjectLinksEditor } from "./ProjectLinksEditor/ProjectLinksEditor"
 import { ProjectPreview } from "./ProjectPreview"
+import { SaveErrorSummary } from "./SaveErrorSummary"
 import { UnsavedChangesGuard } from "./UnsavedChangesGuard"
 
 const SAVE_ERROR_MESSAGES: Record<Extract<SaveProjectResult, { ok: false }>["error"], string> = {
@@ -145,7 +147,7 @@ const ProjectEditorForm = ({
   // Only this block mounts an editor
   const [activeKey, setActiveKey] = useState<string | null>(null)
   // In state, as TanStack clears a form-level error on the next change
-  const [saveError, setSaveError] = useState<string>()
+  const [saveError, setSaveError] = useState<{ message: string; key: number }>()
   const [media, setMedia] = useState(initialMedia ?? {})
   // Merged, so fresh server images do not drop the images uploaded since
   const [lastInitialMedia, setLastInitialMedia] = useState(initialMedia)
@@ -162,6 +164,7 @@ const ProjectEditorForm = ({
     setSavedValues(initialValues)
   }
   const [mode, setMode] = useState<EditorMode>("edit")
+  const modeTabsID = useId()
   const [reorderKey, setReorderKey] = useState<string | null>(null)
   // A transition keeps the blocks on screen while the reorder code loads
   const [, startModeTransition] = useTransition()
@@ -208,7 +211,9 @@ const ProjectEditorForm = ({
           message,
         ]),
       )
-      setSaveError(SAVE_ERROR_MESSAGES[result.error])
+      const fieldCount = Object.keys(fields).length
+      const message = `${SAVE_ERROR_MESSAGES[result.error]}${fieldCount ? ` (${fieldCount})` : ""}`
+      setSaveError((last) => ({ message, key: (last?.key ?? 0) + 1 }))
       setSaveErrors(form, fields)
       // A save from preview shows the editor, so the highlighted fields are visible
       setMode("edit")
@@ -216,6 +221,7 @@ const ProjectEditorForm = ({
       if (index !== undefined) showBlock(index)
       return
     }
+    setSaveError(undefined)
     savedID.current = result.id
     // The saved values become the defaults, so an undo back to them does not warn. The option
     // must follow, as TanStack resets the form when the option differs from its defaults.
@@ -257,12 +263,14 @@ const ProjectEditorForm = ({
   const hasUnsavedChanges = useSelector(form.store, (state) => !state.isDefaultValue)
 
   return (
+    // Cancels most of the page's top padding on phones, where the toolbar needs the room
     <form
-      className="flex w-full flex-col gap-4"
+      className="flex w-full flex-col gap-4 max-sm:-mt-6"
+      noValidate
       onSubmit={(event) => {
         event.preventDefault()
-        // The last save's errors make the form invalid, so TanStack would skip this save
-        setSaveError(undefined)
+        // The last save's errors make the form invalid, so TanStack would skip this save.
+        // The summary stays until the result, so it does not flash.
         setSaveErrors(form)
         // A published project only publishes. Otherwise only Submit Project does: Enter, which
         // clicks the first button, and a submit with no button both save a draft.
@@ -274,35 +282,38 @@ const ProjectEditorForm = ({
     >
       <form.AppForm>
         <ProjectEditorToolbar
-          error={saveError}
           form={form}
           isPublished={isPublished}
           mode={mode}
+          modeTabsID={modeTabsID}
           onDiscard={onDiscard}
           onModeChange={changeMode}
           projectID={projectID}
         />
-        {mode === "preview" && (
-          <ProjectPreview author={author} form={form} likeCount={likeCount} media={media} />
-        )}
-        <Activity mode={mode === "preview" ? "hidden" : "visible"}>
-          <div className="flex flex-col gap-12 md:gap-15">
-            <ProjectHeaderEditor coverImageURL={coverImageURL} form={form} />
-            <BlockList
-              activeKey={activeKey}
-              form={form}
-              media={media}
-              onActiveKeyChange={setActiveKey}
-              onReorder={(key) => changeMode("reorder", key)}
-              onUpload={(image) => setMedia((current) => ({ ...current, [image.id]: image }))}
-              reordering={mode === "reorder"}
-              reorderKey={reorderKey}
-            />
-            <Activity mode={mode === "reorder" ? "hidden" : "visible"}>
-              <ProjectLinksEditor form={form} />
-            </Activity>
-          </div>
-        </Activity>
+        {saveError && <SaveErrorSummary error={saveError.message} key={saveError.key} />}
+        <div {...getTabPanelProps(modeTabsID, mode)}>
+          {mode === "preview" && (
+            <ProjectPreview author={author} form={form} likeCount={likeCount} media={media} />
+          )}
+          <Activity mode={mode === "preview" ? "hidden" : "visible"}>
+            <div className="flex flex-col gap-12 md:gap-15">
+              <ProjectHeaderEditor coverImageURL={coverImageURL} form={form} />
+              <BlockList
+                activeKey={activeKey}
+                form={form}
+                media={media}
+                onActiveKeyChange={setActiveKey}
+                onReorder={(key) => changeMode("reorder", key)}
+                onUpload={(image) => setMedia((current) => ({ ...current, [image.id]: image }))}
+                reordering={mode === "reorder"}
+                reorderKey={reorderKey}
+              />
+              <Activity mode={mode === "reorder" ? "hidden" : "visible"}>
+                <ProjectLinksEditor form={form} />
+              </Activity>
+            </div>
+          </Activity>
+        </div>
         <UnsavedChangesGuard hasUnsavedChanges={hasUnsavedChanges} />
       </form.AppForm>
     </form>

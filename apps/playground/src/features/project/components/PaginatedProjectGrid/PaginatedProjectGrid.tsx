@@ -14,6 +14,10 @@ interface PaginatedProjectGridProps extends ProjectGridProps {
    * Fully prefetch the previous and next pages. Only enable it when the page data is cached.
    */
   prefetchNeighbours?: boolean
+  /**
+   * Whether following a page link scrolls the page. Defaults to `true`.
+   */
+  scroll?: boolean
   className?: string
 }
 
@@ -27,6 +31,7 @@ export const PaginatedProjectGrid = ({
   totalPages,
   getPageHref,
   prefetchNeighbours,
+  scroll,
   className,
 }: PaginatedProjectGridProps) => {
   const { root, pagination } = paginatedProjectGridVariants()
@@ -42,6 +47,7 @@ export const PaginatedProjectGrid = ({
           getHref={getPageHref}
           page={page}
           prefetchNeighbours={prefetchNeighbours}
+          scroll={scroll}
           totalPages={totalPages}
         />
       )}

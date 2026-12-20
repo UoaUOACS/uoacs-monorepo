@@ -2,10 +2,10 @@ import { cn } from "@uoacs/ui/utils"
 import type { Metadata } from "next"
 import localFont from "next/font/local"
 import { Providers } from "@/features/layout/components/Providers/Providers"
-import { Routes } from "@/lib/routes"
 import "../globals.css"
 import { Footer } from "@/features/layout/components/Footer/Footer"
 import { PlaygroundNavbar } from "@/features/layout/components/PlaygroundNavbar/PlaygroundNavbar"
+import { Routes } from "@/lib/routes"
 
 const inter = localFont({
   src: "../../../../../packages/ui/src/styles/fonts/InterTight-Variable.woff2",
@@ -90,7 +90,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Footer
             links={[
               { label: "Home", href: Routes.HOME },
-              { label: "Search", href: Routes.SEARCH },
+              { label: "Meet The Team", href: `${process.env.NEXT_PUBLIC_WEBSITE_URL}/team` },
+              { label: "Our Sponsors", href: `${process.env.NEXT_PUBLIC_WEBSITE_URL}/sponsors` },
+              { label: "Events", href: `${process.env.NEXT_PUBLIC_WEBSITE_URL}/events` },
             ]}
           />
         </Providers>
