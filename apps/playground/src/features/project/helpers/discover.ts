@@ -19,7 +19,7 @@ export interface DiscoverState {
 
 /**
  * URL search param parsers for the Discover section. Missing or invalid values fall back to the
- * defaults, and only enabled tabs are accepted.
+ * defaults.
  */
 export const discoverParsers = {
   sort: parseAsStringEnum<ProjectSort>(Object.values(ProjectSort)).withDefault(
@@ -35,7 +35,7 @@ const serialize = createSerializer(discoverParsers)
  * Reads the Discover state from the page's search params.
  *
  * @param searchParams The page's search params.
- * @returns The tab, sort, and page to show.
+ * @returns The sort and page to show.
  */
 export const loadDiscoverParams = async (
   searchParams: Promise<SearchParams> | SearchParams,
@@ -49,7 +49,7 @@ export const loadDiscoverParams = async (
  * Builds the URL for a Discover state, leaving out defaults so the plain home URL stays clean.
  * Omit `page` to go back to the first page, e.g. after changing the sort.
  *
- * @param state The tab, sort, and page to link to.
+ * @param state The sort and page to link to.
  * @returns The home page URL with the matching search params.
  */
 export const getDiscoverHref = (state: Partial<DiscoverState>) => serialize(Routes.HOME, state)
