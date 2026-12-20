@@ -20,7 +20,7 @@ const meta = {
     layout: "padded",
   },
   args: {
-    sort: ProjectSort.RECENT,
+    sort: ProjectSort.POPULAR,
     page: 1,
     totalPages: 12,
     projects: mockProjects,
