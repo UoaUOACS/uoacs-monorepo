@@ -6,7 +6,7 @@ import { Routes } from "@/lib/routes"
 export function NotFoundContent() {
   return (
     <div className="flex grow flex-col items-center justify-center gap-8 px-4 py-16 md:flex-row md:gap-16">
-      <div className="flex flex-col items-center gap-2 text-center md:grid md:grid-cols-[auto_1fr] md:items-start md:gap-x-3 md:text-left">
+      <div className="flex flex-col items-center gap-2 text-center md:grid md:grid-cols-[auto_1fr] md:items-start md:gap-x-4 md:text-left">
         <div className="flex items-center gap-3 md:contents">
           <span aria-hidden className="heading-1 text-5xl text-primary italic md:text-7xl">
             &#47;&#47;
