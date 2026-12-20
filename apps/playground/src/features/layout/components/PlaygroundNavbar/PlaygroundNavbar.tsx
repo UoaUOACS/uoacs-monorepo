@@ -89,7 +89,7 @@ export function PlaygroundNavbar({
     // Above sticky page bars, like the editor toolbar, so the profile menu opens over them
     <nav
       className={cn(
-        "sticky top-0 z-50 flex w-full flex-row items-center justify-between bg-white p-6 transition-shadow md:px-16",
+        "sticky top-0 z-50 flex w-full flex-row items-center justify-between bg-white p-8 transition-shadow md:px-16",
         scrolled && "shadow-md",
       )}
     >
