@@ -10,6 +10,11 @@ export interface ProjectCardVariantProps {
   liked?: boolean | Promise<boolean>
   className?: string
   /**
+   * The member whose profile lists the card, which tags it when they collaborated rather than
+   * authored. Only the profile variant uses it.
+   */
+  profileMemberID?: string
+  /**
    * Whether the signed-in member owns the project, which shows the actions menu on hover.
    * Ownership is still checked by the server actions.
    */

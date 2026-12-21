@@ -118,7 +118,7 @@ export const getProjectsByMember = async (memberID: string) => {
     where: { or: [{ author: { equals: memberID } }, { collaborators: { contains: memberID } }] },
     sort: "-createdAt",
     pagination: false,
-    // 2 so the collaborators' profile pictures are populated too
+    // 2 so the author's profile picture is populated too
     depth: 2,
     ...projectCardQuery,
     populate: {
@@ -142,16 +142,12 @@ export const getProjectsByMemberCached = async (memberID: string) => {
   cacheLife("max")
 
   const projects = await getProjectsByMember(memberID)
-  // The cards show collaborators' names and pictures, so refresh when any of them change.
-  // Deduped, as a member can collaborate on several projects and Next keeps only 128 tags per call
-  const collaboratorTags = new Set(
-    projects.flatMap((project) =>
-      (project.collaborators ?? []).map((member) => CacheTags.MEMBERS.ID(getRelationID(member))),
-    ),
+  // The cards show the author's name and picture, so refresh when any member on them changes.
+  // Deduped, as a member can be on several projects and Next keeps only 128 tags per call
+  const memberTags = new Set(
+    projects.flatMap((project) => getProjectMemberIDs(project).map(CacheTags.MEMBERS.ID)),
   )
-  if (collaboratorTags.size > 0) {
-    cacheTag(...collaboratorTags)
-  }
+  cacheTag(...memberTags)
   return projects
 }
 

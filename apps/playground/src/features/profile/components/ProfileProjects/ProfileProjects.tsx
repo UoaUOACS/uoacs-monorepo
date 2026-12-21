@@ -39,6 +39,7 @@ const ProfileProjectsContent = async ({ memberID }: ProfileProjectsProps) => {
     <ProfileProjectsView
       isOwner={current.status === "authenticated" && current.member.id === memberID}
       likedIDs={likedIDs}
+      memberID={memberID}
       projects={projects}
     />
   )

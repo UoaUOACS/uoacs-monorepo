@@ -4,7 +4,8 @@ import { MemberAvatar } from "@/features/member/components/MemberAvatar/MemberAv
 import { toMemberSummaries } from "@/features/member/helpers/toMemberSummaries"
 import AwardIcon from "@/features/project/components/AwardIcon/AwardIcon"
 import { LikeButton } from "@/features/project/components/LikeButton/LikeButton"
-import { COLLABORATORS_MAX_STACKED_AVATARS } from "@/features/project/project.constants"
+import { UNKNOWN_AUTHOR_NAME } from "@/features/project/project.constants"
+import { getRelationID } from "@/lib/payload/getRelationID"
 import { Routes } from "@/lib/routes"
 import type { ProjectCardVariantProps } from "./ProjectCard.types"
 import { projectCardVariants } from "./ProjectCard.variants"
@@ -14,10 +15,13 @@ export const ProfileProjectCard = ({
   project,
   liked,
   isOwner,
+  profileMemberID,
   className,
 }: ProjectCardVariantProps) => {
-  const { id, name, coverImage, likeCount, awardType, summary, awardEvent, hackathon } = project
-  const collaborators = toMemberSummaries(project.collaborators)
+  const { id, name, author, coverImage, likeCount, awardType, summary, awardEvent, hackathon } =
+    project
+  const [authorSummary] = toMemberSummaries([author])
+  const isCollaboration = profileMemberID !== undefined && profileMemberID !== getRelationID(author)
   const image = typeof coverImage === "object" ? coverImage : undefined
   const {
     base,
@@ -35,10 +39,10 @@ export const ProfileProjectCard = ({
     awardTitle,
     awardSubtitle,
     footer,
-    collaboratorsGroup,
-    avatarStack,
+    authorGroup,
     avatar,
-    collaboratorsCount,
+    authorLabel,
+    roleBadge,
   } = projectCardVariants({ variant: "profile" })
 
   return (
@@ -92,24 +96,19 @@ export const ProfileProjectCard = ({
             likes={likeCount ?? 0}
             projectID={id}
           />
-          {collaborators.length > 0 ? (
-            <div className={collaboratorsGroup()}>
-              <span className={avatarStack()}>
-                {collaborators.slice(0, COLLABORATORS_MAX_STACKED_AVATARS).map((member) => (
-                  <MemberAvatar
-                    className={avatar()}
-                    key={member.id}
-                    name={member.name}
-                    profilePictureURL={member.profilePictureURL}
-                    sizes="44px"
-                  />
-                ))}
-              </span>
-              <span className={collaboratorsCount()}>
-                {collaborators.length} collaborator{collaborators.length === 1 ? "" : "s"}
-              </span>
-            </div>
-          ) : null}
+          <div className={authorGroup()}>
+            <MemberAvatar
+              className={avatar()}
+              name={authorSummary?.name ?? UNKNOWN_AUTHOR_NAME}
+              profilePictureURL={authorSummary?.profilePictureURL}
+              sizes="2.75rem"
+            />
+            <span className={authorLabel()}>
+              By <span className="font-semibold">{authorSummary?.name ?? UNKNOWN_AUTHOR_NAME}</span>
+            </span>
+            {/* The profile's member worked on someone else's project */}
+            {isCollaboration ? <span className={roleBadge()}>Collaborator</span> : null}
+          </div>
         </div>
       </div>
 
