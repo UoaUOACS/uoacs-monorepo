@@ -34,13 +34,22 @@ export const ProfileTabs = ({
   const [selected, setSelected] = useState(defaultTabId ?? tabs[0]?.id)
   const { root, list, panels } = profileTabsVariants({ orientation })
 
+  // A link can open a tab with `?tab=`, which is stale once another tab is picked, so drop it
+  const selectTab = (id: string) => {
+    setSelected(id)
+    const url = new URL(window.location.href)
+    if (!url.searchParams.has("tab")) return
+    url.searchParams.delete("tab")
+    window.history.replaceState(null, "", url)
+  }
+
   return (
     <div className={root()}>
       <Tabs
         activeTab={selected}
         className={list()}
         id={tabsId}
-        onTabChange={setSelected}
+        onTabChange={selectTab}
         orientation={orientation}
         tabs={tabs.map(({ id, label }) => ({ value: id, label }))}
       />
