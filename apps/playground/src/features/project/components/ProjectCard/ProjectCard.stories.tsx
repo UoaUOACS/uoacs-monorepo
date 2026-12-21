@@ -241,6 +241,22 @@ export const ProfileLongTitle: Story = {
   },
 }
 
+export const ProfileDraftOwner: Story = {
+  name: "Profile draft owner (Submit in the actions menu, no likes)",
+  parameters: { layout: "padded" },
+  decorators: profileDecorators,
+  beforeEach: signInAsAuthor,
+  args: {
+    variant: "profile",
+    project: {
+      ...mockProfileProject,
+      awardType: undefined,
+      awardEvent: undefined,
+      _status: "draft",
+    },
+  },
+}
+
 export const ProfileOwner: Story = {
   name: "Profile owner (with actions menu)",
   parameters: { layout: "padded" },
