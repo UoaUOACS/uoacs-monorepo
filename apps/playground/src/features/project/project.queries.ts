@@ -50,7 +50,15 @@ export const getProjectsCached = async (state: DiscoverState) => {
   cacheTag(CacheTags.PROJECTS.ROOT, CacheTags.MEDIA)
   cacheLife("max")
 
-  return getProjects(state)
+  const result = await getProjects(state)
+  // The cards show each author's username, so refresh when an author changes it
+  const authorTags = new Set(
+    result.projects.map((project) => CacheTags.MEMBERS.ID(getRelationID(project.author))),
+  )
+  if (authorTags.size > 0) {
+    cacheTag(...authorTags)
+  }
+  return result
 }
 
 export const getProjects = ({ sort, page }: DiscoverState) =>
