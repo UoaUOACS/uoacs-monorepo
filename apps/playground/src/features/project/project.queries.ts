@@ -3,9 +3,13 @@ import { connection } from "next/server"
 import type { Where } from "payload"
 import { getCurrentMember } from "@/features/member/member.queries"
 import type { DiscoverState } from "@/features/project/helpers/discover"
-import { PROJECT_SORT_OPTIONS, PROJECTS_PER_PAGE } from "@/features/project/project.constants"
+import {
+  FEATURED_PROJECTS_COUNT,
+  PROJECT_SORT_OPTIONS,
+  PROJECTS_PER_PAGE,
+} from "@/features/project/project.constants"
 import { objectIDSchema } from "@/features/project/schemas/objectID.schema"
-import type { ProjectSort } from "@/features/project/types/enums"
+import { ProjectSort } from "@/features/project/types/enums"
 import { CacheTags } from "@/lib/cache"
 import { Slugs } from "@/lib/payload"
 import { getPayloadClient } from "@/lib/payload/getPayloadClient"
@@ -58,6 +62,30 @@ export const getProjects = ({ sort, page }: DiscoverState) =>
     sort,
     page,
   })
+
+export const getFeaturedProjects = async () => {
+  const payload = await getPayloadClient()
+
+  const { docs } = await payload.find({
+    collection: Slugs.Collections.PROJECT,
+    sort: PROJECT_SORT_OPTIONS[ProjectSort.RECENT].payloadSort,
+    limit: FEATURED_PROJECTS_COUNT,
+    depth: 1,
+    ...projectCardQuery,
+  })
+  return docs
+}
+
+/**
+ * The home page's featured projects: the newest ones, one card query each
+ */
+export const getFeaturedProjectsCached = async () => {
+  "use cache"
+  cacheTag(CacheTags.PROJECTS.ROOT, CacheTags.MEDIA)
+  cacheLife("max")
+
+  return getFeaturedProjects()
+}
 
 /**
  * Not cached: open-ended queries rarely repeat, so caching them would only evict useful entries.
