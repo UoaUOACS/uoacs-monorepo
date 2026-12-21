@@ -2,10 +2,12 @@ import { tv, type VariantProps } from "tailwind-variants"
 
 export const discoverProjectsVariants = tv({
   slots: {
-    root: "flex w-full flex-col gap-15",
+    // The scroll margin clears the sticky navbar when changing page scrolls back to the section
+    root: "flex w-full scroll-mt-28 flex-col gap-15",
     header: "relative flex flex-col items-center gap-4 md:flex-row md:justify-center",
-    sort: "self-end md:absolute md:right-0",
-    heading: "border-b border-gray-200 pb-2 font-cartograph text-sm text-gray-400",
+    controls:
+      "flex w-[80%] flex-col items-center justify-center gap-4 md:w-[70%] md:flex-row md:gap-10",
+    heading: "sr-only",
   },
 })
 

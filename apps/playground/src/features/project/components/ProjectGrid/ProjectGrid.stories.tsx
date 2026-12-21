@@ -43,7 +43,7 @@ export const SingleProject: Story = {
 }
 
 export const Empty: Story = {
-  name: "Empty tab (no projects)",
+  name: "Empty (no projects)",
   args: {
     projects: [],
   },
