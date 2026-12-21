@@ -152,16 +152,32 @@ export const getProjectsByAuthor = async (
   { includeAnonymous = false }: { includeAnonymous?: boolean } = {},
 ) => {
   const payload = await getPayloadClient()
+  const currentMemberResult = includeAnonymous ? await getCurrentMember() : null
+  const currentMember =
+    currentMemberResult?.status === "authenticated" ? currentMemberResult.member : null
+  const isOwner = Boolean(
+    includeAnonymous && currentMember && String(currentMember.id) === String(memberID),
+  )
+
   const { docs } = await payload.find({
     collection: Slugs.Collections.PROJECT,
-    where: includeAnonymous
+    where: isOwner
       ? { author: { equals: memberID } }
       : { author: { equals: memberID }, anonymous: { not_equals: true } },
     sort: "-createdAt",
     pagination: false,
     // 2 so the collaborators' profile pictures are populated too
     depth: 2,
-    ...(includeAnonymous ? { context: { preserveAuthor: true } } : {}),
+    ...(isOwner && currentMember
+      ? {
+          user: {
+            ...currentMember,
+            collection: Slugs.Collections.MEMBER,
+          },
+          overrideAccess: true,
+          context: { preserveAuthor: true },
+        }
+      : {}),
     ...projectCardQuery,
     populate: {
       [Slugs.Collections.MEMBER]: {
