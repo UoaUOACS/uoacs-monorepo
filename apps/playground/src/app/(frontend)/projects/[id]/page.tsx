@@ -12,13 +12,13 @@ import {
 import { ProjectHeaderActions } from "@/features/project/components/ProjectHeader/ProjectHeaderActions"
 import { ProjectLinks } from "@/features/project/components/ProjectLinks/ProjectLinks"
 import { projectPageVariants } from "@/features/project/components/ProjectPage/ProjectPage.variants"
-import { getProjectByIDCached } from "@/features/project/project.queries"
+import { getProjectByIDForViewer } from "@/features/project/project.queries"
 
 const { base, content, blocks } = projectPageVariants()
 
 const ProjectContent = async ({ params }: Pick<PageProps<"/projects/[id]">, "params">) => {
   const { id } = await params
-  const project = await getProjectByIDCached(id)
+  const project = await getProjectByIDForViewer(id)
   if (!project) notFound()
 
   const visibleCollaborators = project.anonymous ? [] : (project.collaborators ?? [])

@@ -73,20 +73,16 @@ export const searchProjects = async ({ q, sort, page }: SearchState) => {
   })
 }
 
-export const getProjectByID = async (
-  id: string,
-  { preserveAuthor = false }: { preserveAuthor?: boolean } = {},
-) => {
+export const getProjectByID = async (id: string, options?: { preserveAuthor?: boolean }) => {
   if (!objectIDSchema.safeParse(id).success) return null
 
   const payload = await getPayloadClient()
   const project = await payload.findByID({
     collection: Slugs.Collections.PROJECT,
     id,
-    // 2 so the author's profile picture is populated too
     depth: 2,
     disableErrors: true,
-    ...(preserveAuthor ? { context: { preserveAuthor: true } } : {}),
+    context: options?.preserveAuthor ? { preserveAuthor: true } : undefined,
     populate: {
       [Slugs.Collections.MEMBER]: {
         username: true,
@@ -96,7 +92,38 @@ export const getProjectByID = async (
       },
     },
   })
+
+  return project ?? null
+}
+
+const getRawProjectByIDCached = async (id: string) => {
+  "use cache"
+  cacheTag(CacheTags.PROJECTS.ID(id), CacheTags.MEDIA)
+  cacheLife("max")
+
+  const project = await getProjectByID(id, { preserveAuthor: true })
   if (!project) return null
+
+  cacheTag(CacheTags.MEMBERS.ID(getRelationID(project.author)))
+  return project
+}
+
+export const getProjectByIDForViewer = async (id: string) => {
+  const [project, current] = await Promise.all([getRawProjectByIDCached(id), getCurrentMember()])
+  if (!project) return null
+
+  const isOwner =
+    current.status === "authenticated" &&
+    String(getRelationID(project.author)) === String(current.member.id)
+
+  if (project.anonymous && !isOwner) {
+    return {
+      ...project,
+      author: null as unknown as Project["author"],
+      collaborators: [],
+    }
+  }
+
   return project
 }
 

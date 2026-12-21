@@ -37,13 +37,12 @@ export interface ProjectHeaderProps {
 export const ProjectHeader = ({ project, actions, removeAuthorLink }: ProjectHeaderProps) => {
   const { name, summary, author, anonymous, hackathon } = project
   // An unpopulated author is just an ID (e.g. deleted member), or null when anonymous
-  const populatedAuthor =
-    !anonymous && author !== null && typeof author === "object" ? author : null
+  const populatedAuthor = author !== null && typeof author === "object" ? author : null
 
-  const authorName = anonymous
-    ? "Anonymous"
-    : populatedAuthor
-      ? `${populatedAuthor.firstName} ${populatedAuthor.lastName}`
+  const authorName = populatedAuthor
+    ? `${populatedAuthor.firstName} ${populatedAuthor.lastName}`
+    : anonymous
+      ? "Anonymous"
       : UNKNOWN_AUTHOR_NAME
 
   const profilePicture = populatedAuthor?.profilePicture

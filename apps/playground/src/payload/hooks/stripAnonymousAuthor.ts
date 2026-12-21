@@ -8,8 +8,10 @@ export const stripAnonymousAuthor: CollectionAfterReadHook<Project> = ({ doc, re
   if (!doc.anonymous) return doc
 
   const user = req.user
-  const isOwner = Boolean(user?.id) && Boolean(doc.author) && getRelationID(doc.author) === user?.id
+  const authorId = doc.author ? getRelationID(doc.author) : null
   const isAdmin = user?.collection === Slugs.Collections.ADMIN
+  const isOwner =
+    Boolean(user?.id) && !isAdmin && authorId !== null && String(authorId) === String(user?.id)
 
   if (isOwner || isAdmin) {
     return doc
