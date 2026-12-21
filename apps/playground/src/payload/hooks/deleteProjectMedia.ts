@@ -3,6 +3,7 @@ import type {
   CollectionAfterDeleteHook,
   CollectionBeforeDeleteHook,
   PayloadRequest,
+  Where,
 } from "payload"
 import { getRelationID } from "@/lib/payload/getRelationID"
 import { Slugs } from "@/lib/payload/slugs"
@@ -28,18 +29,29 @@ const deleteUnusedMedia = async (
   req: PayloadRequest,
   project: Pick<Project, "id" | "author">,
 ): Promise<void> => {
-  if (ids.length === 0) return
+  // Drafts skip required checks, so a draft saved in the admin panel may have no author, and
+  // then whose images these are is unknown
+  if (ids.length === 0 || !project.author) return
 
-  const { docs: others } = await req.payload.find({
+  const where: Where = { or: [{ coverImage: { in: ids } }, { "pageContent.images": { in: ids } }] }
+  const query = {
     collection: Slugs.Collections.PROJECT,
-    where: { or: [{ coverImage: { in: ids } }, { "pageContent.images": { in: ids } }] },
-    select: { coverImage: true, pageContent: true },
-    // Each project's latest save, as a draft save leaves its main record as first saved
-    draft: true,
+    where,
+    select: { coverImage: true, pageContent: true, _status: true },
     depth: 0,
     pagination: false,
     req,
-  })
+  } as const
+  // Each project's latest save, as a draft save leaves its main record as first saved
+  const { docs: latest } = await req.payload.find({ ...query, draft: true })
+  // Projects from before drafts have no saved versions, so add published main records too. A
+  // draft's main record is its first save, which may hold images it no longer has.
+  const { docs: records } = await req.payload.find(query)
+  const searched = new Set(latest.map((other) => other.id))
+  const others = [
+    ...latest,
+    ...records.filter((other) => other._status !== "draft" && !searched.has(other.id)),
+  ]
   const stillUsed = new Set(others.flatMap(getMediaIDs))
   const unused = ids.filter((id) => !stillUsed.has(id))
   if (unused.length === 0) return

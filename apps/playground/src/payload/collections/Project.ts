@@ -25,7 +25,8 @@ import { authorsProjectMedia } from "./ProjectMedia"
 const { afterChange, afterDelete } = makeRevalidateHooks((doc: ProjectDoc) => [
   CacheTags.PROJECTS.ROOT,
   CacheTags.PROJECTS.ID(doc.id),
-  CacheTags.PROJECTS.AUTHOR(getRelationID(doc.author)),
+  // Drafts skip required checks, so a draft saved in the admin panel may have no author
+  ...(doc.author ? [CacheTags.PROJECTS.AUTHOR(getRelationID(doc.author))] : []),
 ])
 
 const validateGithub: TextFieldSingleValidation = (value) => !value || validateGithubURL(value)
