@@ -16,6 +16,15 @@ export const Media: CollectionConfig = {
       type: "text",
       required: true,
     },
+    // Set for profile pictures, so a member can only use their own. Admin uploads have none.
+    {
+      name: "uploadedBy",
+      type: "relationship",
+      relationTo: Slugs.Collections.MEMBER,
+      required: false,
+      index: true,
+      admin: { position: "sidebar" },
+    },
   ],
   upload: true,
   hooks: { afterChange: [afterChange], afterDelete: [afterDelete] },

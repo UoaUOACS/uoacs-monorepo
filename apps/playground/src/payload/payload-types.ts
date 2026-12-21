@@ -159,6 +159,7 @@ export interface Admin {
 export interface Media {
   id: string;
   alt: string;
+  uploadedBy?: (string | null) | Member;
   prefix?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -171,67 +172,6 @@ export interface Media {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "project".
- */
-export interface Project {
-  id: string;
-  name: string;
-  summary: string;
-  author: string | Member;
-  collaborators?: (string | Member)[] | null;
-  github?: string | null;
-  website?: string | null;
-  coverImage: string | ProjectMedia;
-  /**
-   * Number of likes. Kept up to date by the Like collection.
-   */
-  likeCount?: number | null;
-  /**
-   * Award name, e.g. "Best Design". Shows on the project's cards.
-   */
-  awardType?: string | null;
-  /**
-   * Where the award was granted, shown as "Awarded at …".
-   */
-  awardEvent?: string | null;
-  /**
-   * Hackathon this project was built for, shown on the project page.
-   */
-  hackathon?: string | null;
-  pageContent: (
-    | {
-        content: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        };
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'text';
-      }
-    | {
-        images: (string | ProjectMedia)[];
-        id?: string | null;
-        blockName?: string | null;
-        blockType: 'imageGrid';
-      }
-  )[];
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -367,6 +307,67 @@ export interface Member {
     | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "project".
+ */
+export interface Project {
+  id: string;
+  name: string;
+  summary: string;
+  author: string | Member;
+  collaborators?: (string | Member)[] | null;
+  github?: string | null;
+  website?: string | null;
+  coverImage: string | ProjectMedia;
+  /**
+   * Number of likes. Kept up to date by the Like collection.
+   */
+  likeCount?: number | null;
+  /**
+   * Award name, e.g. "Best Design". Shows on the project's cards.
+   */
+  awardType?: string | null;
+  /**
+   * Where the award was granted, shown as "Awarded at …".
+   */
+  awardEvent?: string | null;
+  /**
+   * Hackathon this project was built for, shown on the project page.
+   */
+  hackathon?: string | null;
+  pageContent: (
+    | {
+        content: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        };
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'text';
+      }
+    | {
+        images: (string | ProjectMedia)[];
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'imageGrid';
+      }
+  )[];
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * Images that members upload for their projects
@@ -549,6 +550,7 @@ export interface AdminSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  uploadedBy?: T;
   prefix?: T;
   updatedAt?: T;
   createdAt?: T;
