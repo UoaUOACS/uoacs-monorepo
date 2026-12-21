@@ -92,9 +92,7 @@ export const getProjectByID = async (id: string, options?: { preserveAuthor?: bo
       },
     },
   })
-  
   if (project?._status !== "published") return null
-  
   return project ?? null
 }
 
@@ -165,7 +163,11 @@ export const getProjectsByAuthor = async (
     collection: Slugs.Collections.PROJECT,
     where: isOwner
       ? { author: { equals: memberID }, _status: { equals: "published" } }
-      : { author: { equals: memberID }, _status: { equals: "published" }, anonymous: { not_equals: true } },
+      : {
+          author: { equals: memberID },
+          _status: { equals: "published" },
+          anonymous: { not_equals: true },
+        },
     sort: "-createdAt",
     pagination: false,
     // 2 so the collaborators' profile pictures are populated too

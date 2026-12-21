@@ -14,12 +14,12 @@ import { canReadProjectAttribution } from "../access/canReadProjectAttribution"
 import { ImageGrid } from "../blocks/ImageGrid"
 import { Text } from "../blocks/Text"
 import { makeDeleteLikesHook } from "../hooks/deleteLikes"
-import { guardAnonymousAttributionQuery } from "../hooks/guardAnonymousAttributionQuery"
 import {
   collectProjectMedia,
   deleteProjectMedia,
   deleteRemovedProjectMedia,
 } from "../hooks/deleteProjectMedia"
+import { guardAnonymousAttributionQuery } from "../hooks/guardAnonymousAttributionQuery"
 import { makeRevalidateHooks } from "../hooks/revalidate"
 import { stripAnonymousAuthor } from "../hooks/stripAnonymousAuthor"
 import type { Project as ProjectDoc } from "../payload-types"
