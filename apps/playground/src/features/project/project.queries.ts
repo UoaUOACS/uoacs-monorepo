@@ -35,7 +35,7 @@ const findProjects = async ({ where, sort, page }: FindProjectsArgs): Promise<Pr
 
   const { docs, totalPages } = await payload.find({
     collection: Slugs.Collections.PROJECT,
-    where,
+    where: { and: [{ _status: { equals: "published" } }, ...(where ? [where] : [])] },
     sort: PROJECT_SORT_OPTIONS[sort].payloadSort,
     limit: PROJECTS_PER_PAGE,
     page,
@@ -92,7 +92,9 @@ export const getProjectByID = async (id: string, options?: { preserveAuthor?: bo
       },
     },
   })
-
+  
+  if (project?._status !== "published") return null
+  
   return project ?? null
 }
 
@@ -162,8 +164,8 @@ export const getProjectsByAuthor = async (
   const { docs } = await payload.find({
     collection: Slugs.Collections.PROJECT,
     where: isOwner
-      ? { author: { equals: memberID } }
-      : { author: { equals: memberID }, anonymous: { not_equals: true } },
+      ? { author: { equals: memberID }, _status: { equals: "published" } }
+      : { author: { equals: memberID }, _status: { equals: "published" }, anonymous: { not_equals: true } },
     sort: "-createdAt",
     pagination: false,
     // 2 so the collaborators' profile pictures are populated too
@@ -178,6 +180,33 @@ export const getProjectsByAuthor = async (
           context: { preserveAuthor: true },
         }
       : {}),
+    ...projectCardQuery,
+    populate: {
+      [Slugs.Collections.MEMBER]: {
+        username: true,
+        firstName: true,
+        lastName: true,
+        profilePicture: true,
+      },
+    },
+  })
+  return docs
+}
+
+/**
+ * The member's drafts, latest edit first. Show them only to that member.
+ */
+export const getDraftsByAuthor = async (memberID: string) => {
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({
+    collection: Slugs.Collections.PROJECT,
+    where: { author: { equals: memberID }, _status: { equals: "draft" } },
+    // The latest save of each draft, not its first
+    draft: true,
+    sort: "-updatedAt",
+    pagination: false,
+    // 2 so the collaborators' profile pictures are populated too
+    depth: 2,
     ...projectCardQuery,
     populate: {
       [Slugs.Collections.MEMBER]: {
@@ -246,6 +275,7 @@ export const getEditableProject = async (id: string): Promise<EditableProjectRes
     id,
     // 2 so the collaborators' profile pictures are populated too
     depth: 2,
+    draft: true,
     disableErrors: true,
     context: { preserveAuthor: true },
     // The editor shows each collaborator's name and picture

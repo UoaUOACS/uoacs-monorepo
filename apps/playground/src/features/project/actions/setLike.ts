@@ -52,11 +52,11 @@ export async function setLike(projectID: string, liked: boolean): Promise<SetLik
     const project = await payload.findByID({
       collection: Slugs.Collections.PROJECT,
       id,
-      select: { author: true },
+      select: { author: true, _status: true },
       depth: 0,
       disableErrors: true,
     })
-    if (!project) return { ok: false, error: "Project not found" }
+    if (project?._status !== "published") return { ok: false, error: "Project not found" }
     const authorID = getRelationID(project.author)
 
     if (!parsed.data.liked) {

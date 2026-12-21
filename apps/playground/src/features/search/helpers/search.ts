@@ -5,7 +5,7 @@ import { Routes } from "@/lib/routes"
 /**
  * The search page's state, as stored in the URL: the query, sort, and page.
  */
-export interface SearchState extends Omit<DiscoverState, "tab"> {
+export interface SearchState extends DiscoverState {
   q: string
 }
 

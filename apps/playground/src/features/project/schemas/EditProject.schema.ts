@@ -25,6 +25,10 @@ const optionalLink = (validate: (url: string) => true | string) =>
     })
     .transform((url) => url || null)
 
+const blocksSchema = z
+  .array(z.discriminatedUnion("blockType", [textBlockSchema, imageGridBlockSchema]))
+  .max(PROJECT_MAX_BLOCKS, `A project can have ${PROJECT_MAX_BLOCKS} sections or fewer`)
+
 /**
  * What a member may save on their own project, mirroring the collection's rules. Runs on the
  * server only, to keep zod out of the editor bundle. Unknown keys, like the editor's `_key`, are
@@ -45,10 +49,7 @@ export const editProjectSchema = z.object({
     .trim()
     .max(HACKATHON_NAME_MAX_LENGTH)
     .transform((name) => name || null),
-  pageContent: z
-    .array(z.discriminatedUnion("blockType", [textBlockSchema, imageGridBlockSchema]))
-    .min(1, "Add at least one section")
-    .max(PROJECT_MAX_BLOCKS, `A project can have ${PROJECT_MAX_BLOCKS} sections or fewer`),
+  pageContent: blocksSchema.min(1, "Add at least one section"),
   // By Member ID. The collection rejects the author.
   collaborators: z
     .array(objectIDSchema)
@@ -64,3 +65,14 @@ export const editProjectSchema = z.object({
 })
 
 export type EditProjectInput = z.infer<typeof editProjectSchema>
+
+/**
+ * What a member may save as a draft: a title, and whatever else they have filled in so far. What
+ * is filled in must still be valid. Payload skips its own required checks for drafts.
+ */
+export const draftProjectSchema = editProjectSchema.extend({
+  summary: z.string().trim().max(PROJECT_SUMMARY_MAX_LENGTH),
+  // Left out when there is none yet, as Payload's types allow a missing cover but not `null`
+  coverImage: objectIDSchema.nullable().transform((id) => id ?? undefined),
+  pageContent: blocksSchema,
+})

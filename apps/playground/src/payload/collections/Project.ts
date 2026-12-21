@@ -14,21 +14,23 @@ import { canReadProjectAttribution } from "../access/canReadProjectAttribution"
 import { ImageGrid } from "../blocks/ImageGrid"
 import { Text } from "../blocks/Text"
 import { makeDeleteLikesHook } from "../hooks/deleteLikes"
-import { deleteProjectMedia, deleteRemovedProjectMedia } from "../hooks/deleteProjectMedia"
 import { guardAnonymousAttributionQuery } from "../hooks/guardAnonymousAttributionQuery"
+import {
+  collectProjectMedia,
+  deleteProjectMedia,
+  deleteRemovedProjectMedia,
+} from "../hooks/deleteProjectMedia"
 import { makeRevalidateHooks } from "../hooks/revalidate"
 import { stripAnonymousAuthor } from "../hooks/stripAnonymousAuthor"
 import type { Project as ProjectDoc } from "../payload-types"
 import { authorsProjectMedia } from "./ProjectMedia"
 
-const { afterChange, afterDelete } = makeRevalidateHooks((doc: ProjectDoc) => {
-  const authorID = doc.author ? getRelationID(doc.author) : null
-  return [
-    CacheTags.PROJECTS.ROOT,
-    CacheTags.PROJECTS.ID(doc.id),
-    ...(authorID ? [CacheTags.PROJECTS.AUTHOR(authorID)] : []),
-  ]
-})
+const { afterChange, afterDelete } = makeRevalidateHooks((doc: ProjectDoc) => [
+  CacheTags.PROJECTS.ROOT,
+  CacheTags.PROJECTS.ID(doc.id),
+  // Drafts skip required checks, so a draft saved in the admin panel may have no author
+  ...(doc.author ? [CacheTags.PROJECTS.AUTHOR(getRelationID(doc.author))] : []),
+])
 
 const validateGithub: TextFieldSingleValidation = (value) => !value || validateGithubURL(value)
 
@@ -36,11 +38,14 @@ const validateWebsite: TextFieldSingleValidation = (value) => !value || validate
 
 export const Project: CollectionConfig = {
   slug: Slugs.Collections.PROJECT,
+  versions: { drafts: true },
   admin: {
     useAsTitle: "name",
   },
   access: {
-    read: () => true,
+    // The app reads through the Local API, which skips this. Over the REST and GraphQL APIs, only
+    // admins see drafts.
+    read: ({ req }) => (req.user ? true : { _status: { equals: "published" } }),
   },
   fields: [
     {
@@ -160,7 +165,7 @@ export const Project: CollectionConfig = {
     beforeOperation: [guardAnonymousAttributionQuery],
     afterRead: [stripAnonymousAuthor],
     afterChange: [afterChange, deleteRemovedProjectMedia],
-    beforeDelete: [makeDeleteLikesHook("project")],
+    beforeDelete: [makeDeleteLikesHook("project"), collectProjectMedia],
     afterDelete: [afterDelete, deleteProjectMedia],
   },
 }
