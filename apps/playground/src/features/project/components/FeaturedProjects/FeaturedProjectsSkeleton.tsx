@@ -6,7 +6,7 @@ import { Skeleton } from "@uoacs/ui"
  */
 export const FeaturedProjectsSkeleton = () => (
   <div className="flex w-full flex-col pt-6 md:pb-15">
-    <p className="font-cartograph text-sm font-semibold md:text-base">
+    <p className="font-cartograph text-base font-semibold md:text-lg">
       {/** biome-ignore lint/suspicious/noCommentText: the // is not for a comment */}
       <span className="text-primary">// </span>Featured
     </p>

@@ -150,7 +150,7 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
       onPointerEnter={() => setIsPaused(true)}
       onPointerLeave={() => setIsPaused(false)}
     >
-      <p className="font-cartograph text-sm font-semibold md:text-base">
+      <p className="font-cartograph text-base font-semibold md:text-lg">
         {/** biome-ignore lint/suspicious/noCommentText: the // is not for a comment */}
         <span className="text-primary">// </span>Featured
       </p>
