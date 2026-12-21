@@ -48,6 +48,9 @@ export async function deleteProject(id: string): Promise<DeleteProjectResult> {
     })
     updateTag(CacheTags.PROJECTS.ID(id))
     updateTag(CacheTags.PROJECTS.AUTHOR(memberID))
+    // The collection's hook refreshes Discover in the background, which would list the deleted
+    // project once more, so expire it now
+    updateTag(CacheTags.PROJECTS.ROOT)
   } catch (error) {
     console.error("[deleteProject] Failed to delete the project", { error, id })
     return { ok: false, error: "server" }
