@@ -34,7 +34,7 @@ export const HeroSection = () => {
               shape="pill"
               size="md"
               tabIndex={-1}
-              theme="primary-dark"
+              theme="dark"
             >
               Start Creating Now!
             </Button>
@@ -47,7 +47,7 @@ export const HeroSection = () => {
               shape="pill"
               size="md"
               tabIndex={-1}
-              theme="primary-dark"
+              theme="dark"
             >
               Browse
             </Button>
