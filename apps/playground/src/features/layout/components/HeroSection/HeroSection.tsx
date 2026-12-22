@@ -54,8 +54,6 @@ export const HeroSection = () => {
           </Link>
         </div>
 
-        <div className="h-1.5 w-full bg-linear-to-r from-[#FF307C] to-[#2134FF] mask-[linear-gradient(to_right,white,transparent)]" />
-
         <div className="flex flex-col items-start justify-start gap-4 md:w-full">
           <a
             className="group text-xs text-black underline decoration-transparent decoration-1 underline-offset-4 transition-colors duration-300 hover:text-secondary hover:decoration-current md:text-base"
