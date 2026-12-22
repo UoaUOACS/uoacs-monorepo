@@ -16,8 +16,14 @@ export const HeroSection = () => {
           >
             Project
           </Heading>
+          {/* The gradient is clipped to the text, so the period keeps its own solid colour. Its last
+              stop sits past the end of the word, so the word stops short of the palest pink. The
+              padding extends it under the descenders of "y" and "g", which hang below the
+              leading-none line box, and the negative margin cancels it out in the layout. On hover
+              it fades to purple, pink and coral: Tailwind registers its gradient stops as typed
+              properties, so their colours and positions can transition. */}
           <Heading
-            className="font-cartograph text-7xl font-bold tracking-[-10%] text-primary md:text-8xl"
+            className="-mb-[0.2em] bg-linear-to-r from-primary from-70% via-[#FF7CAC] via-90% to-[#FFE7F0] to-125% bg-clip-text pb-[0.2em] font-cartograph text-7xl font-bold tracking-[-10%] text-transparent [transition-property:--tw-gradient-from,--tw-gradient-via,--tw-gradient-to,--tw-gradient-from-position,--tw-gradient-via-position,--tw-gradient-to-position] duration-500 hover:from-[#A939E4] hover:from-0% hover:via-[#FF51A5] hover:via-40% hover:to-[#FE8268] hover:to-87% motion-reduce:transition-none md:text-8xl"
             h={2}
             period
           >
