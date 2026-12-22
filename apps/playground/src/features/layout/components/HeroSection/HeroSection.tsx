@@ -16,13 +16,13 @@ export const HeroSection = () => {
           </Heading>
         </div>
 
-        <p className="flex items-baseline gap-2 text-left font-cartograph text-xs text-pretty text-secondary md:text-base">
-          <span className="shrink-0 font-semibold text-primary">/*</span>
-          <span className="flex-1">
+        <p className="flex items-baseline gap-2 text-left font-cartograph text-xs text-pretty md:text-base">
+          <span className="shrink-0 font-semibold">/*</span>
+          <span className="flex-1 text-secondary">
             {" "}
             A space to showcase student projects, creativity, and innovation. Explore what our
             students have created and get inspired!{" "}
-            <span className="font-semibold text-primary">*/</span>
+            <span className="font-semibold text-black">*/</span>
           </span>
         </p>
 
