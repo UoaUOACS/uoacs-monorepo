@@ -6,12 +6,21 @@ import { Routes } from "@/lib/routes"
 export const HeroSection = () => {
   return (
     <div className="mx-auto flex w-full max-w-full flex-col items-center justify-center gap-0 text-left md:-mt-9 md:min-h-[calc(100dvh-88px)] md:gap-0 lg:flex-row">
-      <div className="z-10 mx-auto flex w-[80%] min-w-min flex-col items-start gap-3 md:w-min md:max-w-full">
+      <div className="z-10 mx-auto flex w-min flex-col items-start gap-3 md:max-w-full">
         <div className="flex w-max max-w-full flex-col items-start justify-start font-cartograph whitespace-nowrap sm:flex-row sm:gap-2">
-          <Heading className="pr-4 font-cartograph font-bold tracking-[-10%]" h={2}>
+          {/* Larger than heading-2's text-5xl below md, so the title is at least as wide as the
+              buttons side by side and the column is flush */}
+          <Heading
+            className="pr-4 font-cartograph text-7xl font-bold tracking-[-10%] md:text-8xl"
+            h={2}
+          >
             Project
           </Heading>
-          <Heading className="font-cartograph font-bold tracking-[-10%] text-primary" h={2} period>
+          <Heading
+            className="font-cartograph text-7xl font-bold tracking-[-10%] text-primary md:text-8xl"
+            h={2}
+            period
+          >
             Playground
           </Heading>
         </div>
@@ -26,10 +35,11 @@ export const HeroSection = () => {
           </span>
         </p>
 
-        <div className="flex w-max max-w-full flex-row items-center justify-center gap-2 whitespace-nowrap">
-          <Link href={Routes.PROJECTS.CREATE}>
+        {/* Below md, the buttons stretch to the title's width so the column is flush */}
+        <div className="flex w-full flex-row items-center gap-2 whitespace-nowrap md:w-max md:max-w-full">
+          <Link className="flex-1 md:flex-none" href={Routes.PROJECTS.CREATE}>
             <Button
-              className="text-xs whitespace-nowrap md:text-base"
+              className="w-full text-xs whitespace-nowrap md:w-auto md:text-base"
               font="cartograph"
               shape="pill"
               size="md"
@@ -40,9 +50,9 @@ export const HeroSection = () => {
             </Button>
           </Link>
 
-          <Link href={Routes.SEARCH}>
+          <Link className="flex-1 md:flex-none" href={Routes.SEARCH}>
             <Button
-              className="text-xs whitespace-nowrap md:text-base"
+              className="w-full text-xs whitespace-nowrap md:w-auto md:text-base"
               font="cartograph"
               shape="pill"
               size="md"
