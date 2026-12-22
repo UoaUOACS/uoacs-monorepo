@@ -1,16 +1,16 @@
 import { AnimatedSuspense } from "@uoacs/ui"
 import { redirect } from "next/navigation"
 import type { SearchParams } from "nuqs/server"
-import { getCurrentMember } from "@/features/member/member.queries"
+import { getCurrentMember, searchMembersByName } from "@/features/member/member.queries"
 import { getDiscoverHref, loadDiscoverParams } from "@/features/project/helpers/discover"
 import { getLikedProjectIDs } from "@/features/project/like.queries"
-import { getProjectsCached } from "@/features/project/project.queries"
+import { getProjectsCached, searchProjects } from "@/features/project/project.queries"
 import { DiscoverProjectsSkeleton } from "./DiscoverProjectsSkeleton"
 import { DiscoverProjectsView } from "./DiscoverProjectsView"
 
 interface DiscoverProjectsProps {
   /**
-   * The page's search params, which hold the sort and page.
+   * The page's search params, which hold the search, tags, sort and page.
    */
   searchParams: Promise<SearchParams>
 }
@@ -21,7 +21,12 @@ const logLikesError = (err: unknown) => {
 
 const DiscoverProjectsContent = async ({ searchParams }: DiscoverProjectsProps) => {
   const state = await loadDiscoverParams(searchParams)
-  const { projects, totalPages } = await getProjectsCached(state)
+  const { q, ...rest } = state
+  // Without search text, the page is cached
+  const [{ projects, totalPages }, members] = await Promise.all([
+    q ? searchProjects(state) : getProjectsCached(rest),
+    q ? searchMembersByName(q) : [],
+  ])
 
   // Send pages past the end, e.g. from an old link after projects were removed, to the last page
   if (totalPages > 0 && state.page > totalPages) {
@@ -45,6 +50,7 @@ const DiscoverProjectsContent = async ({ searchParams }: DiscoverProjectsProps) 
     <DiscoverProjectsView
       {...state}
       likedIDs={likedIDs}
+      members={members}
       projects={projects}
       totalPages={totalPages}
     />
@@ -52,8 +58,9 @@ const DiscoverProjectsContent = async ({ searchParams }: DiscoverProjectsProps) 
 }
 
 /**
- * The home page's Discover section: a filterable, sortable, paginated list of projects. It reads
- * its state from the URL and fetches the matching page of projects.
+ * The home page's Discover section: a searchable, filterable, sortable, paginated list of
+ * projects, and the members that match the search. It reads its state from the URL and fetches the
+ * matching page of projects.
  */
 export const DiscoverProjects = ({ searchParams }: DiscoverProjectsProps) => (
   <AnimatedSuspense fallback={<DiscoverProjectsSkeleton />}>

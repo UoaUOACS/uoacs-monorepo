@@ -2,6 +2,7 @@
 
 import { uploadProjectMedia } from "@/features/project/actions/uploadProjectMedia"
 import { projectCardVariants } from "@/features/project/components/ProjectCard/ProjectCard.variants"
+import { projectTags } from "@/features/project/constants/tags.constants"
 import { projectFormOptions } from "@/features/project/editor/projectForm.options"
 import {
   HACKATHON_NAME_MAX_LENGTH,
@@ -11,13 +12,15 @@ import {
   PROJECT_SUMMARY_MAX_LENGTH,
   PROJECT_TITLE_MAX_LENGTH,
 } from "@/features/project/project.constants"
+import { ChipSelect } from "@/lib/form/components/ChipSelect"
+import { getFieldError } from "@/lib/form/formContext"
 import { withForm } from "@/lib/form/useAppForm"
 import { CollaboratorsEditor } from "./CollaboratorsEditor"
 
 const { base, content } = projectCardVariants({ variant: "profile" })
 
 /**
- * The project's cover image, title, summary and collaborators, laid out like the profile
+ * The project's cover image, title, summary, hackathon, tags and collaborators, laid out like the profile
  * `ProjectCard`
  */
 export const ProjectHeaderEditor = withForm({
@@ -77,6 +80,18 @@ export const ProjectHeaderEditor = withForm({
             />
           )}
         </form.AppField>
+        <form.Field name="tags">
+          {(field) => (
+            <ChipSelect
+              addLabel="Add a tag"
+              error={getFieldError(field.state.meta.errors)}
+              label="Tags"
+              onChange={field.handleChange}
+              options={projectTags}
+              value={field.state.value}
+            />
+          )}
+        </form.Field>
         <CollaboratorsEditor form={form} />
       </div>
     </div>

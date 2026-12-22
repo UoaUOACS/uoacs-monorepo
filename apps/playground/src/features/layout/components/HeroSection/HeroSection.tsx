@@ -40,7 +40,7 @@ export const HeroSection = () => {
             </Button>
           </Link>
 
-          <Link href={Routes.SEARCH}>
+          <Link href={Routes.DISCOVER}>
             <Button
               className="text-xs whitespace-nowrap md:text-base"
               font="cartograph"

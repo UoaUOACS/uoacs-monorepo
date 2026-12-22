@@ -6,6 +6,7 @@ import { toGalleryImages } from "@uoacs/ui/utils"
 import type { z } from "zod"
 import { toMemberSummaries } from "@/features/member/helpers/toMemberSummaries"
 import type { MemberSummary } from "@/features/member/member.types"
+import type { ProjectTag } from "@/features/project/constants/tags.constants"
 import type { editProjectSchema } from "@/features/project/schemas/EditProject.schema"
 import { getRelationID } from "@/lib/payload/getRelationID"
 import { Slugs } from "@/lib/payload/slugs"
@@ -41,6 +42,7 @@ export type EditProjectValues = {
    * The hackathon's name, or an empty string for none
    */
   hackathon: string
+  tags: ProjectTag[]
   pageContent: BlockValue[]
   /**
    * The whole member, not just the ID, so the editor can show them
@@ -59,6 +61,7 @@ const defaultValues: EditProjectValues = {
   website: "",
   coverImage: null,
   hackathon: "",
+  tags: [],
   pageContent: [],
   collaborators: [],
   imageTitles: {},
@@ -117,6 +120,7 @@ export const toFormValues = (project: Project): EditProjectValues => ({
   // A draft may have no cover yet
   coverImage: project.coverImage ? getRelationID(project.coverImage) : null,
   hackathon: project.hackathon ?? "",
+  tags: project.tags ?? [],
   pageContent: project.pageContent.map((block): BlockValue => {
     const id = block.id ?? undefined
     const _key = id ?? crypto.randomUUID()
