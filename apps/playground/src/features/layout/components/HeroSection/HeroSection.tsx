@@ -84,10 +84,12 @@ export const HeroSection = () => {
         </div>
       </div>
 
-      <div className="pointer-events-none relative ml-auto hidden shrink-0 items-center justify-end lg:flex">
+      {/* Hugs the screen's right edge: the negative margin cancels the layout's lg:px-20, plus the
+          space beside the 1480px container on wider screens. The image fills the hero's height. */}
+      <div className="pointer-events-none relative ml-auto hidden shrink-0 items-center justify-end lg:-mr-[calc(5rem+max(0px,(100vw-1480px)/2))] lg:flex">
         <Image
           alt=""
-          className="h-auto max-h-[calc(100dvh-88px)] w-auto object-contain object-right"
+          className="h-[calc(100dvh-88px)] w-auto max-w-none object-contain object-right"
           height={889}
           loading="eager"
           preload
