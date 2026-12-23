@@ -68,6 +68,9 @@ export const getFeaturedProjects = async () => {
 
   const { docs } = await payload.find({
     collection: Slugs.Collections.PROJECT,
+    // Drafts publish through the profile's drafts tab, and the Local API skips the
+    // collection's read-access filter, so published-only must be asked for here
+    where: { _status: { equals: "published" } },
     sort: PROJECT_SORT_OPTIONS[ProjectSort.RECENT].payloadSort,
     limit: FEATURED_PROJECTS_COUNT,
     depth: 1,
