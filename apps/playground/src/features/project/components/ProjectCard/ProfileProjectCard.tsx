@@ -24,7 +24,7 @@ export const ProfileProjectCard = ({
   const isCollaboration = profileMemberID !== undefined && profileMemberID !== getRelationID(author)
   const image = typeof coverImage === "object" ? coverImage : undefined
   const isDraft = project._status === "draft"
-  // A draft has no public page yet, so it opens in the editor
+  // A draft has no public page yet so it opens in the editor
   const href = isDraft ? Routes.PROJECTS.EDIT(id) : Routes.PROJECTS.ID(id)
   const {
     base,
