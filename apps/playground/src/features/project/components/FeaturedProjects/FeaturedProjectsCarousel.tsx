@@ -202,13 +202,10 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
 
       {/* Full bleed, so the slides can extend past the content container's edges */}
       <div className="relative -mx-4 mt-8 md:-mx-12 lg:-mx-20">
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-4 bg-linear-to-r from-white to-transparent md:w-12 lg:w-20" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-4 bg-linear-to-l from-white to-transparent md:w-12 lg:w-20" />
-
         {count > 1 && (
           <button
             aria-label="Previous slide"
-            className="absolute top-1/2 left-6 z-20 grid size-11 -translate-y-1/2 touch-manipulation place-items-center rounded-full bg-black text-white shadow-md transition-colors hover:bg-gray-800 md:left-14 lg:left-24"
+            className="absolute top-1/2 left-6 z-20 hidden size-11 -translate-y-1/2 touch-manipulation place-items-center rounded-full bg-black text-white shadow-md transition-colors hover:bg-gray-800 md:left-14 md:grid lg:left-24"
             onClick={() => goTo((targetIndexRef.current - 1 + count) % count)}
             type="button"
           >
@@ -218,7 +215,7 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
         {count > 1 && (
           <button
             aria-label="Next slide"
-            className="absolute top-1/2 right-6 z-20 grid size-11 -translate-y-1/2 touch-manipulation place-items-center rounded-full bg-black text-white shadow-md transition-colors hover:bg-gray-800 md:right-14 lg:right-24"
+            className="absolute top-1/2 right-6 z-20 hidden size-11 -translate-y-1/2 touch-manipulation place-items-center rounded-full bg-black text-white shadow-md transition-colors hover:bg-gray-800 md:right-14 md:grid lg:right-24"
             onClick={() => goTo((targetIndexRef.current + 1) % count)}
             type="button"
           >
@@ -268,12 +265,8 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
                       alt=""
                       className={cn(
                         "object-cover motion-safe:transition-[filter,opacity]",
-                        // Side slides blur uniformly: the image is scaled up so the blur's soft
-                        // edges are clipped away by the slide, keeping the card flat to its
-                        // border. The blur eases with the slide's height so a side card reads
-                        // as gradually brought into focus; the over-scale snaps while the blur
-                        // is still heavy, so it's never seen.
-                        isFront ? "" : "scale-x-125 scale-y-175 blur-2xl",
+                        // Side slides sit heavily blurred, reading as out-of-focus blocks
+                        isFront ? "" : "blur-2xl",
                       )}
                       containerClassName={cn(
                         "h-full w-full",
