@@ -137,9 +137,10 @@ export const getProjectByIDForViewer = async (id: string) => {
     String(current.member.id) === String(getRelationID(project.author))
 
   if (project.anonymous && !isOwner) {
-    const { author: _author, ...rest } = project
     return {
       ...rest,
+      ...project,
+      author: "",
       collaborators: [],
     }
   }
