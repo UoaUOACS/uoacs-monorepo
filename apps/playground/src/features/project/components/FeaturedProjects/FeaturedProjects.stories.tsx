@@ -36,7 +36,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      // The page's container, so the full-bleed track and edge fades line up like production
+      // The page's container, so the full-bleed track lines up like production
       <div className="mx-auto flex w-full max-w-[1480px] flex-col px-4 md:px-12 lg:px-20">
         <Story />
       </div>

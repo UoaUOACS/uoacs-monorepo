@@ -47,9 +47,9 @@ export interface FeaturedProjectsCarouselProps {
 
 /**
  * A self-advancing carousel of featured projects. The active slide is centred and sharp while the
- * neighbouring slides sit shorter and blurred, and everything past the content container fades
- * toward the page edges. The bars below the track jump to a slide and the arrows step back and
- * forward. Rotation pauses on hover and focus and never starts for reduced-motion users.
+ * neighbouring slides sit shorter and blurred. The bars below the track jump to a slide and the
+ * arrows step back and forward. Rotation pauses while the centred card is hovered or the section
+ * holds keyboard focus, and never starts for reduced-motion users.
  *
  * @param projects The featured projects, newest first.
  * @returns a featured projects carousel
@@ -64,11 +64,11 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
   // The slide the carousel is focused on or moving to. Visual state (size, blur, title) keys on
   // this rather than the settled index, so a card is already at full size when it settles in.
   const [focusIndex, setFocusIndex] = useState(0)
-  // Hovering and focusing pause the rotation independently, so one ending doesn't restart it
-  // while the other still applies.
+  // The pause lifts only while the centred card itself is hovered — hovering the blurred side
+  // cards doesn't stop the rotation. Keyboard focus pauses independently.
   const [focused, setFocused] = useState(false)
-  const [hovered, setHovered] = useState(false)
-  const isPaused = focused || hovered
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
+  const isPaused = focused || hoveredIndex === focusIndex
   const { overlay, title } = projectCardVariants()
 
   const count = projects.length
@@ -186,14 +186,12 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
       className="flex w-full flex-col pt-6 md:pb-15"
       onBlurCapture={() => setFocused(false)}
       onFocusCapture={(event) => {
-        // Only keyboard focus pauses the rotation; a clicked button keeps focus without
+        // Only keyboard focus pauses the rotation; a clicked control keeps focus without
         // :focus-visible, so mouse users' clicks don't leave the carousel stopped
         if (event.target instanceof HTMLElement && event.target.matches(":focus-visible")) {
           setFocused(true)
         }
       }}
-      onPointerEnter={() => setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
     >
       <p className="font-cartograph text-base font-semibold md:text-lg">
         {/** biome-ignore lint/suspicious/noCommentText: the // is not for a comment */}
@@ -252,6 +250,10 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
                   isFront ? "" : "scale-y-80",
                 )}
                 key={project.id}
+                onPointerEnter={() => setHoveredIndex(index)}
+                onPointerLeave={() => {
+                  setHoveredIndex((current) => (current === index ? null : current))
+                }}
                 role="group"
               >
                 <IntentPrefetchLink
@@ -286,7 +288,11 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
                     className={cn(
                       overlay(),
                       "transition-opacity duration-500",
-                      isFront ? "opacity-100" : "opacity-0",
+                      // Only the centred card shows its title: the base overlay reveals itself
+                      // on hover, focus and touch, which is suppressed for the side slides
+                      isFront
+                        ? "opacity-100"
+                        : "opacity-0 group-hover:opacity-0 group-has-focus-visible:opacity-0 pointer-coarse:opacity-0",
                     )}
                   >
                     <span className={title()}>{project.name}</span>
