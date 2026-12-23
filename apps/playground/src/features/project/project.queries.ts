@@ -199,10 +199,20 @@ export const getProjectsByAuthor = async (
  * The member's drafts, latest edit first. Show them only to that member.
  */
 export const getDraftsByAuthor = async (memberID: string) => {
+  const currentMember = await getCurrentMember()
+  if (
+    currentMember.status !== "authenticated" ||
+    String(currentMember.member.id) !== String(memberID)
+  ) {
+    return []
+  }
+
+  const { member } = currentMember
   const payload = await getPayloadClient()
   const { docs } = await payload.find({
     collection: Slugs.Collections.PROJECT,
-    where: { author: { equals: memberID }, _status: { equals: "draft" } },
+    where: { author: { equals: member.id }, _status: { equals: "draft" } },
+    user: { ...member, collection: Slugs.Collections.MEMBER },
     // The latest save of each draft, not its first
     draft: true,
     sort: "-updatedAt",
@@ -217,6 +227,9 @@ export const getDraftsByAuthor = async (memberID: string) => {
         lastName: true,
         profilePicture: true,
       },
+    },
+    context: {
+      preserveAuthor: true,
     },
   })
   return docs
