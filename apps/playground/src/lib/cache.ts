@@ -6,7 +6,8 @@ export const CacheTags = {
   PROJECTS: {
     ROOT: "projects",
     ID: (id: string) => `project:${id}` as const,
-    AUTHOR: (memberID: string) => `project-author:${memberID}` as const,
+    /** Projects a member authored or collaborated on, as listed on their profile */
+    MEMBER: (memberID: string) => `project-member:${memberID}` as const,
   },
   MEMBERS: {
     ID: (id: string) => `member:${id}` as const,

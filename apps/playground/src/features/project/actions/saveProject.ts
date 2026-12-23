@@ -161,7 +161,7 @@ export async function saveProject(
         depth: 0,
         overrideAccess: true,
       })
-      updateTag(CacheTags.PROJECTS.AUTHOR(memberID))
+      updateTag(CacheTags.PROJECTS.MEMBER(memberID))
       if (publish) updateTag(CacheTags.PROJECTS.ROOT)
       return { ok: true, id: created.id }
     }
@@ -191,7 +191,7 @@ export async function saveProject(
     })
     await saveImageTitles(payload, memberID, imageTitles)
     updateTag(CacheTags.PROJECTS.ID(id))
-    updateTag(CacheTags.PROJECTS.AUTHOR(memberID))
+    updateTag(CacheTags.PROJECTS.MEMBER(memberID))
     if (publish) updateTag(CacheTags.PROJECTS.ROOT)
     return { ok: true, id }
   } catch (error) {
