@@ -9,7 +9,11 @@ import { profileProjectsVariants } from "./ProfileProjects.variants"
 
 export interface ProfileProjectsViewProps {
   /**
-   * The member's projects, newest first.
+   * The ID of the member whose profile this is, which tags the projects they only collaborated on.
+   */
+  memberID: string
+  /**
+   * The projects the member authored or collaborated on, newest first.
    */
   projects: Omit<Project, "pageContent">[]
   /**
@@ -38,6 +42,7 @@ const NewProjectLink = () => {
  * the profile's owner. {@link ProfileProjects} fetches the data.
  */
 export const ProfileProjectsView = ({
+  memberID,
   projects,
   likedIDs = [],
   isOwner,
@@ -60,7 +65,12 @@ export const ProfileProjectsView = ({
         <ul className={list()}>
           {projects.map((project) => (
             <li key={project.id}>
-              <ProjectCard liked={liked.has(project.id)} project={project} variant="profile" />
+              <ProjectCard
+                liked={liked.has(project.id)}
+                profileMemberID={memberID}
+                project={project}
+                variant="profile"
+              />
             </li>
           ))}
         </ul>

@@ -47,7 +47,7 @@ export async function deleteProject(id: string): Promise<DeleteProjectResult> {
       overrideAccess: true,
     })
     updateTag(CacheTags.PROJECTS.ID(id))
-    updateTag(CacheTags.PROJECTS.AUTHOR(memberID))
+    updateTag(CacheTags.PROJECTS.MEMBER(memberID))
   } catch (error) {
     console.error("[deleteProject] Failed to delete the project", { error, id })
     return { ok: false, error: "server" }
