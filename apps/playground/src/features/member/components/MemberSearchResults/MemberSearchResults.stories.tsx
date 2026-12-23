@@ -20,7 +20,6 @@ export const OneMember: Story = {
   args: { members: mockMemberSummaries.slice(0, 1) },
 }
 
-/** Renders nothing, so the project results move up. */
 export const Empty: Story = {
   args: { members: [] },
 }

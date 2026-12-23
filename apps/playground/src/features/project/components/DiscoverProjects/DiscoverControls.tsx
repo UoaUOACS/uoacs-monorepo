@@ -17,7 +17,7 @@ const DiscoverControlsContent = async ({ searchParams }: DiscoverControlsProps) 
 }
 
 /**
- * The search bar, sort menu and tag filter for the home page's Discover section. It's separate from
+ * The search bar, with its tags, and sort menu for the home page's Discover section. It's separate from
  * {@link DiscoverProjects} so the home page can place it with the hero.
  */
 export const DiscoverControls = ({ searchParams }: DiscoverControlsProps) => (

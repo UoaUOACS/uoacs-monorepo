@@ -4,6 +4,7 @@ import { PlusIcon, XMarkIcon } from "@heroicons/react/24/outline"
 import { Button } from "@uoacs/ui"
 import { cn } from "@uoacs/ui/utils"
 import { useEffect, useId, useState } from "react"
+import { filterOptions } from "@/lib/filterOptions"
 
 export interface ChipSelectProps<T extends string> {
   label: string
@@ -15,24 +16,6 @@ export interface ChipSelectProps<T extends string> {
   value: T[]
   onChange: (value: T[]) => void
   error?: string
-}
-
-/**
- * The options not yet picked that contain the query, ignoring case. An exact match comes first,
- * then those that start with the query, so "c" lists C, then C++, before Docker.
- */
-const filterOptions = <T extends string>(options: readonly T[], value: T[], query: string) => {
-  const needle = query.trim().toLowerCase()
-  const unpicked = options.filter((option) => !value.includes(option))
-  if (!needle) return unpicked
-  const rank = (option: T) => {
-    const text = option.toLowerCase()
-    if (text === needle) return 0
-    if (text.startsWith(needle)) return 1
-    return text.includes(needle) ? 2 : -1
-  }
-  // A stable sort, so options of the same rank keep their order
-  return unpicked.filter((option) => rank(option) >= 0).sort((a, b) => rank(a) - rank(b))
 }
 
 /**

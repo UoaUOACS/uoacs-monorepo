@@ -40,34 +40,49 @@ export const DiscoverProjectsView = ({
   totalPages,
   className,
 }: DiscoverProjectsViewProps) => {
-  const { root, heading } = discoverProjectsVariants({ searching: Boolean(q) })
+  const { root, heading, projects: projectsClass, projectsHeading } = discoverProjectsVariants()
   const headingId = useId()
+  const projectsHeadingId = useId()
   const sectionId = useId()
+
+  const results =
+    projects.length === 0 && isFiltered({ q, tags, sort }) ? (
+      <EmptyState
+        description="Try a different search, fewer tags or another filter."
+        title="No projects found"
+      />
+    ) : (
+      <PaginatedProjectGrid
+        getPageHref={(target) => getDiscoverHref({ q, tags, sort, page: target })}
+        likedIDs={likedIDs}
+        page={page}
+        // Neighbouring pages are only cached without search text
+        prefetchNeighbours={!q}
+        projects={projects}
+        scroll={false}
+        totalPages={totalPages}
+      />
+    )
 
   return (
     <section aria-labelledby={headingId} className={cn(root(), className)} id={sectionId}>
       {/* Page links don't scroll, so this brings the section back into view instead of the top */}
       <ScrollIntoViewOnPageChange page={page} targetId={sectionId} />
       <h2 className={heading()} id={headingId}>
-        {q ? `Results for "${q}"` : "Discover projects"}
+        {q ? "Search results" : "Discover projects"}
       </h2>
-      <MemberSearchResults members={members} />
-      {projects.length === 0 && isFiltered({ q, tags, sort }) ? (
-        <EmptyState
-          description="Try a different search, fewer tags or another filter."
-          title="No projects found"
-        />
+      {/* Only a search looks for members */}
+      {q ? <MemberSearchResults members={members} /> : null}
+      {/* A search shows members too, so its projects get their own heading */}
+      {q ? (
+        <section aria-labelledby={projectsHeadingId} className={projectsClass()}>
+          <h3 className={projectsHeading()} id={projectsHeadingId}>
+            Projects
+          </h3>
+          {results}
+        </section>
       ) : (
-        <PaginatedProjectGrid
-          getPageHref={(target) => getDiscoverHref({ q, tags, sort, page: target })}
-          likedIDs={likedIDs}
-          page={page}
-          // Neighbouring pages are only cached without search text
-          prefetchNeighbours={!q}
-          projects={projects}
-          scroll={false}
-          totalPages={totalPages}
-        />
+        results
       )}
     </section>
   )
