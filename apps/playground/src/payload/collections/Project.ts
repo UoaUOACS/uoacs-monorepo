@@ -18,13 +18,20 @@ import { Slugs } from "@/lib/payload/slugs"
 import { ImageGrid } from "../blocks/ImageGrid"
 import { Text } from "../blocks/Text"
 import { makeDeleteLikesHook } from "../hooks/deleteLikes"
-import { deleteProjectMedia, deleteRemovedProjectMedia } from "../hooks/deleteProjectMedia"
+import {
+  collectProjectMedia,
+  deleteProjectMedia,
+  deleteRemovedProjectMedia,
+} from "../hooks/deleteProjectMedia"
 import { makeRevalidateHooks, revalidateTags } from "../hooks/revalidate"
 import type { Project as ProjectDoc } from "../payload-types"
 import { authorsProjectMedia } from "./ProjectMedia"
 
+// Drafts skip required checks, so a draft saved in the admin panel may have no author
+const memberIDsOf = (doc: ProjectDoc) => (doc.author ? getProjectMemberIDs(doc) : [])
+
 // The project shows on the profile of its author and of each collaborator
-const memberTags = (doc: ProjectDoc) => getProjectMemberIDs(doc).map(CacheTags.PROJECTS.MEMBER)
+const memberTags = (doc: ProjectDoc) => memberIDsOf(doc).map(CacheTags.PROJECTS.MEMBER)
 
 const { afterChange, afterDelete } = makeRevalidateHooks((doc: ProjectDoc) => [
   CacheTags.PROJECTS.ROOT,
@@ -39,8 +46,8 @@ const revalidateRemovedMembers: CollectionAfterChangeHook<ProjectDoc> = ({
   req,
 }) => {
   if (!previousDoc?.author) return
-  const current = new Set(getProjectMemberIDs(doc))
-  const removed = getProjectMemberIDs(previousDoc).filter((id) => !current.has(id))
+  const current = new Set(memberIDsOf(doc))
+  const removed = memberIDsOf(previousDoc).filter((id) => !current.has(id))
   if (removed.length > 0) {
     revalidateTags(removed.map(CacheTags.PROJECTS.MEMBER), req, `project ${doc.id} member removal`)
   }
@@ -52,11 +59,14 @@ const validateWebsite: TextFieldSingleValidation = (value) => !value || validate
 
 export const Project: CollectionConfig = {
   slug: Slugs.Collections.PROJECT,
+  versions: { drafts: true },
   admin: {
     useAsTitle: "name",
   },
   access: {
-    read: () => true,
+    // The app reads through the Local API, which skips this. Over the REST and GraphQL APIs, only
+    // admins see drafts.
+    read: ({ req }) => (req.user ? true : { _status: { equals: "published" } }),
   },
   fields: [
     {
@@ -158,7 +168,7 @@ export const Project: CollectionConfig = {
   ],
   hooks: {
     afterChange: [afterChange, revalidateRemovedMembers, deleteRemovedProjectMedia],
-    beforeDelete: [makeDeleteLikesHook("project")],
+    beforeDelete: [makeDeleteLikesHook("project"), collectProjectMedia],
     afterDelete: [afterDelete, deleteProjectMedia],
   },
 }

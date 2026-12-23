@@ -1,13 +1,21 @@
 import { HeroSection } from "@/features/layout/components/HeroSection/HeroSection"
+import { DiscoverControls } from "@/features/project/components/DiscoverProjects/DiscoverControls"
 import { DiscoverProjects } from "@/features/project/components/DiscoverProjects/DiscoverProjects"
 import { SponsorsSection } from "@/features/sponsor/components/SponsorsSection/SponsorsSection"
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <>
-      <HeroSection />
+      <div className="flex w-full flex-col gap-15">
+        {/* On mobile, the hero has the same space above it as the grid has below the controls.
+            From md, the hero fills the first screen and the search bar starts right below it. */}
+        <div className="flex w-full flex-col gap-10 pt-6 md:gap-0 md:pt-0">
+          <HeroSection />
+          <DiscoverControls searchParams={searchParams} />
+        </div>
 
-      <DiscoverProjects searchParams={searchParams} />
+        <DiscoverProjects searchParams={searchParams} />
+      </div>
 
       <SponsorsSection />
     </>

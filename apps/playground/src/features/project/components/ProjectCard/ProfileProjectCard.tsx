@@ -23,6 +23,9 @@ export const ProfileProjectCard = ({
   const [authorSummary] = toMemberSummaries([author])
   const isCollaboration = profileMemberID !== undefined && profileMemberID !== getRelationID(author)
   const image = typeof coverImage === "object" ? coverImage : undefined
+  const isDraft = project._status === "draft"
+  // A draft has no public page yet, so it opens in the editor
+  const href = isDraft ? Routes.PROJECTS.EDIT(id) : Routes.PROJECTS.ID(id)
   const {
     base,
     imageWrapper,
@@ -47,7 +50,7 @@ export const ProfileProjectCard = ({
 
   return (
     <div className={base({ className })}>
-      <IntentPrefetchLink className={imageWrapper()} href={Routes.PROJECTS.ID(id)}>
+      <IntentPrefetchLink className={imageWrapper()} href={href}>
         {image?.url ? (
           <LazyImage
             alt={name}
@@ -62,7 +65,7 @@ export const ProfileProjectCard = ({
       </IntentPrefetchLink>
 
       <div className={content()}>
-        <IntentPrefetchLink className="flex flex-1 flex-col gap-4" href={Routes.PROJECTS.ID(id)}>
+        <IntentPrefetchLink className="flex flex-1 flex-col gap-4" href={href}>
           {hackathon || awardType ? (
             <div className={awardGroup({ className: "flex-col" })}>
               {hackathon ? (
@@ -88,14 +91,17 @@ export const ProfileProjectCard = ({
           </div>
         </IntentPrefetchLink>
         <div className={footer()}>
-          <LikeButton
-            className={likesGroup()}
-            countClassName={likesCount()}
-            iconClassName={heartIcon()}
-            isLiked={liked}
-            likes={likeCount ?? 0}
-            projectID={id}
-          />
+          {/* Only published projects can be liked */}
+          {!isDraft && (
+            <LikeButton
+              className={likesGroup()}
+              countClassName={likesCount()}
+              iconClassName={heartIcon()}
+              isLiked={liked}
+              likes={likeCount ?? 0}
+              projectID={id}
+            />
+          )}
           <div className={authorGroup()}>
             <MemberAvatar
               className={avatar()}
@@ -112,7 +118,7 @@ export const ProfileProjectCard = ({
         </div>
       </div>
 
-      <ProjectCardMenu className={menu()} isOwner={isOwner} projectID={id} />
+      <ProjectCardMenu className={menu()} isDraft={isDraft} isOwner={isOwner} projectID={id} />
     </div>
   )
 }

@@ -34,6 +34,10 @@ interface PaginationLinkProps extends PaginationBaseProps {
    * server request, so only enable it when the page data is cached.
    */
   prefetchNeighbours?: boolean
+  /**
+   * Whether following a link scrolls the page, as with Next's `Link`. Defaults to `true`.
+   */
+  scroll?: boolean
   onPageChange?: never
 }
 
@@ -44,6 +48,7 @@ interface PaginationButtonProps extends PaginationBaseProps {
   onPageChange: (page: number) => void
   getHref?: never
   prefetchNeighbours?: never
+  scroll?: never
 }
 
 /**
@@ -62,6 +67,7 @@ export type PaginationProps = PaginationLinkProps | PaginationButtonProps
  * @param onPageChange Called with the requested page. Mutually exclusive with `getHref`.
  * @param siblingCount How many pages to show either side of the current page. Defaults to 1.
  * @param prefetchNeighbours Fully prefetch the previous and next pages. Link mode only.
+ * @param scroll Whether following a link scrolls the page. Link mode only.
  * @returns A navigation landmark containing the pagination controls.
  */
 export const Pagination = ({
@@ -71,6 +77,7 @@ export const Pagination = ({
   getHref,
   onPageChange,
   prefetchNeighbours,
+  scroll,
   "aria-label": ariaLabel = "Pagination",
   className,
 }: PaginationProps) => {
@@ -79,7 +86,7 @@ export const Pagination = ({
   const current = Math.min(Math.max(page, 1), totalPages)
   const items = getPageItems(current, totalPages, siblingCount)
   const { root, list, pages, item: itemClass, ellipsis, arrow, arrowIcon } = paginationVariants()
-  const mode = { getHref, onPageChange }
+  const mode = { getHref, onPageChange, scroll }
 
   return (
     <nav aria-label={ariaLabel} className={cn(root(), className)}>

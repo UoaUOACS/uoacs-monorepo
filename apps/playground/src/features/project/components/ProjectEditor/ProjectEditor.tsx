@@ -4,7 +4,7 @@ import { useSelector } from "@tanstack/react-form"
 import { getTabPanelProps } from "@uoacs/ui"
 import { toast } from "@uoacs/ui/toast"
 import { useRouter } from "next/navigation"
-import { Activity, useEffect, useId, useRef, useState, useTransition } from "react"
+import { Activity, useEffect, useId, useLayoutEffect, useRef, useState, useTransition } from "react"
 import { type SaveProjectResult, saveProject } from "@/features/project/actions/saveProject"
 import type { ProjectAuthor } from "@/features/project/components/ProjectHeader/ProjectHeader"
 import {
@@ -12,6 +12,7 @@ import {
   type EditProjectValues,
   isEmptyBlock,
   type MediaLookup,
+  type ProjectSubmitMeta,
   projectFormOptions,
   setSaveErrors,
   toSaveInput,
@@ -35,6 +36,7 @@ const SAVE_ERROR_MESSAGES: Record<Extract<SaveProjectResult, { ok: false }>["err
   unauthenticated: "Sign in again to save",
   unavailable: "We could not check your session. Try again.",
   "not-found": "This project no longer exists",
+  published: "This project is already published, so it cannot go back to a draft",
   server: "Something went wrong. Try again.",
 }
 
@@ -43,6 +45,10 @@ export interface ProjectEditorProps {
    * Omitted when creating a project
    */
   projectID?: string
+  /**
+   * Whether the saved project is published. A new project or a draft can be saved as a draft.
+   */
+  isPublished?: boolean
   initialValues: EditProjectValues
   /**
    * The saved cover image, shown until a new one is picked
@@ -82,14 +88,59 @@ const firstBlockWithError = (fieldErrors: Record<string, string>, blocks: BlockV
   return indexes.length > 0 ? Math.min(...indexes) : undefined
 }
 
-export const ProjectEditor = ({
+/**
+ * The project editor. Next.js keeps a page mounted but hidden after you leave it, and shows it
+ * again on return. So the editor starts fresh once you leave it by discarding, or it would show the
+ * discarded changes. The create page also starts fresh after a save, or it would show the project
+ * just saved, and its next save would update that project.
+ */
+export const ProjectEditor = (props: ProjectEditorProps) => {
+  const [editorKey, setEditorKey] = useState(0)
+  const resetOnHide = useRef(false)
+  // A layout effect's cleanup runs as Next.js hides the page, so the reset is never seen
+  useLayoutEffect(
+    () => () => {
+      if (!resetOnHide.current) return
+      resetOnHide.current = false
+      setEditorKey((key) => key + 1)
+    },
+    [],
+  )
+  const reset = () => {
+    resetOnHide.current = true
+  }
+
+  return (
+    <ProjectEditorForm
+      {...props}
+      key={editorKey}
+      onDiscard={reset}
+      // The edit page keeps its state, as it holds the project as saved
+      onSaved={props.projectID ? undefined : reset}
+    />
+  )
+}
+
+const ProjectEditorForm = ({
   projectID,
+  isPublished = false,
   initialValues,
   coverImageURL,
   media: initialMedia,
   likeCount = 0,
   author,
-}: ProjectEditorProps) => {
+  onDiscard,
+  onSaved,
+}: ProjectEditorProps & {
+  /**
+   * Called when the changes are discarded, before leaving the page
+   */
+  onDiscard?: () => void
+  /**
+   * Called after a successful save, before leaving the page
+   */
+  onSaved?: () => void
+}) => {
   const router = useRouter()
   // Set by the first save on create, so a second save before the redirect updates that project
   const savedID = useRef(projectID)
@@ -144,12 +195,13 @@ export const ProjectEditor = ({
     )
   }
 
-  const save = async (value: EditProjectValues) => {
+  const save = async (value: EditProjectValues, { publish }: ProjectSubmitMeta) => {
     // Indexes of the blocks to save. Empty blocks are skipped, not errors.
     const kept = value.pageContent.flatMap((block, index) => (isEmptyBlock(block) ? [] : [index]))
     const pageContent = kept.map((index) => value.pageContent[index])
     const result = await saveProject(
       toSaveInput({ ...value, pageContent }, savedID.current, savedValues.imageTitles),
+      { publish },
     )
     if (!result.ok) {
       // Back to editor indexes, as the server counts only the saved blocks
@@ -175,8 +227,16 @@ export const ProjectEditor = ({
     // must follow, as TanStack resets the form when the option differs from its defaults.
     setSavedValues(value)
     form.reset(value)
-    toast.success({ description: "Saved" })
-    router.push(Routes.PROJECTS.ID(result.id))
+    onSaved?.()
+    if (publish) {
+      toast.success({ description: "Saved" })
+      router.push(Routes.PROJECTS.ID(result.id))
+      return
+    }
+    toast.success({ description: "Draft saved" })
+    // A draft has no public page, so keep editing it. A new one moves to its edit URL, so a reload
+    // opens the draft rather than a blank project.
+    if (!projectID) router.replace(Routes.PROJECTS.EDIT(result.id))
   }
 
   const form = useAppForm({
@@ -184,7 +244,7 @@ export const ProjectEditor = ({
     defaultValues: savedValues,
     // A failed save's errors make the form invalid, which would disable the button
     canSubmitWhenInvalid: true,
-    onSubmit: ({ value }) => save(value),
+    onSubmit: ({ value, meta }) => save(value, meta),
   })
 
   // Most edits open a text block, and reorder mode is slow to load on first open, so load both
@@ -212,14 +272,21 @@ export const ProjectEditor = ({
         // The last save's errors make the form invalid, so TanStack would skip this save.
         // The summary stays until the result, so it does not flash.
         setSaveErrors(form)
-        void submitForm(form)
+        // A published project only publishes. Otherwise only Submit Project does: Enter, which
+        // clicks the first button, and a submit with no button both save a draft.
+        const submitter = (event.nativeEvent as SubmitEvent).submitter
+        const publish =
+          isPublished || (submitter instanceof HTMLButtonElement && submitter.value === "publish")
+        void submitForm(form, { publish } satisfies ProjectSubmitMeta)
       }}
     >
       <form.AppForm>
         <ProjectEditorToolbar
           form={form}
+          isPublished={isPublished}
           mode={mode}
           modeTabsID={modeTabsID}
+          onDiscard={onDiscard}
           onModeChange={changeMode}
           projectID={projectID}
         />
