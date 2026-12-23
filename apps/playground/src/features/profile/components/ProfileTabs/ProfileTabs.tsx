@@ -44,9 +44,6 @@ export const ProfileTabs = ({
         orientation={orientation}
         tabs={tabs.map(({ id, label }) => ({ value: id, label }))}
       />
-      {orientation === "horizontal" && (
-        <div aria-hidden="true" className="h-px bg-linear-to-r from-pink-300 to-blue-400" />
-      )}
       <div className={panels()}>
         {/* Hidden panels keep their state (such as form input) but skip rendering work */}
         {tabs.map(({ id, content }) => (
