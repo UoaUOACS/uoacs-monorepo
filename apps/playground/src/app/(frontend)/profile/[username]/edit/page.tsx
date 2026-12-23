@@ -1,4 +1,4 @@
-import { AnimatedSuspense, SessionUnavailable } from "@uoacs/ui"
+import { AnimatedSuspense, Heading, SessionUnavailable } from "@uoacs/ui"
 import { notFound } from "next/navigation"
 import type { ReactNode } from "react"
 import { redirectToLogin } from "@/features/auth/auth.helpers"
@@ -13,11 +13,24 @@ import { EditProfileForm } from "@/features/profile/components/EditProfileForm/E
 import { ProfileTabs } from "@/features/profile/components/ProfileTabs/ProfileTabs"
 import { Routes } from "@/lib/routes"
 
-const EditProfileSection = ({ label, children }: { label: string; children: ReactNode }) => (
+interface EditProfileSectionProps {
+  label: string
+  heading?: string
+  children: ReactNode
+}
+
+const EditProfileSection = ({ label, heading, children }: EditProfileSectionProps) => (
   <div className="flex flex-col gap-4">
-    <p className="font-mono text-sm tracking-wide uppercase">
-      <span className="text-pink-500">&#47;/</span> {label}
-    </p>
+    <div className="flex flex-col items-start gap-2">
+      <p className="font-mono text-sm font-medium tracking-wide uppercase">
+        <span className="text-pink-500">&#47;/</span> {label}
+      </p>
+      {heading && (
+        <Heading className="justify-start text-left" h={3}>
+          {heading}
+        </Heading>
+      )}
+    </div>
     {children}
   </div>
 )
@@ -50,7 +63,7 @@ const EditProfileContent = async ({
           id: "general",
           label: "General",
           content: (
-            <EditProfileSection label="General">
+            <EditProfileSection heading="Your info" label="General">
               <MemberDetailsForm member={authMember.member} onSave={editAuthMemberDetails} />
             </EditProfileSection>
           ),
