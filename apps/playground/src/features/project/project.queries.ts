@@ -3,6 +3,7 @@ import { connection } from "next/server"
 import type { Where } from "payload"
 import { getCurrentMember } from "@/features/member/member.queries"
 import type { DiscoverState } from "@/features/project/helpers/discover"
+import { getProjectMemberIDs } from "@/features/project/helpers/projectMemberIDs"
 import {
   FEATURED_PROJECTS_COUNT,
   PROJECT_SORT_OPTIONS,
@@ -137,22 +138,23 @@ export const getProjectByIDCached = async (id: string) => {
   const project = await getProjectByID(id)
   if (!project) return null
   // Collaborators show with their names and pictures thus refresh when any of them change
-  cacheTag(
-    ...[project.author, ...(project.collaborators ?? [])].map((member) =>
-      CacheTags.MEMBERS.ID(getRelationID(member)),
-    ),
-  )
+  cacheTag(...getProjectMemberIDs(project).map(CacheTags.MEMBERS.ID))
   return project
 }
 
-export const getProjectsByAuthor = async (memberID: string) => {
+export const getProjectsByMember = async (memberID: string) => {
   const payload = await getPayloadClient()
   const { docs } = await payload.find({
     collection: Slugs.Collections.PROJECT,
-    where: { author: { equals: memberID }, _status: { equals: "published" } },
+    where: {
+      and: [
+        { _status: { equals: "published" } },
+        { or: [{ author: { equals: memberID } }, { collaborators: { contains: memberID } }] },
+      ],
+    },
     sort: "-createdAt",
     pagination: false,
-    // 2 so the collaborators' profile pictures are populated too
+    // 2 so the author's profile picture is populated too
     depth: 2,
     ...projectCardQuery,
     populate: {
@@ -195,24 +197,20 @@ export const getDraftsByAuthor = async (memberID: string) => {
 }
 
 /**
- * Every project by one member, newest first
+ * Every published project one member authored or collaborated on, newest first
  */
-export const getProjectsByAuthorCached = async (memberID: string) => {
+export const getProjectsByMemberCached = async (memberID: string) => {
   "use cache"
-  cacheTag(CacheTags.PROJECTS.AUTHOR(memberID), CacheTags.MEDIA)
+  cacheTag(CacheTags.PROJECTS.MEMBER(memberID), CacheTags.MEDIA)
   cacheLife("max")
 
-  const projects = await getProjectsByAuthor(memberID)
-  // The cards show collaborators' names and pictures, so refresh when any of them change.
-  // Deduped, as a member can collaborate on several projects and Next keeps only 128 tags per call
-  const collaboratorTags = new Set(
-    projects.flatMap((project) =>
-      (project.collaborators ?? []).map((member) => CacheTags.MEMBERS.ID(getRelationID(member))),
-    ),
+  const projects = await getProjectsByMember(memberID)
+  // The cards show the author's name and picture, so refresh when any member on them changes.
+  // Deduped, as a member can be on several projects and Next keeps only 128 tags per call
+  const memberTags = new Set(
+    projects.flatMap((project) => getProjectMemberIDs(project).map(CacheTags.MEMBERS.ID)),
   )
-  if (collaboratorTags.size > 0) {
-    cacheTag(...collaboratorTags)
-  }
+  cacheTag(...memberTags)
   return projects
 }
 
