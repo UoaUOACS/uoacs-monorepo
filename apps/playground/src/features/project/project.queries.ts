@@ -138,7 +138,6 @@ export const getProjectByIDForViewer = async (id: string) => {
 
   if (project.anonymous && !isOwner) {
     return {
-      ...rest,
       ...project,
       author: "",
       collaborators: [],
