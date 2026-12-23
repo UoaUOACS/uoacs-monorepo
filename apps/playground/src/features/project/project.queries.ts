@@ -11,6 +11,7 @@ import { Slugs } from "@/lib/payload"
 import { getPayloadClient } from "@/lib/payload/getPayloadClient"
 import { getRelationID } from "@/lib/payload/getRelationID"
 import type { Member, Project } from "@/payload/payload-types"
+import type { CurrentMemberResult } from "../member/member.types"
 import type { SearchState } from "../search/helpers/search"
 
 export interface ProjectsPage {
@@ -95,7 +96,6 @@ export const getProjectByID = async (id: string, options?: { preserveAuthor?: bo
   if (project?._status !== "published") return null
   return project ?? null
 }
-
 const getRawProjectByIDCached = async (id: string) => {
   "use cache"
   cacheTag(CacheTags.PROJECTS.ID(id), CacheTags.MEDIA)
@@ -104,22 +104,42 @@ const getRawProjectByIDCached = async (id: string) => {
   const project = await getProjectByID(id, { preserveAuthor: true })
   if (!project) return null
 
-  cacheTag(CacheTags.MEMBERS.ID(getRelationID(project.author)))
+  const memberTags = [
+    ...new Set(
+      [project.author, ...(project.collaborators ?? [])]
+        .filter((member): member is NonNullable<typeof member> => Boolean(member))
+        .map((member) => CacheTags.MEMBERS.ID(getRelationID(member))),
+    ),
+  ]
+  if (memberTags.length > 0) cacheTag(...memberTags)
+
   return project
 }
 
+const getCurrentMemberSafe = async (): Promise<CurrentMemberResult> => {
+  try {
+    return await getCurrentMember()
+  } catch {
+    return { status: "unavailable" }
+  }
+}
+
 export const getProjectByIDForViewer = async (id: string) => {
-  const [project, current] = await Promise.all([getRawProjectByIDCached(id), getCurrentMember()])
+  const [project, current] = await Promise.all([
+    getRawProjectByIDCached(id),
+    getCurrentMemberSafe(),
+  ])
   if (!project) return null
 
   const isOwner =
     current.status === "authenticated" &&
-    String(getRelationID(project.author)) === String(current.member.id)
+    project.author != null &&
+    String(current.member.id) === String(getRelationID(project.author))
 
   if (project.anonymous && !isOwner) {
     return {
       ...project,
-      author: null as unknown as Project["author"],
+      author: null,
       collaborators: [],
     }
   }
