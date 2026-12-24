@@ -198,26 +198,6 @@ export const ProfileNoImageOwner: Story = {
   },
 }
 
-export const ProfileWithCollaborators: Story = {
-  name: "Profile with collaborators",
-  parameters: { layout: "padded" },
-  decorators: profileDecorators,
-  args: {
-    variant: "profile",
-    project: { ...mockProfileProject, collaborators: mockProjectCollaborators.slice(0, 5) },
-  },
-}
-
-export const ProfileOneCollaborator: Story = {
-  name: "Profile one collaborator",
-  parameters: { layout: "padded" },
-  decorators: profileDecorators,
-  args: {
-    variant: "profile",
-    project: { ...mockProfileProject, collaborators: mockProjectCollaborators.slice(0, 1) },
-  },
-}
-
 export const ProfileLongSummary: Story = {
   name: "Profile long summary",
   parameters: { layout: "padded" },
@@ -237,6 +217,22 @@ export const ProfileLongTitle: Story = {
     project: {
       ...mockProfileProject,
       name: "A Very Long Project Title That Might Wrap Onto Several Lines Beside The Image",
+    },
+  },
+}
+
+export const ProfileDraftOwner: Story = {
+  name: "Profile draft owner (Submit in the actions menu, no likes)",
+  parameters: { layout: "padded" },
+  decorators: profileDecorators,
+  beforeEach: signInAsAuthor,
+  args: {
+    variant: "profile",
+    project: {
+      ...mockProfileProject,
+      awardType: undefined,
+      awardEvent: undefined,
+      _status: "draft",
     },
   },
 }
@@ -263,4 +259,19 @@ export const ProfileMobile: Story = {
   globals: { viewport: { value: "mobile2", isRotated: false } },
   decorators: profileDecorators,
   args: { variant: "profile", project: mockProfileProject },
+}
+
+export const ProfileCollaborator: Story = {
+  name: "Profile on a collaborator's page",
+  parameters: { layout: "padded" },
+  decorators: profileDecorators,
+  args: {
+    variant: "profile",
+    profileMemberID: mockMember.id,
+    project: {
+      ...mockProfileProject,
+      author: mockProjectCollaborators[0],
+      collaborators: [mockMember],
+    },
+  },
 }
