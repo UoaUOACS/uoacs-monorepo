@@ -1,6 +1,7 @@
 "use client"
 
 import { getTabPanelProps, Tabs } from "@uoacs/ui"
+import { useQueryState } from "nuqs"
 import { Activity, type ReactNode, useEffect, useId, useState } from "react"
 import { type ProfileTabsVariants, profileTabsVariants } from "./ProfileTabs.variants"
 
@@ -43,7 +44,8 @@ export const ProfileTabs = ({
   orientation = "horizontal",
 }: ProfileTabsProps) => {
   const tabsId = useId()
-  const [selected, setSelected] = useState(defaultTabId ?? tabs[0]?.id)
+  const [tab, setTab] = useQueryState("tab")
+  const defaultID = defaultTabId ?? tabs[0]?.id
   // Starts empty, so the base tabs render on the server and first client render alike
   const [streamed, setStreamed] = useState<ProfileTab[]>([])
 
@@ -75,7 +77,7 @@ export const ProfileTabs = ({
   const allTabs = [...tabs, ...streamed]
   // The tabs can change between renders, e.g. the owner's Drafts tab vanishing on sign-out,
   // so ignore a selection that no longer exists
-  const selectedId = allTabs.some(({ id }) => id === selected) ? selected : allTabs[0]?.id
+  const selectedId = allTabs.find(({ id }) => id === tab)?.id ?? defaultID
   const { root, list, panels } = profileTabsVariants({ orientation })
 
   return (
@@ -84,7 +86,7 @@ export const ProfileTabs = ({
         activeTab={selectedId}
         className={list()}
         id={tabsId}
-        onTabChange={setSelected}
+        onTabChange={(id) => setTab(id === defaultID ? null : id)}
         orientation={orientation}
         tabs={allTabs.map(({ id, label }) => ({ value: id, label }))}
       />

@@ -5,6 +5,7 @@ export const Routes = {
   PROFILE: {
     ROOT: "/profile",
     USERNAME: (username: Member["username"]) => `/profile/${username}`,
+    DRAFTS: (username: Member["username"]) => `/profile/${username}?tab=drafts`,
     EDIT: (username: Member["username"]) => `/profile/${username}/edit`,
   },
   SEARCH: "/search",
