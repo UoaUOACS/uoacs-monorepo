@@ -1,7 +1,7 @@
 "use client"
 
 import { getTabPanelProps, Tabs } from "@uoacs/ui"
-import { Activity, type ReactNode, useEffect, useId, useState } from "react"
+import { Activity, type ReactNode, startTransition, useEffect, useId, useState } from "react"
 import { type ProfileTabsVariants, profileTabsVariants } from "./ProfileTabs.variants"
 
 export type ProfileTab = {
@@ -61,7 +61,7 @@ export const ProfileTabs = ({
     let cancelled = false
     moreTabs.then(
       (resolved) => {
-        if (!cancelled) setStreamed(resolved)
+        if (!cancelled) startTransition(() => setStreamed(resolved))
       },
       () => {
         if (!cancelled) setStreamed([])

@@ -26,22 +26,14 @@ const ProfileContent = async ({ params }: Pick<PageProps<"/profile/[username]">,
 
   const member = await getMemberByUsernameCached(username)
   if (!member) notFound()
-  const isOwner = await isProfileOwner(member.id)
 
-  // The Drafts tab is appended once the session has been checked, so the base tabs do not wait
-  // on auth. It is empty until the drafts page exists, and only the owner is offered it at all.
-  const moreTabs: Promise<ProfileTab[]> = getCurrentMember()
-    .then((current) =>
-      current.status === "authenticated" && current.member.id === member.id
-        ? [{ id: "drafts", label: "Drafts", content: null }]
-        : [],
-    )
-    .catch((error) => {
-      // The promise is read in a client component, where a rejection has no error boundary
-      // to land in, so every failure degrades to no streamed tabs
-      console.error("[ProfilePage] Failed to load the session's member data", { error })
-      return []
-    })
+  // Streamed so the base tabs do not wait on auth. Only for the owner, as every tab's content is
+  // sent to the browser, even when hidden
+  const moreTabs: Promise<ProfileTab[]> = isProfileOwner(member.id).then((isOwner) =>
+    isOwner
+      ? [{ id: "drafts", label: "Drafts", content: <ProfileDrafts memberID={member.id} /> }]
+      : [],
+  )
 
   return (
     <ProfileTabs
@@ -53,10 +45,6 @@ const ProfileContent = async ({ params }: Pick<PageProps<"/profile/[username]">,
           label: "About",
           content: <ProfileAbout biography={member.bio} skills={member.skills ?? undefined} />,
         },
-        // Only for the owner, as every tab's content is sent to the browser, even when hidden
-        ...(isOwner
-          ? [{ id: "drafts", label: "Drafts", content: <ProfileDrafts memberID={member.id} /> }]
-          : []),
       ]}
     />
   )
