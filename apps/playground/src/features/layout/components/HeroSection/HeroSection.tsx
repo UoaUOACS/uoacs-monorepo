@@ -6,57 +6,71 @@ import { Routes } from "@/lib/routes"
 export const HeroSection = () => {
   return (
     <div className="mx-auto flex w-full max-w-full flex-col items-center justify-center gap-0 text-left md:-mt-9 md:min-h-[calc(100dvh-88px)] md:gap-0 lg:flex-row">
-      <div className="z-10 mx-auto flex w-[80%] min-w-min flex-col items-start gap-3 md:w-min md:max-w-full">
+      <div className="z-10 mx-auto flex w-min flex-col items-start gap-3 md:max-w-full">
         <div className="flex w-max max-w-full flex-col items-start justify-start font-cartograph whitespace-nowrap sm:flex-row sm:gap-2">
-          <Heading className="pr-4 font-cartograph font-bold tracking-[-10%]" h={2}>
+          {/* Larger than heading-2's text-5xl below md, so the title is at least as wide as the
+              buttons side by side and the column is flush */}
+          <Heading
+            className="pr-4 font-cartograph text-7xl font-bold tracking-[-10%] md:text-8xl"
+            h={2}
+          >
             Project
           </Heading>
-          <Heading className="font-cartograph font-bold tracking-[-10%] text-primary" h={2} period>
+          {/* The gradient is clipped to the text, so the period keeps its own solid colour. Its last
+              stop sits past the end of the word, so the word stops short of the palest pink. The
+              padding extends it under the descenders of "y" and "g", which hang below the
+              leading-none line box, and the negative margin cancels it out in the layout. On hover
+              it fades to purple, pink and coral: Tailwind registers its gradient stops as typed
+              properties, so their colours and positions can transition. */}
+          <Heading
+            className="-mb-[0.2em] bg-linear-to-r from-primary from-70% via-[#FF7CAC] via-90% to-[#FFE7F0] to-125% bg-clip-text pb-[0.2em] font-cartograph text-7xl font-bold tracking-[-10%] text-transparent [transition-property:--tw-gradient-from,--tw-gradient-via,--tw-gradient-to,--tw-gradient-from-position,--tw-gradient-via-position,--tw-gradient-to-position] duration-500 hover:from-[#A939E4] hover:from-0% hover:via-[#FF51A5] hover:via-40% hover:to-[#FE8268] hover:to-87% motion-reduce:transition-none md:text-8xl"
+            h={2}
+            period
+          >
             Playground
           </Heading>
         </div>
 
-        <p className="flex items-baseline gap-2 text-left font-cartograph text-xs text-pretty text-secondary md:text-base">
-          <span className="shrink-0 font-semibold text-primary">/*</span>
-          <span className="flex-1">
+        <p className="flex items-baseline gap-2 text-left font-cartograph text-xs text-pretty md:text-base">
+          <span className="shrink-0 font-semibold">/*</span>
+          <span className="flex-1 text-secondary">
             {" "}
             A space to showcase student projects, creativity, and innovation. Explore what our
             students have created and get inspired!{" "}
-            <span className="font-semibold text-primary">*/</span>
+            <span className="font-semibold text-black">*/</span>
           </span>
         </p>
 
-        <div className="flex w-max max-w-full flex-row items-center justify-center gap-2 whitespace-nowrap">
-          <Link href={Routes.PROJECTS.CREATE}>
+        {/* Below md, the buttons stretch to the title's width so the column is flush */}
+        <div className="flex w-full flex-row items-center gap-2 whitespace-nowrap md:w-max md:max-w-full">
+          <Link className="flex-1 md:flex-none" href={Routes.PROJECTS.CREATE}>
             <Button
-              className="text-xs whitespace-nowrap md:text-base"
+              className="w-full text-xs whitespace-nowrap md:w-auto md:text-base"
               font="cartograph"
               shape="pill"
               size="md"
               tabIndex={-1}
-              theme="primary-dark"
+              theme="dark"
             >
               Start Creating Now!
             </Button>
           </Link>
 
-          <Link href={Routes.SEARCH}>
+          <Link className="flex-1 md:flex-none" href={Routes.SEARCH}>
             <Button
-              className="text-xs whitespace-nowrap md:text-base"
+              className="w-full text-xs whitespace-nowrap md:w-auto md:text-base"
               font="cartograph"
               shape="pill"
               size="md"
               tabIndex={-1}
-              theme="primary-dark"
+              theme="dark"
             >
               Browse
             </Button>
           </Link>
         </div>
 
-        <div className="h-1.5 w-full bg-linear-to-r from-[#FF307C] to-[#2134FF] mask-[linear-gradient(to_right,white,transparent)]" />
-
-        <div className="flex flex-col items-start justify-start gap-4 md:w-full">
+        <div className="mt-2 flex flex-col items-start justify-start gap-4 md:w-full">
           <a
             className="group text-xs text-black underline decoration-transparent decoration-1 underline-offset-4 transition-colors duration-300 hover:text-secondary hover:decoration-current md:text-base"
             href={process.env.NEXT_PUBLIC_WEBSITE_URL}
@@ -70,10 +84,12 @@ export const HeroSection = () => {
         </div>
       </div>
 
-      <div className="pointer-events-none relative ml-auto hidden shrink-0 items-center justify-end lg:flex">
+      {/* Hugs the screen's right edge: the negative margin cancels the layout's lg:px-20, plus the
+          space beside the 1480px container on wider screens. The image fills the hero's height. */}
+      <div className="pointer-events-none relative ml-auto hidden shrink-0 items-center justify-end lg:-mr-[calc(5rem+max(0px,(100vw-1480px)/2))] lg:flex">
         <Image
           alt=""
-          className="h-auto max-h-[calc(100dvh-88px)] w-auto object-contain object-right"
+          className="h-[calc(100dvh-88px)] w-auto max-w-none object-contain object-right"
           height={889}
           loading="eager"
           preload

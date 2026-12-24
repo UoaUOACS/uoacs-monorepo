@@ -13,7 +13,7 @@ export const ProjectCardSkeleton = ({ variant }: ProjectCardVariants) => {
   if (variant === "profile") {
     return (
       <div className={base()}>
-        <Skeleton className={cn(imageWrapper(), "h-auto rounded-2xl")} />
+        <Skeleton className={cn(imageWrapper(), "h-auto")} />
         <div className={content()}>
           <div className={cn(textGroup(), "space-y-2")}>
             <Skeleton className="w-48 text-3xl" shape="text" />
@@ -27,7 +27,7 @@ export const ProjectCardSkeleton = ({ variant }: ProjectCardVariants) => {
 
   return (
     <div className="flex w-full max-w-sm flex-col">
-      <Skeleton className="aspect-4/3 h-auto rounded-2xl" />
+      <Skeleton className="aspect-4/3 h-auto rounded-sm" />
       <div className={footer()}>
         <div className={authorGroup()}>
           <Skeleton className="size-4.5 shrink-0 rounded-sm" />
