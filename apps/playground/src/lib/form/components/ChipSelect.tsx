@@ -149,7 +149,9 @@ export const ChipSelect = <T extends string>({
                       onClick={() => add(option)}
                       // Keeps focus in the search box, so its blur doesn't close the list first
                       onMouseDown={(event) => event.preventDefault()}
-                      onMouseEnter={() => setActiveIndex(index)}
+                      // Only on real movement, so arrow keys scrolling the list under a resting pointer keep their
+                      // highlight
+                      onMouseMove={() => setActiveIndex(index)}
                       role="option"
                     >
                       {option}

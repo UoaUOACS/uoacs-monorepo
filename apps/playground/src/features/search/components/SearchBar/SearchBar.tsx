@@ -85,7 +85,7 @@ export const SearchBar = ({
     <search
       className={cn(
         // The icons are centred on the first line, so they stay put as the bar grows
-        "relative flex min-h-14 w-full cursor-text flex-wrap items-center gap-2 rounded-3xl border border-gray-200 bg-white py-2 pr-12 pl-12 focus-within:ring-2 focus-within:ring-primary/50 has-disabled:cursor-not-allowed has-disabled:opacity-50 md:min-h-16 md:pr-16 md:pl-16",
+        "relative flex min-h-14 w-full cursor-text flex-wrap items-center gap-2 rounded-3xl border border-gray-200 bg-white py-2 pr-12 pl-12 has-disabled:cursor-not-allowed has-disabled:opacity-50 md:min-h-16 md:pr-16 md:pl-16",
         containerClassName,
       )}
       // Clicking the bar around the text, e.g. beside the start content, still focuses the field

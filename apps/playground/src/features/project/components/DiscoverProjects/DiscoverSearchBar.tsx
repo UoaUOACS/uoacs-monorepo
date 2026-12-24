@@ -1,24 +1,17 @@
 "use client"
 
 import { TagIcon, XMarkIcon } from "@heroicons/react/24/outline"
-import { useDebouncer } from "@tanstack/react-pacer"
 import { cn } from "@uoacs/ui/utils"
 import Form from "next/form"
-import { useRouter } from "next/navigation"
-import { useId, useOptimistic, useState, useTransition } from "react"
+import { useId, useState } from "react"
 import { type ProjectTag, projectTags } from "@/features/project/constants/tags.constants"
-import { type DiscoverState, getDiscoverHref } from "@/features/project/helpers/discover"
 import { DEFAULT_PROJECT_SORT } from "@/features/project/project.constants"
+import type { ProjectSort } from "@/features/project/types/enums"
 import { SearchBar } from "@/features/search/components/SearchBar/SearchBar"
 import { filterOptions } from "@/lib/filterOptions"
 import { Routes } from "@/lib/routes"
 
 const MAX_TAG_SUGGESTIONS = 6
-
-/**
- * How long typing pauses before the results update
- */
-const SEARCH_WAIT_MS = 300
 
 /**
  * Tags that match the end of the text, and the text before that end. Tries the longest end first,
@@ -40,79 +33,50 @@ const suggestTags = (text: string, picked: ProjectTag[]) => {
   return { rest: text, matches: [] }
 }
 
-type DiscoverSearchBarProps = Pick<DiscoverState, "q" | "tags" | "sort">
+interface DiscoverSearchBarProps {
+  text: string
+  tags: ProjectTag[]
+  sort: ProjectSort
+  onTextChange: (text: string) => void
+  /**
+   * Called with a picked tag and `rest`, the text that wasn't part of the tag
+   */
+  onAddTag: (tag: ProjectTag, rest: string) => void
+  onRemoveTag: (tag: ProjectTag) => void
+  /**
+   * Called as the form submits the text, which it does itself
+   */
+  onSubmit: () => void
+}
 
 /**
  * The Discover section's search bar. Its picked tags sit inside it before the text, and typing
- * suggests matching tags below it. The results follow the text as the member types, and picking or
- * removing a tag goes to the first page at once, each keeping the sort.
+ * suggests matching tags below it. {@link DiscoverControlsView} holds the text, tags and sort, and
+ * goes to their results.
  *
  * Arrow keys move through the suggestions and Enter picks the highlighted one; with none
  * highlighted, Enter searches for the text. Backspace in an empty field removes the last tag.
  */
-export const DiscoverSearchBar = ({ q, tags, sort }: DiscoverSearchBarProps) => {
-  const router = useRouter()
-  const [, startTransition] = useTransition()
-  // Shows the new tags at once, as the projects for them load
-  const [optimisticTags, setOptimisticTags] = useOptimistic(tags)
-  const [text, setText] = useState(q)
-  // The search this bar last went to. Its results arrive while the member may have typed on, so
-  // they must not replace the text.
-  const [sentQ, setSentQ] = useState(q)
-  // Follows any other change to the URL's search, e.g. back and forward, without losing focus
-  const [shownQ, setShownQ] = useState(q)
-  if (q !== shownQ) {
-    setShownQ(q)
-    if (q !== sentQ) {
-      setSentQ(q)
-      setText(q)
-    }
-  }
+export const DiscoverSearchBar = ({
+  text,
+  tags,
+  sort,
+  onTextChange,
+  onAddTag,
+  onRemoveTag,
+  onSubmit,
+}: DiscoverSearchBarProps) => {
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
   const listboxId = useId()
   const optionId = (index: number) => `${listboxId}-${index}`
 
-  const { rest, matches } = suggestTags(text, optimisticTags)
+  const { rest, matches } = suggestTags(text, tags)
   const showList = open && matches.length > 0
 
-  /**
-   * Goes to the first page of results. `replace` keeps typing from adding a history entry for every
-   * pause.
-   */
-  const go = (nextQ: string, nextTags: ProjectTag[], replace = false) => {
-    setSentQ(nextQ)
-    startTransition(() => {
-      setOptimisticTags(nextTags)
-      const href = getDiscoverHref({ q: nextQ, tags: nextTags, sort })
-      if (replace) router.replace(href, { scroll: false })
-      else router.push(href, { scroll: false })
-    })
-  }
-
-  const searchAsYouType = useDebouncer(
-    (value: string) => {
-      const nextQ = value.trim()
-      // e.g. a space typed between words, which the search ignores
-      if (nextQ !== sentQ) go(nextQ, optimisticTags, true)
-    },
-    { wait: SEARCH_WAIT_MS },
-  )
-
-  const addTag = (tag: ProjectTag) => {
-    // The text that matched the tag goes into the tag, so it must not be searched for too
-    searchAsYouType.cancel()
-    setText(rest)
+  const pickTag = (tag: ProjectTag) => {
     setActiveIndex(-1)
-    go(rest, [...optimisticTags, tag])
-  }
-
-  const removeTag = (tag: ProjectTag) => {
-    searchAsYouType.cancel()
-    go(
-      text.trim(),
-      optimisticTags.filter((other) => other !== tag),
-    )
+    onAddTag(tag, rest)
   }
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -131,7 +95,7 @@ export const DiscoverSearchBar = ({ q, tags, sort }: DiscoverSearchBarProps) => 
         // Picks the highlighted tag instead of searching for the text
         if (showList && activeIndex >= 0 && matches[activeIndex]) {
           event.preventDefault()
-          addTag(matches[activeIndex])
+          pickTag(matches[activeIndex])
         }
         return
       case "Escape":
@@ -143,8 +107,8 @@ export const DiscoverSearchBar = ({ q, tags, sort }: DiscoverSearchBarProps) => 
       case "Backspace": {
         const input = event.currentTarget
         const atStart = input.selectionStart === 0 && input.selectionEnd === 0
-        const lastTag = optimisticTags.at(-1)
-        if (atStart && lastTag) removeTag(lastTag)
+        const lastTag = tags.at(-1)
+        if (atStart && lastTag) onRemoveTag(lastTag)
         return
       }
     }
@@ -153,15 +117,7 @@ export const DiscoverSearchBar = ({ q, tags, sort }: DiscoverSearchBarProps) => 
   return (
     // Enter searches at once, and without JavaScript the form still searches, keeping the tags and
     // sort
-    <Form
-      action={Routes.HOME}
-      className="relative w-full"
-      onSubmit={() => {
-        searchAsYouType.cancel()
-        setSentQ(text.trim())
-      }}
-      scroll={false}
-    >
+    <Form action={Routes.HOME} className="relative w-full" onSubmit={onSubmit} scroll={false}>
       <SearchBar
         aria-activedescendant={showList && activeIndex >= 0 ? optionId(activeIndex) : undefined}
         aria-autocomplete="list"
@@ -173,14 +129,13 @@ export const DiscoverSearchBar = ({ q, tags, sort }: DiscoverSearchBarProps) => 
         onFocus={() => setOpen(true)}
         onKeyDown={handleKeyDown}
         onValueChange={(value) => {
-          setText(value)
-          searchAsYouType.maybeExecute(value)
+          onTextChange(value)
           setActiveIndex(-1)
           setOpen(true)
         }}
-        placeholder={optimisticTags.length > 0 ? "Search..." : "Search projects, users, tags..."}
+        placeholder={tags.length > 0 ? "Search..." : "Search projects, users, tags..."}
         role="combobox"
-        startContent={optimisticTags.map((tag) => (
+        startContent={tags.map((tag) => (
           <span
             className="flex shrink-0 items-center gap-1 rounded-full bg-gray-100 py-0.5 pr-1 pl-2.5 text-xs text-gray-900 md:py-1 md:pl-3 md:text-sm"
             key={tag}
@@ -189,7 +144,7 @@ export const DiscoverSearchBar = ({ q, tags, sort }: DiscoverSearchBarProps) => 
             <button
               aria-label={`Remove ${tag}`}
               className="flex size-5 items-center justify-center rounded-full transition-colors hover:bg-gray-200 md:size-6"
-              onClick={() => removeTag(tag)}
+              onClick={() => onRemoveTag(tag)}
               type="button"
             >
               <XMarkIcon aria-hidden="true" className="size-4" />
@@ -198,9 +153,7 @@ export const DiscoverSearchBar = ({ q, tags, sort }: DiscoverSearchBarProps) => 
         ))}
         value={text}
       />
-      {optimisticTags.length > 0 && (
-        <input name="tags" type="hidden" value={optimisticTags.join(",")} />
-      )}
+      {tags.length > 0 && <input name="tags" type="hidden" value={tags.join(",")} />}
       {sort !== DEFAULT_PROJECT_SORT && <input name="sort" type="hidden" value={sort} />}
       {showList && (
         <div
@@ -220,7 +173,7 @@ export const DiscoverSearchBar = ({ q, tags, sort }: DiscoverSearchBarProps) => 
               )}
               id={optionId(index)}
               key={tag}
-              onClick={() => addTag(tag)}
+              onClick={() => pickTag(tag)}
               // Keeps focus in the search bar, so its blur doesn't close the list first
               onMouseDown={(event) => event.preventDefault()}
               // Only on real movement, so a list that opens under a resting pointer has no highlight, and

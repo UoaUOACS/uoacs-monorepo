@@ -19,13 +19,23 @@ const logLikesError = (err: unknown) => {
   console.error("[DiscoverProjects] failed to load liked projects", { error: err })
 }
 
+const logMembersError = (err: unknown) => {
+  console.error("[DiscoverProjects] failed to search members", { error: err })
+}
+
 const DiscoverProjectsContent = async ({ searchParams }: DiscoverProjectsProps) => {
   const state = await loadDiscoverParams(searchParams)
   const { q, ...rest } = state
   // Without search text, the page is cached
   const [{ projects, totalPages }, members] = await Promise.all([
     q ? searchProjects(state) : getProjectsCached(rest),
-    q ? searchMembersByName(q) : [],
+    // A failed member search shows no members, rather than losing the projects too
+    q
+      ? searchMembersByName(q).catch((err) => {
+          logMembersError(err)
+          return []
+        })
+      : [],
   ])
 
   // Send pages past the end, e.g. from an old link after projects were removed, to the last page

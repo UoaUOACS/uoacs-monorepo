@@ -9,6 +9,10 @@ interface ProjectSortDropdownProps {
    */
   getSortHref: (sort: ProjectSort) => string
   /**
+   * Called with the sort whose link is being followed
+   */
+  onSelect?: (sort: ProjectSort) => void
+  /**
    * Whether following a sort link scrolls the page. Defaults to `true`.
    */
   scroll?: boolean
@@ -17,7 +21,12 @@ interface ProjectSortDropdownProps {
 /**
  * The sort menu for a list of projects. Each option links to the first page of the new sort.
  */
-export const ProjectSortDropdown = ({ sort, getSortHref, scroll }: ProjectSortDropdownProps) => (
+export const ProjectSortDropdown = ({
+  sort,
+  getSortHref,
+  onSelect,
+  scroll,
+}: ProjectSortDropdownProps) => (
   <Dropdown
     className="rounded-sm border border-gray-300 font-cartograph text-sm hover:border-gray-400 aria-expanded:border-gray-400"
     label={
@@ -30,6 +39,7 @@ export const ProjectSortDropdown = ({ sort, getSortHref, scroll }: ProjectSortDr
       active: value === sort,
       href: getSortHref(value),
       label: PROJECT_SORT_OPTIONS[value].label,
+      onClick: onSelect && (() => onSelect(value)),
       scroll,
     }))}
     theme="ghost"
