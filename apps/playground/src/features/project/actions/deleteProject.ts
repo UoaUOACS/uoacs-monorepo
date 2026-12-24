@@ -47,7 +47,7 @@ export async function deleteProject(id: string): Promise<DeleteProjectResult> {
       overrideAccess: true,
     })
     updateTag(CacheTags.PROJECTS.ID(id))
-    updateTag(CacheTags.PROJECTS.AUTHOR(memberID))
+    updateTag(CacheTags.PROJECTS.MEMBER(memberID))
     // The collection's hook refreshes Discover in the background, which would list the deleted
     // project once more, so expire it now
     updateTag(CacheTags.PROJECTS.ROOT)
