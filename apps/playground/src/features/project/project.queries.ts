@@ -3,6 +3,7 @@ import { connection } from "next/server"
 import type { Where } from "payload"
 import { getCurrentMember } from "@/features/member/member.queries"
 import type { DiscoverState } from "@/features/project/helpers/discover"
+import { getProjectMemberIDs } from "@/features/project/helpers/projectMemberIDs"
 import { PROJECT_SORT_OPTIONS, PROJECTS_PER_PAGE } from "@/features/project/project.constants"
 import { objectIDSchema } from "@/features/project/schemas/objectID.schema"
 import type { ProjectSort } from "@/features/project/types/enums"
@@ -157,17 +158,11 @@ export const getProjectByIDCached = async (id: string) => {
   const project = await getProjectByID(id)
   if (!project) return null
   // Collaborators show with their names and pictures thus refresh when any of them change
-  const memberTags = [project.author, ...(project.collaborators ?? [])]
-    .filter((member): member is NonNullable<typeof member> => Boolean(member))
-    .map((member) => CacheTags.MEMBERS.ID(getRelationID(member)))
-
-  if (memberTags.length > 0) {
-    cacheTag(...memberTags)
-  }
+  cacheTag(...getProjectMemberIDs(project).map(CacheTags.MEMBERS.ID))
   return project
 }
 
-export const getProjectsByAuthor = async (
+export const getProjectsByMember = async (
   memberID: string,
   { includeAnonymous = false }: { includeAnonymous?: boolean } = {},
 ) => {
@@ -179,18 +174,26 @@ export const getProjectsByAuthor = async (
     includeAnonymous && currentMember && String(currentMember.id) === String(memberID),
   )
 
+  const memberFilter: Where = {
+    or: [{ author: { equals: memberID } }, { collaborators: { contains: memberID } }],
+  }
+
   const { docs } = await payload.find({
     collection: Slugs.Collections.PROJECT,
     where: isOwner
-      ? { author: { equals: memberID }, _status: { equals: "published" } }
+      ? {
+          and: [{ _status: { equals: "published" } }, memberFilter],
+        }
       : {
-          author: { equals: memberID },
-          _status: { equals: "published" },
-          anonymous: { not_equals: true },
+          and: [
+            { _status: { equals: "published" } },
+            { anonymous: { not_equals: true } },
+            memberFilter,
+          ],
         },
     sort: "-createdAt",
     pagination: false,
-    // 2 so the collaborators' profile pictures are populated too
+    // 2 so the author's profile picture is populated too
     depth: 2,
     ...(isOwner && currentMember
       ? {
@@ -212,6 +215,7 @@ export const getProjectsByAuthor = async (
       },
     },
   })
+
   return docs
 }
 
@@ -256,24 +260,20 @@ export const getDraftsByAuthor = async (memberID: string) => {
 }
 
 /**
- * Every project by one member, newest first
+ * Every published project one member authored or collaborated on, newest first
  */
-export const getProjectsByAuthorCached = async (memberID: string) => {
+export const getProjectsByMemberCached = async (memberID: string) => {
   "use cache"
-  cacheTag(CacheTags.PROJECTS.AUTHOR(memberID), CacheTags.MEDIA)
+  cacheTag(CacheTags.PROJECTS.MEMBER(memberID), CacheTags.MEDIA)
   cacheLife("max")
 
-  const projects = await getProjectsByAuthor(memberID)
-  // The cards show collaborators' names and pictures, so refresh when any of them change.
-  // Deduped, as a member can collaborate on several projects and Next keeps only 128 tags per call
-  const collaboratorTags = new Set(
-    projects.flatMap((project) =>
-      (project.collaborators ?? []).map((member) => CacheTags.MEMBERS.ID(getRelationID(member))),
-    ),
+  const projects = await getProjectsByMember(memberID)
+  // The cards show the author's name and picture, so refresh when any member on them changes.
+  // Deduped, as a member can be on several projects and Next keeps only 128 tags per call
+  const memberTags = new Set(
+    projects.flatMap((project) => getProjectMemberIDs(project).map(CacheTags.MEMBERS.ID)),
   )
-  if (collaboratorTags.size > 0) {
-    cacheTag(...collaboratorTags)
-  }
+  cacheTag(...memberTags)
   return projects
 }
 

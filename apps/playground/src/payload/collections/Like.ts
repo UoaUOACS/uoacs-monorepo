@@ -13,10 +13,12 @@ const { afterChange, afterDelete } = makeRevalidateHooks((doc: LikeDoc) => [
   CacheTags.MEMBERS.LIKES(getRelationID(doc.member)),
 ])
 
-// The count also shows on the author's profile, so refresh their project list too
+// The count also shows on the author's and collaborators' profiles, so refresh their project lists
 const adjustCount = async (req: PayloadRequest, doc: LikeDoc, delta: 1 | -1) => {
-  const authorID = await adjustLikeCount(req, getRelationID(doc.project), delta)
-  if (authorID) revalidateTags([CacheTags.PROJECTS.AUTHOR(authorID)], req, `like ${doc.id} count`)
+  const memberIDs = await adjustLikeCount(req, getRelationID(doc.project), delta)
+  if (memberIDs) {
+    revalidateTags(memberIDs.map(CacheTags.PROJECTS.MEMBER), req, `like ${doc.id} count`)
+  }
 }
 
 export const Like: CollectionConfig = {

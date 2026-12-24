@@ -1,5 +1,10 @@
-import type { CollectionConfig, TextFieldSingleValidation } from "payload"
+import type {
+  CollectionAfterChangeHook,
+  CollectionConfig,
+  TextFieldSingleValidation,
+} from "payload"
 import { validateGithubURL, validateWebsiteURL } from "@/features/project/helpers/links"
+import { getProjectMemberIDs } from "@/features/project/helpers/projectMemberIDs"
 import {
   HACKATHON_NAME_MAX_LENGTH,
   PROJECT_MAX_BLOCKS,
@@ -20,17 +25,36 @@ import {
   deleteRemovedProjectMedia,
 } from "../hooks/deleteProjectMedia"
 import { guardAnonymousAttributionQuery } from "../hooks/guardAnonymousAttributionQuery"
-import { makeRevalidateHooks } from "../hooks/revalidate"
+import { makeRevalidateHooks, revalidateTags } from "../hooks/revalidate"
 import { stripAnonymousAuthor } from "../hooks/stripAnonymousAuthor"
 import type { Project as ProjectDoc } from "../payload-types"
 import { authorsProjectMedia } from "./ProjectMedia"
 
+// Drafts skip required checks, so a draft saved in the admin panel may have no author
+const memberIDsOf = (doc: ProjectDoc) => (doc.author ? getProjectMemberIDs(doc) : [])
+
+// The project shows on the profile of its author and of each collaborator
+const memberTags = (doc: ProjectDoc) => memberIDsOf(doc).map(CacheTags.PROJECTS.MEMBER)
+
 const { afterChange, afterDelete } = makeRevalidateHooks((doc: ProjectDoc) => [
   CacheTags.PROJECTS.ROOT,
   CacheTags.PROJECTS.ID(doc.id),
-  // Drafts skip required checks, so a draft saved in the admin panel may have no author
-  ...(doc.author ? [CacheTags.PROJECTS.AUTHOR(getRelationID(doc.author))] : []),
+  ...memberTags(doc),
 ])
+
+// A removed collaborator's profile still lists the project until it is refreshed
+const revalidateRemovedMembers: CollectionAfterChangeHook<ProjectDoc> = ({
+  doc,
+  previousDoc,
+  req,
+}) => {
+  if (!previousDoc?.author) return
+  const current = new Set(memberIDsOf(doc))
+  const removed = memberIDsOf(previousDoc).filter((id) => !current.has(id))
+  if (removed.length > 0) {
+    revalidateTags(removed.map(CacheTags.PROJECTS.MEMBER), req, `project ${doc.id} member removal`)
+  }
+}
 
 const validateGithub: TextFieldSingleValidation = (value) => !value || validateGithubURL(value)
 
@@ -164,7 +188,7 @@ export const Project: CollectionConfig = {
   hooks: {
     beforeOperation: [guardAnonymousAttributionQuery],
     afterRead: [stripAnonymousAuthor],
-    afterChange: [afterChange, deleteRemovedProjectMedia],
+    afterChange: [afterChange, revalidateRemovedMembers, deleteRemovedProjectMedia],
     beforeDelete: [makeDeleteLikesHook("project"), collectProjectMedia],
     afterDelete: [afterDelete, deleteProjectMedia],
   },
