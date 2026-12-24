@@ -1,5 +1,10 @@
-import type { CollectionConfig, TextFieldSingleValidation } from "payload"
+import type {
+  CollectionAfterChangeHook,
+  CollectionConfig,
+  TextFieldSingleValidation,
+} from "payload"
 import { validateGithubURL, validateWebsiteURL } from "@/features/project/helpers/links"
+import { getProjectMemberIDs } from "@/features/project/helpers/projectMemberIDs"
 import {
   HACKATHON_NAME_MAX_LENGTH,
   PROJECT_MAX_BLOCKS,
@@ -13,16 +18,40 @@ import { Slugs } from "@/lib/payload/slugs"
 import { ImageGrid } from "../blocks/ImageGrid"
 import { Text } from "../blocks/Text"
 import { makeDeleteLikesHook } from "../hooks/deleteLikes"
-import { deleteProjectMedia, deleteRemovedProjectMedia } from "../hooks/deleteProjectMedia"
-import { makeRevalidateHooks } from "../hooks/revalidate"
+import {
+  collectProjectMedia,
+  deleteProjectMedia,
+  deleteRemovedProjectMedia,
+} from "../hooks/deleteProjectMedia"
+import { makeRevalidateHooks, revalidateTags } from "../hooks/revalidate"
 import type { Project as ProjectDoc } from "../payload-types"
 import { authorsProjectMedia } from "./ProjectMedia"
+
+// Drafts skip required checks, so a draft saved in the admin panel may have no author
+const memberIDsOf = (doc: ProjectDoc) => (doc.author ? getProjectMemberIDs(doc) : [])
+
+// The project shows on the profile of its author and of each collaborator
+const memberTags = (doc: ProjectDoc) => memberIDsOf(doc).map(CacheTags.PROJECTS.MEMBER)
 
 const { afterChange, afterDelete } = makeRevalidateHooks((doc: ProjectDoc) => [
   CacheTags.PROJECTS.ROOT,
   CacheTags.PROJECTS.ID(doc.id),
-  CacheTags.PROJECTS.AUTHOR(getRelationID(doc.author)),
+  ...memberTags(doc),
 ])
+
+// A removed collaborator's profile still lists the project until it is refreshed
+const revalidateRemovedMembers: CollectionAfterChangeHook<ProjectDoc> = ({
+  doc,
+  previousDoc,
+  req,
+}) => {
+  if (!previousDoc?.author) return
+  const current = new Set(memberIDsOf(doc))
+  const removed = memberIDsOf(previousDoc).filter((id) => !current.has(id))
+  if (removed.length > 0) {
+    revalidateTags(removed.map(CacheTags.PROJECTS.MEMBER), req, `project ${doc.id} member removal`)
+  }
+}
 
 const validateGithub: TextFieldSingleValidation = (value) => !value || validateGithubURL(value)
 
@@ -30,11 +59,14 @@ const validateWebsite: TextFieldSingleValidation = (value) => !value || validate
 
 export const Project: CollectionConfig = {
   slug: Slugs.Collections.PROJECT,
+  versions: { drafts: true },
   admin: {
     useAsTitle: "name",
   },
   access: {
-    read: () => true,
+    // The app reads through the Local API, which skips this. Over the REST and GraphQL APIs, only
+    // admins see drafts.
+    read: ({ req }) => (req.user ? true : { _status: { equals: "published" } }),
   },
   fields: [
     {
@@ -135,8 +167,8 @@ export const Project: CollectionConfig = {
     },
   ],
   hooks: {
-    afterChange: [afterChange, deleteRemovedProjectMedia],
-    beforeDelete: [makeDeleteLikesHook("project")],
+    afterChange: [afterChange, revalidateRemovedMembers, deleteRemovedProjectMedia],
+    beforeDelete: [makeDeleteLikesHook("project"), collectProjectMedia],
     afterDelete: [afterDelete, deleteProjectMedia],
   },
 }
