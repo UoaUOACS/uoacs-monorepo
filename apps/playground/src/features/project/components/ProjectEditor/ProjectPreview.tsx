@@ -57,13 +57,23 @@ export const ProjectPreview = withForm({
     likeCount: 0,
   },
   render: function Render({ form, author, media, likeCount }) {
-    const { name, summary, hackathon, tags, github, website, pageContent, imageTitles } =
-      useSelector(form.store, (state) => state.values)
+    const {
+      name,
+      summary,
+      collaborators,
+      hackathon,
+      tags,
+      github,
+      website,
+      pageContent,
+      imageTitles,
+    } = useSelector(form.store, (state) => state.values)
 
     return (
       <article className={base()}>
         <ProjectHeader
           actions={<LikePreview likeCount={likeCount} />}
+          collaborators={collaborators}
           project={{ name, summary, hackathon: hackathon.trim() || null, tags, author }}
           removeLinks
         />

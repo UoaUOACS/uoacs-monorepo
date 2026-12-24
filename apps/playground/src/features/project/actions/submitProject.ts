@@ -72,7 +72,7 @@ export async function submitProject(id: string): Promise<SubmitProjectResult> {
     })
     updateTag(CacheTags.PROJECTS.ROOT)
     updateTag(CacheTags.PROJECTS.ID(id))
-    updateTag(CacheTags.PROJECTS.AUTHOR(memberID))
+    updateTag(CacheTags.PROJECTS.MEMBER(memberID))
     return { ok: true }
   } catch (error) {
     if (error instanceof ValidationError) {

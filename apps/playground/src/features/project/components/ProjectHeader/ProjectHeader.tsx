@@ -1,8 +1,11 @@
 import { UserIcon } from "@heroicons/react/24/outline"
 import { LightBulbIcon } from "@heroicons/react/24/solid"
 import { Heading, LazyImage, Skeleton } from "@uoacs/ui"
+import { cn } from "@uoacs/ui/utils"
 import Link from "next/link"
 import type { HTMLAttributes, ReactNode } from "react"
+import type { MemberSummary } from "@/features/member/member.types"
+import { ProjectCollaborators } from "@/features/project/components/ProjectCollaborators/ProjectCollaborators"
 import type { ProjectTag } from "@/features/project/constants/tags.constants"
 import { DISCOVER_ID, getDiscoverHref } from "@/features/project/helpers/discover"
 import { UNKNOWN_AUTHOR_NAME } from "@/features/project/project.constants"
@@ -10,6 +13,9 @@ import { Routes } from "@/lib/routes"
 import type { Member, Project } from "@/payload/payload-types"
 
 const AVATAR_CLASS_NAME = "relative size-12 shrink-0 overflow-hidden rounded-full bg-gray-200"
+
+const TAG_CLASS_NAME =
+  "block rounded-sm border border-gray-300 bg-white px-3 py-1 text-sm text-gray-900"
 
 /**
  * The author fields that a project page shows
@@ -28,16 +34,25 @@ export interface ProjectHeaderProps {
    */
   actions?: ReactNode
   /**
-   * Show the author and tags without links, as a link prefetches its page
+   * Show the author, collaborators and tags without links, as a link prefetches its page
    */
   removeLinks?: boolean
+  /**
+   * Shown as a count beside the author, which opens a list of them
+   */
+  collaborators?: MemberSummary[]
 }
 
 /**
  * The top of a project page: the author, the project's name, summary and tags, and actions. Each
  * tag links to the home page's projects with that tag.
  */
-export const ProjectHeader = ({ project, actions, removeLinks }: ProjectHeaderProps) => {
+export const ProjectHeader = ({
+  project,
+  actions,
+  removeLinks,
+  collaborators = [],
+}: ProjectHeaderProps) => {
   const { name, summary, author, hackathon, tags } = project
   // An unpopulated author is just an ID, e.g. when the member has since been deleted
   const authorName =
@@ -53,9 +68,9 @@ export const ProjectHeader = ({ project, actions, removeLinks }: ProjectHeaderPr
     <header className="flex w-full flex-col gap-6">
       {/* Stacks below md, so the author's name never competes with the actions for one line */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="group/author flex min-w-0 items-center gap-4 md:mr-auto">
+        <div className="group/author relative flex min-w-0 items-center gap-4 md:mr-auto">
           {/* Duplicates the name link, so hide it from keyboard and screen reader users */}
-          <MaybeLink
+          <AuthorLink
             aria-hidden="true"
             className={AVATAR_CLASS_NAME}
             href={authorHref}
@@ -73,16 +88,22 @@ export const ProjectHeader = ({ project, actions, removeLinks }: ProjectHeaderPr
             ) : (
               <UserIcon aria-hidden="true" className="size-full p-[20%] text-gray-400" />
             )}
-          </MaybeLink>
+          </AuthorLink>
           <div className="flex min-w-0 flex-col gap-1">
             <Heading className="justify-start text-left font-bold" h={4}>
               {name}
             </Heading>
-            <MaybeLink className="truncate text-sm text-gray-500" href={authorHref}>
-              <span className="truncate text-sm text-gray-900 group-has-[a:hover]/author:underline">
-                {authorName}
-              </span>
-            </MaybeLink>
+            <div className="flex min-w-0 items-center gap-2.5">
+              <AuthorLink className="truncate text-sm text-gray-500" href={authorHref}>
+                <span className="truncate text-sm text-gray-900 group-has-[[data-author]:hover]/author:underline">
+                  {authorName}
+                </span>
+              </AuthorLink>
+              <ProjectCollaborators
+                collaborators={collaborators}
+                removeProfileLinks={removeLinks}
+              />
+            </div>
           </div>
         </div>
         {/* empty:hidden, so a passed component that renders nothing cannot leave a stray gap */}
@@ -105,12 +126,19 @@ export const ProjectHeader = ({ project, actions, removeLinks }: ProjectHeaderPr
         <ul aria-label="Tags" className="flex flex-wrap gap-2">
           {tags.map((tag) => (
             <li key={tag}>
-              <MaybeLink
-                className="block rounded-sm border border-gray-300 bg-white px-3 py-1 text-sm text-gray-900 transition-colors hover:border-gray-400 hover:bg-gray-100"
-                href={removeLinks ? undefined : getTagHref(tag)}
-              >
-                {tag}
-              </MaybeLink>
+              {removeLinks ? (
+                <span className={TAG_CLASS_NAME}>{tag}</span>
+              ) : (
+                <Link
+                  className={cn(
+                    TAG_CLASS_NAME,
+                    "transition-colors hover:border-gray-400 hover:bg-gray-100",
+                  )}
+                  href={getTagHref(tag)}
+                >
+                  {tag}
+                </Link>
+              )}
             </li>
           ))}
         </ul>
@@ -125,10 +153,10 @@ export const ProjectHeader = ({ project, actions, removeLinks }: ProjectHeaderPr
 const getTagHref = (tag: ProjectTag) => `${getDiscoverHref({ tags: [tag] })}#${DISCOVER_ID}`
 
 /**
- * A link, or a plain element when there is nothing to link to, e.g. an author with no profile.
+ * A link to the author's profile, or a plain element when the author has no profile to link to.
  */
-const MaybeLink = ({ href, ...props }: HTMLAttributes<HTMLElement> & { href?: string }) =>
-  href ? <Link href={href} {...props} /> : <div {...props} />
+const AuthorLink = ({ href, ...props }: HTMLAttributes<HTMLElement> & { href?: string }) =>
+  href ? <Link data-author href={href} {...props} /> : <div {...props} />
 
 /**
  * A loading placeholder with the same layout as {@link ProjectHeader}.
