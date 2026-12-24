@@ -2,12 +2,13 @@ import { UserIcon } from "@heroicons/react/24/outline"
 import { Heading, LazyImage, Skeleton } from "@uoacs/ui"
 import type { Member } from "@/payload/payload-types"
 import { ProfileHeaderButton } from "./ProfileHeaderButton"
+import { ProfileHeaderMenu } from "./ProfileHeaderMenu"
 
 const LAYOUT_CLASS_NAME = "flex flex-col gap-6 md:flex-row md:items-center md:gap-12"
 const AVATAR_CLASS_NAME =
   "relative size-28 shrink-0 overflow-hidden rounded-full bg-gray-200 md:size-52"
 // The button's height, kept when there's no button so the header is the same size for everyone
-const ACTION_CLASS_NAME = "h-6.5 md:h-8.5"
+const ACTION_CLASS_NAME = "flex h-10 items-center gap-2"
 
 export interface ProfileHeaderProps {
   /**
@@ -66,10 +67,10 @@ export const ProfileHeaderView = ({ member, isOwner }: ProfileHeaderViewProps) =
           <Heading className="justify-start text-left" h={2} period>
             {name}
           </Heading>
-          <p className="font-neulis font-bold text-black">@{member.username}</p>
         </div>
         <div className={ACTION_CLASS_NAME}>
           {isOwner && <ProfileHeaderButton username={member.username} />}
+          {isOwner && <ProfileHeaderMenu />}
         </div>
       </div>
     </header>
@@ -87,7 +88,6 @@ export const ProfileHeaderSkeleton = () => (
       <div className="flex flex-col items-start gap-2">
         <AccountLabelSpacer />
         <Skeleton className="heading-2 w-72" shape="text" />
-        <Skeleton className="h-6 w-64" shape="text" />
       </div>
       {/* Most visitors aren't the owner, so keep the button's space without showing one */}
       <div className={ACTION_CLASS_NAME} />
