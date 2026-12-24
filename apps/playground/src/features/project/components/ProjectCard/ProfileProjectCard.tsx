@@ -4,7 +4,8 @@ import { MemberAvatar } from "@/features/member/components/MemberAvatar/MemberAv
 import { toMemberSummaries } from "@/features/member/helpers/toMemberSummaries"
 import AwardIcon from "@/features/project/components/AwardIcon/AwardIcon"
 import { LikeButton } from "@/features/project/components/LikeButton/LikeButton"
-import { COLLABORATORS_MAX_STACKED_AVATARS } from "@/features/project/project.constants"
+import { UNKNOWN_AUTHOR_NAME } from "@/features/project/project.constants"
+import { getRelationID } from "@/lib/payload/getRelationID"
 import { Routes } from "@/lib/routes"
 import type { ProjectCardVariantProps } from "./ProjectCard.types"
 import { projectCardVariants } from "./ProjectCard.variants"
@@ -14,11 +15,17 @@ export const ProfileProjectCard = ({
   project,
   liked,
   isOwner,
+  profileMemberID,
   className,
 }: ProjectCardVariantProps) => {
-  const { id, name, coverImage, likeCount, awardType, summary, awardEvent, hackathon } = project
-  const collaborators = toMemberSummaries(project.collaborators)
+  const { id, name, author, coverImage, likeCount, awardType, summary, awardEvent, hackathon } =
+    project
+  const [authorSummary] = toMemberSummaries([author])
+  const isCollaboration = profileMemberID !== undefined && profileMemberID !== getRelationID(author)
   const image = typeof coverImage === "object" ? coverImage : undefined
+  const isDraft = project._status === "draft"
+  // A draft has no public page yet so it opens in the editor
+  const href = isDraft ? Routes.PROJECTS.EDIT(id) : Routes.PROJECTS.ID(id)
   const {
     base,
     imageWrapper,
@@ -35,15 +42,15 @@ export const ProfileProjectCard = ({
     awardTitle,
     awardSubtitle,
     footer,
-    collaboratorsGroup,
-    avatarStack,
+    authorGroup,
     avatar,
-    collaboratorsCount,
+    authorLabel,
+    roleBadge,
   } = projectCardVariants({ variant: "profile" })
 
   return (
     <div className={base({ className })}>
-      <IntentPrefetchLink className={imageWrapper()} href={Routes.PROJECTS.ID(id)}>
+      <IntentPrefetchLink className={imageWrapper()} href={href}>
         {image?.url ? (
           <LazyImage
             alt={name}
@@ -58,7 +65,7 @@ export const ProfileProjectCard = ({
       </IntentPrefetchLink>
 
       <div className={content()}>
-        <IntentPrefetchLink className="flex flex-1 flex-col gap-4" href={Routes.PROJECTS.ID(id)}>
+        <IntentPrefetchLink className="flex flex-1 flex-col gap-4" href={href}>
           {hackathon || awardType ? (
             <div className={awardGroup({ className: "flex-col" })}>
               {hackathon ? (
@@ -84,36 +91,34 @@ export const ProfileProjectCard = ({
           </div>
         </IntentPrefetchLink>
         <div className={footer()}>
-          <LikeButton
-            className={likesGroup()}
-            countClassName={likesCount()}
-            iconClassName={heartIcon()}
-            isLiked={liked}
-            likes={likeCount ?? 0}
-            projectID={id}
-          />
-          {collaborators.length > 0 ? (
-            <div className={collaboratorsGroup()}>
-              <span className={avatarStack()}>
-                {collaborators.slice(0, COLLABORATORS_MAX_STACKED_AVATARS).map((member) => (
-                  <MemberAvatar
-                    className={avatar()}
-                    key={member.id}
-                    name={member.name}
-                    profilePictureURL={member.profilePictureURL}
-                    sizes="44px"
-                  />
-                ))}
-              </span>
-              <span className={collaboratorsCount()}>
-                {collaborators.length} collaborator{collaborators.length === 1 ? "" : "s"}
-              </span>
-            </div>
-          ) : null}
+          {/* Only published projects can be liked */}
+          {!isDraft && (
+            <LikeButton
+              className={likesGroup()}
+              countClassName={likesCount()}
+              iconClassName={heartIcon()}
+              isLiked={liked}
+              likes={likeCount ?? 0}
+              projectID={id}
+            />
+          )}
+          <div className={authorGroup()}>
+            <MemberAvatar
+              className={avatar()}
+              name={authorSummary?.name ?? UNKNOWN_AUTHOR_NAME}
+              profilePictureURL={authorSummary?.profilePictureURL}
+              sizes="2.75rem"
+            />
+            <span className={authorLabel()}>
+              By <span className="font-semibold">{authorSummary?.name ?? UNKNOWN_AUTHOR_NAME}</span>
+            </span>
+            {/* The profile's member worked on someone else's project */}
+            {isCollaboration ? <span className={roleBadge()}>Collaborator</span> : null}
+          </div>
         </div>
       </div>
 
-      <ProjectCardMenu className={menu()} isOwner={isOwner} projectID={id} />
+      <ProjectCardMenu className={menu()} isDraft={isDraft} isOwner={isOwner} projectID={id} />
     </div>
   )
 }

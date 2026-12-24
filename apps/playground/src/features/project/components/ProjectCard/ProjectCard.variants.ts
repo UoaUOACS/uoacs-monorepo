@@ -22,10 +22,9 @@ export const projectCardVariants = tv({
     awardGroup: "",
     awardTitle: "",
     awardSubtitle: "",
-    collaboratorsGroup: "",
-    avatarStack: "",
     avatar: "",
-    collaboratorsCount: "",
+    authorLabel: "",
+    roleBadge: "",
     // Hover reveals it; focus keeps it open, and touch screens have no hover so always show it
     menu: "absolute top-3 left-3 z-10 opacity-0 transition-opacity duration-200 group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100",
   },
@@ -33,7 +32,7 @@ export const projectCardVariants = tv({
     variant: {
       default: {},
       profile: {
-        base: "max-w-none gap-6 rounded-md bg-white p-4 md:flex-row md:gap-10 md:p-8",
+        base: "max-w-none gap-6 rounded-md bg-gray-100 p-4 md:flex-row md:gap-10 md:p-8",
         imageWrapper: "md:w-64 md:shrink-0 md:self-start lg:w-100",
         menu: "absolute top-8 left-8 md:top-12 md:left-12",
         title: "font-switzer text-3xl font-bold wrap-break-word text-gray-900",
@@ -47,10 +46,11 @@ export const projectCardVariants = tv({
         awardTitle: "paragraph font-semibold text-gray-900",
         awardSubtitle: "paragraph-sm text-gray-400",
         footer: "flex-wrap gap-4 p-0",
-        collaboratorsGroup: "flex min-w-0 items-center gap-1",
-        avatarStack: "flex shrink-0 -space-x-6",
-        avatar: "size-11 ring-2 ring-white",
-        collaboratorsCount: "paragraph-sm truncate text-gray-900",
+        authorGroup: "gap-3",
+        avatar: "size-11",
+        authorLabel: "paragraph-sm truncate text-gray-900",
+        roleBadge:
+          "shrink-0 rounded-full border border-gray-300 px-2.5 py-0.5 text-xs font-medium text-gray-600",
       },
     },
   },
