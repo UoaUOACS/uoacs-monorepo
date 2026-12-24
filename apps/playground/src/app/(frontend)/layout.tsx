@@ -83,7 +83,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-screen flex-col overflow-x-clip">
         <Providers>
-          {/* It reads the pathname, which isn't known until request time on dynamic routes */}
           <Suspense fallback={null}>
             <ScrollToTopOnNavigate />
           </Suspense>
