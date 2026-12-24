@@ -9,6 +9,7 @@ import {
 import { CacheTags } from "@/lib/cache"
 import { getRelationID } from "@/lib/payload/getRelationID"
 import { Slugs } from "@/lib/payload/slugs"
+import { canReadProjectMediaUploader } from "../access/canReadProjectMediaUploader"
 import { makeRevalidateHooks } from "../hooks/revalidate"
 
 const { afterChange, afterDelete } = makeRevalidateHooks([CacheTags.MEDIA], { skipCreate: true })
@@ -42,6 +43,9 @@ export const ProjectMedia: CollectionConfig = {
       required: true,
       index: true,
       admin: { position: "sidebar" },
+      access: {
+        read: canReadProjectMediaUploader,
+      },
     },
   ],
   // Payload then checks the file's content, not only the type the client sends
