@@ -30,6 +30,7 @@ const LINK_OPTIONS = LINK_NAMES.map((value) => ({ label: links[value].name, valu
 
 const SAVE_ERROR_MESSAGES: Record<Extract<EditMemberResult, { ok: false }>["error"], string> = {
   invalid: "Fix the highlighted fields",
+  "invalid-picture": "We could not use that profile picture. Upload it again.",
   "username-taken": "That username is taken. Try another.",
   unauthenticated: "Sign in again to save",
   unavailable: "We could not check your session. Try again.",

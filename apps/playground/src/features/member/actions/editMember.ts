@@ -14,7 +14,13 @@ export type EditMemberResult =
   | { ok: true }
   | {
       ok: false
-      error: "invalid" | "username-taken" | "unauthenticated" | "unavailable" | "server"
+      error:
+        | "invalid"
+        | "invalid-picture"
+        | "username-taken"
+        | "unauthenticated"
+        | "unavailable"
+        | "server"
     }
 
 /**
@@ -41,7 +47,7 @@ export async function editMember(input: unknown): Promise<EditMemberResult> {
         collection: Slugs.Collections.MEDIA,
         where: { id: { equals: profilePicture }, uploadedBy: { equals: current.member.id } },
       })
-      if (totalDocs === 0) return { ok: false, error: "invalid" }
+      if (totalDocs === 0) return { ok: false, error: "invalid-picture" }
     }
 
     await payload.update({
