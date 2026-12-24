@@ -1,10 +1,18 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { EmptyState } from "@uoacs/ui"
+import { NuqsTestingAdapter } from "nuqs/adapters/testing"
 import { ProfileTabs } from "./ProfileTabs"
 
 const meta = {
   title: "Profile/ProfileTabs",
   component: ProfileTabs,
+  decorators: [
+    (Story) => (
+      <NuqsTestingAdapter hasMemory>
+        <Story />
+      </NuqsTestingAdapter>
+    ),
+  ],
   args: {
     tabs: [
       { id: "projects", label: "Projects", content: <p>Projects panel</p> },
