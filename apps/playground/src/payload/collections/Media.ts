@@ -21,6 +21,7 @@ export const Media: CollectionConfig = {
       name: "uploadedBy",
       type: "relationship",
       relationTo: Slugs.Collections.MEMBER,
+      maxDepth: 0,
       required: false,
       index: true,
       admin: { position: "sidebar" },
