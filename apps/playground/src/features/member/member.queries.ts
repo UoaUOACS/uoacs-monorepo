@@ -68,7 +68,8 @@ export const getCurrentMember = cache(async (): Promise<CurrentMemberResult> => 
   }
 
   try {
-    return { status: "authenticated", member: await createMember(betterAuthUserId, names) }
+    const member = await createMember(betterAuthUserId, names)
+    return { status: "authenticated", member, isNew: true }
   } catch (err) {
     // Another request for the same person may have created it first, so ask the
     // database rather than reading the failure. If it did not, this was a real
