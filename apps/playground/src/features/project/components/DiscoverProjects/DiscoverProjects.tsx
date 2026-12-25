@@ -1,5 +1,5 @@
 import { AnimatedSuspense } from "@uoacs/ui"
-import { redirect } from "next/navigation"
+import { redirect, unstable_rethrow } from "next/navigation"
 import type { SearchParams } from "nuqs/server"
 import { getCurrentMember, searchMembersByName } from "@/features/member/member.queries"
 import { getDiscoverHref, loadDiscoverParams } from "@/features/project/helpers/discover"
@@ -32,6 +32,7 @@ const DiscoverProjectsContent = async ({ searchParams }: DiscoverProjectsProps) 
     // A failed member search shows no members, rather than losing the projects too
     q
       ? searchMembersByName(q).catch((err) => {
+          unstable_rethrow(err)
           logMembersError(err)
           return []
         })

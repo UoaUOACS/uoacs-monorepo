@@ -2,7 +2,7 @@
 
 import { useDebouncer } from "@tanstack/react-pacer"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { useState, useTransition } from "react"
 import { type ProjectTag, projectTags } from "@/features/project/constants/tags.constants"
 import { type DiscoverState, getDiscoverHref } from "@/features/project/helpers/discover"
 import type { ProjectSort } from "@/features/project/types/enums"
@@ -23,39 +23,29 @@ const toHref = ({ q, tags, sort }: ControlsState) =>
 
 /**
  * The state the Discover controls show and change: the text being typed, and the tags and sort
- * last picked. These lead the URL, whose results load a moment later, so a change made while
- * results load builds on the others, rather than on the last loaded results.
- *
- * The URL takes over again when it changes in a way the controls didn't ask for, e.g. back and
- * forward, or a link to the home page.
+ * last picked. These lead the URL, while results load, so a change made while results load
+ * builds on the others. Once nothing they started is loading, a different URL was set elsewhere,
+ * e.g. by back and forward a link, and they follow it.
  *
  * @param loaded The search, tags and sort of the results that have loaded.
  */
 export const useDiscoverControls = (loaded: ControlsState) => {
   const router = useRouter()
+  const [isNavigating, startTransition] = useTransition()
   const [text, setText] = useState(loaded.q)
-  const [pending, setPending] = useState(loaded)
-  // URLs asked for whose results haven't all loaded yet
-  const [requested, setRequested] = useState<string[]>([])
+  const [picked, setPicked] = useState({ tags: loaded.tags, sort: loaded.sort })
+  // URL controls last went to
+  const [sentHref, setSentHref] = useState(() => toHref(loaded))
+  // Whether typed text is waiting for pause to be searched for
+  const [isTyping, setIsTyping] = useState(false)
 
   const loadedHref = toHref(loaded)
-  const [shownHref, setShownHref] = useState(loadedHref)
-  if (loadedHref !== shownHref) {
-    setShownHref(loadedHref)
-    if (!requested.includes(loadedHref)) {
-      // Not asked for here, so the controls follow the URL
-      setText(loaded.q)
-      setPending(loaded)
-      setRequested([])
-    } else if (loadedHref === requested.at(-1)) {
-      // The latest request has loaded, so a later change to the URL can't be one of ours
-      setRequested([])
-    }
-  }
-
-  const remember = (next: ControlsState) => {
-    setPending(next)
-    setRequested((urls) => [...urls, toHref(next)])
+  if (!isNavigating && loadedHref !== sentHref) {
+    setSentHref(loadedHref)
+    setText(loaded.q)
+    setPicked({ tags: loaded.tags, sort: loaded.sort })
+    // Drops search still waiting for typing to pause, as member went elsewhere
+    setIsTyping(false)
   }
 
   /**
@@ -63,35 +53,41 @@ export const useDiscoverControls = (loaded: ControlsState) => {
    * every pause.
    */
   const go = (next: ControlsState, replace = false) => {
-    remember(next)
-    const href = getDiscoverHref(next)
-    if (replace) router.replace(href, { scroll: false })
-    else router.push(href, { scroll: false })
+    setIsTyping(false)
+    setPicked({ tags: next.tags, sort: next.sort })
+    const href = toHref(next)
+    // e.g. a space typed between words, which the search ignores
+    if (href === sentHref) return
+    setSentHref(href)
+    startTransition(() => {
+      if (replace) router.replace(href, { scroll: false })
+      else router.push(href, { scroll: false })
+    })
   }
 
   const searchAsYouType = useDebouncer(
     (value: string) => {
-      const q = value.trim()
-      // e.g. a space typed between words, which the search ignores
-      if (q !== pending.q) go({ ...pending, q }, true)
+      // Cleared when controls followed the URL since last key press
+      if (isTyping) go({ ...picked, q: value.trim() }, true)
     },
     { wait: SEARCH_WAIT_MS },
   )
 
   /**
-   * The pending state with the text as its search, for a change that goes now
+   * The picked tags and sort with the text as the search, for a change that goes now
    */
-  const current = (): ControlsState => ({ ...pending, q: text.trim() })
+  const current = (): ControlsState => ({ ...picked, q: text.trim() })
 
   return {
     text,
-    tags: pending.tags,
-    sort: pending.sort,
+    tags: picked.tags,
+    sort: picked.sort,
     /**
      * Shows the text, and searches for it once typing pauses
      */
     type: (value: string) => {
       setText(value)
+      setIsTyping(true)
       searchAsYouType.maybeExecute(value)
     },
     /**
@@ -101,29 +97,29 @@ export const useDiscoverControls = (loaded: ControlsState) => {
       // The text that matched the tag goes into the tag, so it must not be searched for too
       searchAsYouType.cancel()
       setText(rest)
-      go({ ...pending, q: rest.trim(), tags: [...pending.tags, tag] })
+      go({ ...picked, q: rest.trim(), tags: [...picked.tags, tag] })
     },
     removeTag: (tag: ProjectTag) => {
       searchAsYouType.cancel()
-      go({ ...current(), tags: pending.tags.filter((other) => other !== tag) })
+      go({ ...current(), tags: picked.tags.filter((other) => other !== tag) })
     },
     /**
-     * Records a search that the form submits itself
+     * Searches for a text now, e.g on Enter
      */
     submit: () => {
       searchAsYouType.cancel()
-      remember(current())
+      go(current())
     },
     /**
-     * The link for a sort, with the text being typed and the pending tags
+     * The link for a sort, with the text being typed and the picked tags
      */
     getSortHref: (sort: ProjectSort) => getDiscoverHref({ ...current(), sort }),
     /**
-     * Records a sort whose link is being followed
+     * Goes to a sort, for a sort link followed in this tab
      */
     selectSort: (sort: ProjectSort) => {
       searchAsYouType.cancel()
-      remember({ ...current(), sort })
+      go({ ...current(), sort })
     },
   }
 }

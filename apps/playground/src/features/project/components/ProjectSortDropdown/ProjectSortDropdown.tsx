@@ -9,7 +9,7 @@ interface ProjectSortDropdownProps {
    */
   getSortHref: (sort: ProjectSort) => string
   /**
-   * Called with the sort whose link is being followed
+   * Goes to a sort in place of its link, which still opens in a new tab
    */
   onSelect?: (sort: ProjectSort) => void
   /**
@@ -39,7 +39,14 @@ export const ProjectSortDropdown = ({
       active: value === sort,
       href: getSortHref(value),
       label: PROJECT_SORT_OPTIONS[value].label,
-      onClick: onSelect && (() => onSelect(value)),
+      // Only for a link followed in this tab, so a sort opened in a new tab leaves
+      // this one as it is
+      onNavigate:
+        onSelect &&
+        ((event) => {
+          event.preventDefault()
+          onSelect(value)
+        }),
       scroll,
     }))}
     theme="ghost"

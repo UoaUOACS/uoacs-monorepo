@@ -44,7 +44,7 @@ interface DiscoverSearchBarProps {
   onAddTag: (tag: ProjectTag, rest: string) => void
   onRemoveTag: (tag: ProjectTag) => void
   /**
-   * Called as the form submits the text, which it does itself
+   * Called when Enter searches for the text
    */
   onSubmit: () => void
 }
@@ -115,9 +115,16 @@ export const DiscoverSearchBar = ({
   }
 
   return (
-    // Enter searches at once, and without JavaScript the form still searches, keeping the tags and
-    // sort
-    <Form action={Routes.HOME} className="relative w-full" onSubmit={onSubmit} scroll={false}>
+    // Without JavaScript the form still searches, keeping the tags and sort
+    <Form
+      action={Routes.HOME}
+      className="relative w-full"
+      onSubmit={(event) => {
+        event.preventDefault()
+        onSubmit()
+      }}
+      scroll={false}
+    >
       <SearchBar
         aria-activedescendant={showList && activeIndex >= 0 ? optionId(activeIndex) : undefined}
         aria-autocomplete="list"
