@@ -7,6 +7,8 @@ export const Routes = {
     USERNAME: (username: Member["username"]) => `/profile/${username}`,
     DRAFTS: (username: Member["username"]) => `/profile/${username}?tab=drafts`,
     EDIT: (username: Member["username"]) => `/profile/${username}/edit`,
+    /** The edit page, opened on the tab with the username and picture */
+    SETUP: (username: Member["username"]) => `/profile/${username}/edit?tab=edit-profile`,
   },
   /**
    * The home page's search and project list

@@ -3,7 +3,8 @@ import type { Member as PlaygroundMember } from "@/payload/payload-types"
 
 /** Mirrors `SessionResult`: `unavailable` is not "logged out". */
 export type CurrentMemberResult =
-  | { status: "authenticated"; member: PlaygroundMember }
+  /** `isNew` is only set on the request that created the member, i.e. their first visit */
+  | { status: "authenticated"; member: PlaygroundMember; isNew?: boolean }
   | { status: "unauthenticated" }
   | { status: "unavailable" }
 

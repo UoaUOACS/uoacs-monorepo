@@ -7,6 +7,7 @@ import "../globals.css"
 import { Footer } from "@/features/layout/components/Footer/Footer"
 import { PlaygroundNavbar } from "@/features/layout/components/PlaygroundNavbar/PlaygroundNavbar"
 import { ScrollToTopOnNavigate } from "@/features/layout/components/ScrollToTopOnNavigate/ScrollToTopOnNavigate"
+import { FirstLoginRedirect } from "@/features/member/components/FirstLoginRedirect/FirstLoginRedirect"
 import { Routes } from "@/lib/routes"
 
 const inter = localFont({
@@ -83,6 +84,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
     >
       <body className="overflow-x-clip">
+        <Suspense>
+          <FirstLoginRedirect />
+        </Suspense>
         <Providers>
           {/* The white is here because Safari would blend a body background over the html one */}
           <div className="flex min-h-screen flex-col bg-white">

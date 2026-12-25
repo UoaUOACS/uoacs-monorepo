@@ -37,8 +37,10 @@ const EditProfileSection = ({ label, heading, children }: EditProfileSectionProp
 
 const EditProfileContent = async ({
   params,
-}: Pick<PageProps<"/profile/[username]/edit">, "params">) => {
+  searchParams,
+}: PageProps<"/profile/[username]/edit">) => {
   const { username } = await params
+  const { tab } = await searchParams
 
   const current = await getCurrentMember()
   if (current.status === "unauthenticated") redirectToLogin(Routes.PROFILE.EDIT(username))
@@ -57,6 +59,7 @@ const EditProfileContent = async ({
 
   return (
     <ProfileTabs
+      defaultTabId={typeof tab === "string" ? tab : undefined}
       orientation="vertical"
       tabs={[
         {
@@ -82,11 +85,14 @@ const EditProfileContent = async ({
   )
 }
 
-export default function EditProfilePage({ params }: PageProps<"/profile/[username]/edit">) {
+export default function EditProfilePage({
+  params,
+  searchParams,
+}: PageProps<"/profile/[username]/edit">) {
   // Fills the screen while the page loads so the footer doesn't jump
   return (
     <AnimatedSuspense fallback={<div className="min-h-screen" />}>
-      <EditProfileContent params={params} />
+      <EditProfileContent params={params} searchParams={searchParams} />
     </AnimatedSuspense>
   )
 }
