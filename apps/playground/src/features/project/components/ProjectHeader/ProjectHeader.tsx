@@ -27,7 +27,7 @@ export interface ProjectHeaderProps {
    * A project with its author and the author's profile picture populated
    */
   project: Pick<Project, "name" | "summary" | "hackathon" | "tags" | "anonymous" | "unfinished"> & {
-    author: string | ProjectAuthor
+    author: string | ProjectAuthor | null
   }
   /**
    * The like button and the author's edit link
