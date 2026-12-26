@@ -1,22 +1,6 @@
 import type { CollectionBeforeOperationHook } from "payload"
 import { Slugs } from "@/lib/payload/slugs"
 
-const touchesAttributionFilter = (where: unknown): boolean => {
-  if (!where || typeof where !== "object") return false
-  if (Array.isArray(where)) return where.some(touchesAttributionFilter)
-
-  return Object.entries(where as Record<string, unknown>).some(([key, val]) => {
-    if (
-      key === "author" ||
-      key.startsWith("author.") ||
-      key === "collaborators" ||
-      key.startsWith("collaborators.")
-    ) {
-      return true
-    }
-    return touchesAttributionFilter(val)
-  })
-}
 const ALLOWED_SORT_FIELDS: Record<string, ReadonlySet<string>> = {
   [Slugs.Collections.PROJECT]: new Set([
     "id",
@@ -70,10 +54,5 @@ export const guardAnonymousAttributionQuery: CollectionBeforeOperationHook = ({
   const nextArgs =
     "sort" in args ? { ...args, sort: sanitizeSort(args.sort, collection.slug) } : args
 
-  if (!("where" in nextArgs) || !touchesAttributionFilter(nextArgs.where)) {
-    return nextArgs
-  }
-
-  // Existing where-clause attribution guard continues using nextArgs...
   return nextArgs
 }
