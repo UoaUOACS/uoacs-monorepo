@@ -44,7 +44,7 @@ const toSavedLink = (url: string, validate: (url: string) => true | string) => {
 }
 
 /**
- * The unsaved project as its page will show it, but with no author link
+ * The unsaved project as its page will show it, but with no author or tag links
  */
 export const ProjectPreview = withForm({
   ...projectFormOptions,
@@ -62,6 +62,7 @@ export const ProjectPreview = withForm({
       summary,
       collaborators,
       hackathon,
+      tags,
       github,
       website,
       pageContent,
@@ -74,8 +75,8 @@ export const ProjectPreview = withForm({
         <ProjectHeader
           actions={<LikePreview likeCount={likeCount} />}
           collaborators={collaborators}
-          project={{ name, summary, hackathon: hackathon.trim() || null, author, unfinished }}
-          removeAuthorLink
+          project={{ name, summary, hackathon: hackathon.trim() || null, tags, author, unfinished }}
+          removeLinks
         />
         <div className={content()}>
           <ProjectLinks

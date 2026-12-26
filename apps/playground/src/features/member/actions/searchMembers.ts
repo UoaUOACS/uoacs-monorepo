@@ -1,7 +1,7 @@
 "use server"
 
-import type { Where } from "payload"
 import { z } from "zod"
+import { memberNameWhere } from "@/features/member/helpers/memberSearch"
 import { toMemberSummaries } from "@/features/member/helpers/toMemberSummaries"
 import { getCurrentMember } from "@/features/member/member.queries"
 import type { MemberSummary } from "@/features/member/member.types"
@@ -11,9 +11,6 @@ import { Slugs } from "@/lib/payload"
 import { getPayloadClient } from "@/lib/payload/getPayloadClient"
 
 const MAX_RESULTS = 8
-
-// Real names have one to three words, and each word adds three conditions to the query
-const MAX_QUERY_WORDS = 5
 
 const querySchema = z.string().trim().min(1).max(100)
 
@@ -36,7 +33,6 @@ export async function searchMembers(
   const parsed = querySchema.safeParse(query)
   const excluded = excludeSchema.safeParse(excludeIDs)
   if (!parsed.success || !excluded.success) return { ok: true, members: [] }
-  const words = parsed.data.split(/\s+/).slice(0, MAX_QUERY_WORDS)
 
   try {
     const current = await getCurrentMember()
@@ -48,16 +44,7 @@ export async function searchMembers(
       where: {
         and: [
           { id: { not_in: [current.member.id, ...excluded.data] } },
-          // So "jane doe" matches Jane Doe, whose names are in separate fields
-          ...words.map(
-            (word): Where => ({
-              or: [
-                { firstName: { contains: word } },
-                { lastName: { contains: word } },
-                { username: { contains: word } },
-              ],
-            }),
-          ),
+          ...memberNameWhere(parsed.data),
         ],
       },
       sort: "firstName",

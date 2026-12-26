@@ -6,14 +6,12 @@ import type { DiscoverState } from "@/features/project/helpers/discover"
 import { getProjectMemberIDs } from "@/features/project/helpers/projectMemberIDs"
 import { PROJECT_SORT_OPTIONS, PROJECTS_PER_PAGE } from "@/features/project/project.constants"
 import { objectIDSchema } from "@/features/project/schemas/objectID.schema"
-import type { ProjectSort } from "@/features/project/types/enums"
 import { CacheTags } from "@/lib/cache"
 import { Slugs } from "@/lib/payload"
 import { getPayloadClient } from "@/lib/payload/getPayloadClient"
 import { getRelationID } from "@/lib/payload/getRelationID"
 import type { Member, Project } from "@/payload/payload-types"
 import type { CurrentMemberResult } from "../member/member.types"
-import type { SearchState } from "../search/helpers/search"
 
 export interface ProjectsPage {
   projects: Omit<Project, "pageContent">[]
@@ -26,19 +24,24 @@ const projectCardQuery = {
   populate: { [Slugs.Collections.MEMBER]: { username: true } },
 } as const
 
-interface FindProjectsArgs {
-  where?: Where
-  sort: ProjectSort
-  page: number
-}
-
-const findProjects = async ({ where, sort, page }: FindProjectsArgs): Promise<ProjectsPage> => {
+/**
+ * Published projects matching the search text, with every tag, and in the sort's filter if it has
+ * one, e.g. only projects with an award
+ */
+const findProjects = async ({ q, tags, sort, page }: DiscoverState): Promise<ProjectsPage> => {
   const payload = await getPayloadClient()
+  const { payloadSort, where: sortWhere } = PROJECT_SORT_OPTIONS[sort]
+  const where: Where[] = [
+    { _status: { equals: "published" } },
+    ...(q ? [{ or: [{ name: { contains: q } }, { summary: { contains: q } }] }] : []),
+    ...(tags.length > 0 ? [{ tags: { all: tags } }] : []),
+    ...(sortWhere ? [sortWhere] : []),
+  ]
 
   const { docs, totalPages } = await payload.find({
     collection: Slugs.Collections.PROJECT,
-    where: { and: [{ _status: { equals: "published" } }, ...(where ? [where] : [])] },
-    sort: PROJECT_SORT_OPTIONS[sort].payloadSort,
+    where: { and: where },
+    sort: payloadSort,
     limit: PROJECTS_PER_PAGE,
     page,
     depth: 1,
@@ -47,32 +50,27 @@ const findProjects = async ({ where, sort, page }: FindProjectsArgs): Promise<Pr
   return { projects: docs, totalPages }
 }
 
-export const getProjectsCached = async (state: DiscoverState) => {
+/**
+ * A page of the Discover section without search text. Tags and sort have few combinations, so
+ * each is cached.
+ */
+export const getProjectsCached = async (state: Omit<DiscoverState, "q">) => {
   "use cache"
   cacheTag(CacheTags.PROJECTS.ROOT, CacheTags.MEDIA)
   cacheLife("max")
 
-  return getProjects(state)
+  return findProjects({ ...state, q: "" })
 }
 
-export const getProjects = ({ sort, page }: DiscoverState) =>
-  findProjects({
-    sort,
-    page,
-  })
-
 /**
- * Not cached: open-ended queries rarely repeat, so caching them would only evict useful entries.
+ * A page of the Discover section for search text. Not cached: open-ended queries rarely repeat,
+ * so caching them would only evict useful entries.
  */
-export const searchProjects = async ({ q, sort, page }: SearchState) => {
+export const searchProjects = async (state: DiscoverState) => {
   // Payload reads the current time in find, so wait for a real request instead of prerendering
   await connection()
 
-  return findProjects({
-    where: q ? { name: { contains: q } } : undefined,
-    sort,
-    page,
-  })
+  return findProjects(state)
 }
 
 export const getProjectByID = async (id: string, options?: { preserveAuthor?: boolean }) => {

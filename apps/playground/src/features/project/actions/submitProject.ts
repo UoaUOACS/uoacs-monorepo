@@ -57,6 +57,7 @@ export async function submitProject(id: string): Promise<SubmitProjectResult> {
       github: draft.github ?? "",
       website: draft.website ?? "",
       hackathon: draft.hackathon ?? "",
+      tags: draft.tags ?? [],
       coverImage: draft.coverImage,
       pageContent: draft.pageContent,
       collaborators: (draft.collaborators ?? []).map(getRelationID),

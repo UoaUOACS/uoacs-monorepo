@@ -3,10 +3,16 @@ import { getSession, sessionFetch } from "@uoacs/shared/auth/server"
 import { cacheLife, cacheTag } from "next/cache"
 import { headers } from "next/headers"
 import { unstable_rethrow } from "next/navigation"
-import { after } from "next/server"
+import { after, connection } from "next/server"
 import { cache } from "react"
+import { memberNameWhere } from "@/features/member/helpers/memberSearch"
+import { toMemberSummaries } from "@/features/member/helpers/toMemberSummaries"
 import { createMember, syncNames } from "@/features/member/member.mutations"
-import type { AuthMemberResult, CurrentMemberResult } from "@/features/member/member.types"
+import type {
+  AuthMemberResult,
+  CurrentMemberResult,
+  MemberSummary,
+} from "@/features/member/member.types"
 import { CacheTags } from "@/lib/cache"
 import { Slugs } from "@/lib/payload"
 import { getPayloadClient } from "@/lib/payload/getPayloadClient"
@@ -139,4 +145,36 @@ export const getMemberByUsernameCached = async (username: string): Promise<Membe
   const member = docs[0] ?? null
   if (member) cacheTag(CacheTags.MEMBERS.ID(member.id))
   return member
+}
+
+const MEMBER_SEARCH_MAX_RESULTS = 8
+
+// Longer text is no name, and would only make a slower query
+const MEMBER_SEARCH_MAX_LENGTH = 100
+
+/**
+ * Members whose name or username matches every word of the search text, for the home page's
+ * search results. Profiles are public, so it needs no sign-in.
+ *
+ * Not cached: open-ended queries rarely repeat, so caching them would only evict useful entries.
+ *
+ * @param query The search text, already trimmed.
+ */
+export const searchMembersByName = async (query: string): Promise<MemberSummary[]> => {
+  if (!query || query.length > MEMBER_SEARCH_MAX_LENGTH) return []
+  // Payload reads the current time in find, so wait for a real request instead of prerendering
+  await connection()
+
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({
+    collection: Slugs.Collections.MEMBER,
+    where: { and: memberNameWhere(query) },
+    sort: "firstName",
+    limit: MEMBER_SEARCH_MAX_RESULTS,
+    pagination: false,
+    // 1 so the profile picture is populated
+    depth: 1,
+    select: { username: true, firstName: true, lastName: true, profilePicture: true },
+  })
+  return toMemberSummaries(docs)
 }

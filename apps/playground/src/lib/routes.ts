@@ -7,7 +7,10 @@ export const Routes = {
     USERNAME: (username: Member["username"]) => `/profile/${username}`,
     EDIT: (username: Member["username"]) => `/profile/${username}/edit`,
   },
-  SEARCH: "/search",
+  /**
+   * The home page's search and project list
+   */
+  DISCOVER: "/#discover",
   PROJECTS: {
     ID: (id: Project["id"]) => `/projects/${id}`,
     EDIT: (id: Project["id"]) => `/projects/${id}/edit`,

@@ -1,15 +1,21 @@
 import { UserIcon } from "@heroicons/react/24/outline"
 import { LightBulbIcon } from "@heroicons/react/24/solid"
 import { Heading, LazyImage, Skeleton } from "@uoacs/ui"
+import { cn } from "@uoacs/ui/utils"
 import Link from "next/link"
 import type { HTMLAttributes, ReactNode } from "react"
 import type { MemberSummary } from "@/features/member/member.types"
 import { ProjectCollaborators } from "@/features/project/components/ProjectCollaborators/ProjectCollaborators"
+import type { ProjectTag } from "@/features/project/constants/tags.constants"
+import { DISCOVER_ID, getDiscoverHref } from "@/features/project/helpers/discover"
 import { UNKNOWN_AUTHOR_NAME } from "@/features/project/project.constants"
 import { Routes } from "@/lib/routes"
 import type { Member, Project } from "@/payload/payload-types"
 
 const AVATAR_CLASS_NAME = "relative size-12 shrink-0 overflow-hidden rounded-full bg-gray-200"
+
+const TAG_CLASS_NAME =
+  "block rounded-sm border border-gray-300 bg-white px-3 py-1 text-sm text-gray-900"
 
 /**
  * The author fields that a project page shows
@@ -20,7 +26,7 @@ export interface ProjectHeaderProps {
   /**
    * A project with its author and the author's profile picture populated
    */
-  project: Pick<Project, "name" | "summary" | "hackathon" | "anonymous" | "unfinished"> & {
+  project: Pick<Project, "name" | "summary" | "hackathon" | "tags" | "anonymous" | "unfinished"> & {
     author: string | ProjectAuthor
   }
   /**
@@ -28,9 +34,9 @@ export interface ProjectHeaderProps {
    */
   actions?: ReactNode
   /**
-   * Show the author and collaborators without links, as a link prefetches its page
+   * Show the author, collaborators and tags without links, as a link prefetches its page
    */
-  removeAuthorLink?: boolean
+  removeLinks?: boolean
   /**
    * Shown as a count beside the author, which opens a list of them
    */
@@ -38,15 +44,16 @@ export interface ProjectHeaderProps {
 }
 
 /**
- * The top of a project page: the author, the project's name and summary, and actions.
+ * The top of a project page: the author, the project's name, summary and tags, and actions. Each
+ * tag links to the home page's projects with that tag.
  */
 export const ProjectHeader = ({
   project,
   actions,
-  removeAuthorLink,
+  removeLinks,
   collaborators = [],
 }: ProjectHeaderProps) => {
-  const { name, summary, author, anonymous, hackathon, unfinished } = project
+  const { name, summary, author, anonymous, hackathon, unfinished, tags } = project
   // An unpopulated author is just an ID (e.g. deleted member), or null when anonymous
   const populatedAuthor = author !== null && typeof author === "object" ? author : null
 
@@ -61,9 +68,7 @@ export const ProjectHeader = ({
     profilePicture !== null && typeof profilePicture === "object" ? profilePicture.url : undefined
 
   const authorHref =
-    populatedAuthor && !removeAuthorLink
-      ? Routes.PROFILE.USERNAME(populatedAuthor.username)
-      : undefined
+    populatedAuthor && !removeLinks ? Routes.PROFILE.USERNAME(populatedAuthor.username) : undefined
 
   return (
     <header className="flex w-full flex-col gap-6">
@@ -102,7 +107,7 @@ export const ProjectHeader = ({
               </AuthorLink>
               <ProjectCollaborators
                 collaborators={collaborators}
-                removeProfileLinks={removeAuthorLink}
+                removeProfileLinks={removeLinks}
               />
             </div>
           </div>
@@ -124,9 +129,35 @@ export const ProjectHeader = ({
         {unfinished && <span>Unfinished</span>}
       </div>
       <p className="text-pretty text-gray-600">{summary}</p>
+      {tags && tags.length > 0 ? (
+        <ul aria-label="Tags" className="flex flex-wrap gap-2">
+          {tags.map((tag) => (
+            <li key={tag}>
+              {removeLinks ? (
+                <span className={TAG_CLASS_NAME}>{tag}</span>
+              ) : (
+                <Link
+                  className={cn(
+                    TAG_CLASS_NAME,
+                    "transition-colors hover:border-gray-400 hover:bg-gray-100",
+                  )}
+                  href={getTagHref(tag)}
+                >
+                  {tag}
+                </Link>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </header>
   )
 }
+
+/**
+ * The home page's projects with a tag, scrolled to the search and filters
+ */
+const getTagHref = (tag: ProjectTag) => `${getDiscoverHref({ tags: [tag] })}#${DISCOVER_ID}`
 
 /**
  * A link to the author's profile, or a plain element when the author has no profile to link to.

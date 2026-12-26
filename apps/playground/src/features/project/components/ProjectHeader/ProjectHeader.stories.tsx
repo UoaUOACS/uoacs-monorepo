@@ -85,6 +85,17 @@ export const WithLongHackathon: Story = {
   },
 }
 
+export const WithTags: Story = {
+  name: "With tags",
+  args: { project: { ...project, tags: ["Web App", "Next.js", "TypeScript", "Figma"] } },
+}
+
+/** As the editor's preview shows it: the author and tags don't link anywhere. */
+export const WithoutLinks: Story = {
+  name: "Without links",
+  args: { project: { ...project, tags: ["Web App", "Next.js"] }, removeLinks: true },
+}
+
 export const Loading: Story = {
   render: () => <ProjectHeaderSkeleton />,
 }
