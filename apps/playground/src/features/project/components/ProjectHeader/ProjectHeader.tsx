@@ -26,8 +26,8 @@ export interface ProjectHeaderProps {
   /**
    * A project with its author and the author's profile picture populated
    */
-  project: Pick<Project, "name" | "summary" | "hackathon" | "tags"> & {
-    author: string | ProjectAuthor
+  project: Pick<Project, "name" | "summary" | "hackathon" | "tags" | "anonymous" | "unfinished"> & {
+    author: string | ProjectAuthor | null
   }
   /**
    * The like button and the author's edit link
@@ -53,16 +53,22 @@ export const ProjectHeader = ({
   removeLinks,
   collaborators = [],
 }: ProjectHeaderProps) => {
-  const { name, summary, author, hackathon, tags } = project
-  // An unpopulated author is just an ID, e.g. when the member has since been deleted
-  const authorName =
-    typeof author === "object" ? `${author.firstName} ${author.lastName}` : UNKNOWN_AUTHOR_NAME
-  const profilePicture = typeof author === "object" ? author.profilePicture : undefined
-  const profilePictureURL = typeof profilePicture === "object" ? profilePicture?.url : undefined
+  const { name, summary, author, anonymous, hackathon, unfinished, tags } = project
+  // An unpopulated author is just an ID (e.g. deleted member), or null when anonymous
+  const populatedAuthor = author !== null && typeof author === "object" ? author : null
+
+  const authorName = populatedAuthor
+    ? `${populatedAuthor.firstName} ${populatedAuthor.lastName}`
+    : anonymous
+      ? "Anonymous"
+      : UNKNOWN_AUTHOR_NAME
+
+  const profilePicture = populatedAuthor?.profilePicture
+  const profilePictureURL =
+    profilePicture !== null && typeof profilePicture === "object" ? profilePicture.url : undefined
+
   const authorHref =
-    typeof author === "object" && !removeLinks
-      ? Routes.PROFILE.USERNAME(author.username)
-      : undefined
+    populatedAuthor && !removeLinks ? Routes.PROFILE.USERNAME(populatedAuthor.username) : undefined
 
   return (
     <header className="flex w-full flex-col gap-6">
@@ -120,6 +126,7 @@ export const ProjectHeader = ({
             <span className="paragraph truncate font-semibold">{hackathon}</span>
           </div>
         ) : null}
+        {unfinished && <span>Unfinished</span>}
       </div>
       <p className="text-pretty text-gray-600">{summary}</p>
       {tags && tags.length > 0 ? (

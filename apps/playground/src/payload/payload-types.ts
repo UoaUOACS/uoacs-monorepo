@@ -250,6 +250,8 @@ export interface Project {
       )[]
     | null;
   github?: string | null;
+  anonymous?: boolean | null;
+  unfinished?: boolean | null;
   website?: string | null;
   coverImage: string | ProjectMedia;
   /**
@@ -640,6 +642,8 @@ export interface ProjectSelect<T extends boolean = true> {
   collaborators?: T;
   tags?: T;
   github?: T;
+  anonymous?: T;
+  unfinished?: T;
   website?: T;
   coverImage?: T;
   likeCount?: T;

@@ -19,6 +19,7 @@ import {
 import { CacheTags } from "@/lib/cache"
 import { getRelationID } from "@/lib/payload/getRelationID"
 import { Slugs } from "@/lib/payload/slugs"
+import { canReadProjectAttribution } from "../access/canReadProjectAttribution"
 import { ImageGrid } from "../blocks/ImageGrid"
 import { Text } from "../blocks/Text"
 import { makeDeleteLikesHook } from "../hooks/deleteLikes"
@@ -27,7 +28,9 @@ import {
   deleteProjectMedia,
   deleteRemovedProjectMedia,
 } from "../hooks/deleteProjectMedia"
+import { guardAnonymousAttributionQuery } from "../hooks/guardAnonymousAttributionQuery"
 import { makeRevalidateHooks, revalidateTags } from "../hooks/revalidate"
+import { stripAnonymousAuthor } from "../hooks/stripAnonymousAuthor"
 import type { Project as ProjectDoc } from "../payload-types"
 import { authorsProjectMedia } from "./ProjectMedia"
 
@@ -99,6 +102,9 @@ export const Project: CollectionConfig = {
       type: "relationship",
       relationTo: Slugs.Collections.MEMBER,
       required: true,
+      access: {
+        read: canReadProjectAttribution,
+      },
     },
     {
       name: "collaborators",
@@ -107,6 +113,9 @@ export const Project: CollectionConfig = {
       hasMany: true,
       required: false,
       maxRows: PROJECT_MAX_COLLABORATORS,
+      access: {
+        read: canReadProjectAttribution,
+      },
       // The author is already credited
       filterOptions: ({ data }) =>
         data?.author ? { id: { not_equals: getRelationID(data.author) } } : true,
@@ -126,6 +135,16 @@ export const Project: CollectionConfig = {
       type: "text",
       required: false,
       validate: validateGithub,
+    },
+    {
+      name: "anonymous",
+      type: "checkbox",
+      defaultValue: false,
+    },
+    {
+      name: "unfinished",
+      type: "checkbox",
+      defaultValue: false,
     },
     {
       name: "website",
@@ -190,6 +209,8 @@ export const Project: CollectionConfig = {
     },
   ],
   hooks: {
+    beforeOperation: [guardAnonymousAttributionQuery],
+    afterRead: [stripAnonymousAuthor],
     afterChange: [afterChange, revalidateRemovedMembers, deleteRemovedProjectMedia],
     beforeDelete: [makeDeleteLikesHook("project"), collectProjectMedia],
     afterDelete: [afterDelete, deleteProjectMedia],

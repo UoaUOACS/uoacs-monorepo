@@ -42,6 +42,8 @@ export const editProjectSchema = z.object({
   summary: z.string().trim().min(1, "Add a summary").max(PROJECT_SUMMARY_MAX_LENGTH),
   github: optionalLink(validateGithubURL),
   website: optionalLink(validateWebsiteURL),
+  anonymous: z.boolean().default(false),
+  unfinished: z.boolean().default(false),
   coverImage: z.string("Add a cover image").pipe(objectIDSchema),
   // The hackathon's name, e.g. "UOACS x DEV Hackathon 2026". Empty saves as no hackathon.
   hackathon: z
