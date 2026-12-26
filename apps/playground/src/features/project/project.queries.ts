@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from "next/cache"
 import { connection } from "next/server"
 import type { Where } from "payload"
 import { getCurrentMember } from "@/features/member/member.queries"
+import type { FeaturedProject } from "@/features/project/components/FeaturedProjects/FeaturedProjects.types"
 import type { DiscoverState } from "@/features/project/helpers/discover"
 import { getProjectMemberIDs } from "@/features/project/helpers/projectMemberIDs"
 import {
@@ -64,7 +65,7 @@ export const getProjects = ({ sort, page }: DiscoverState) =>
     page,
   })
 
-export const getFeaturedProjects = async () => {
+export const getFeaturedProjects = async (): Promise<FeaturedProject[]> => {
   const payload = await getPayloadClient()
 
   const { docs } = await payload.find({
@@ -77,7 +78,23 @@ export const getFeaturedProjects = async () => {
     depth: 1,
     ...projectCardQuery,
   })
-  return docs
+
+  // Only the fields the carousel renders are returned: the full records would carry the cover's
+  // uploadedBy member, which would leak a project's author once anonymous projects land
+  return docs.map((project) => ({
+    id: project.id,
+    name: project.name,
+    coverImage:
+      typeof project.coverImage === "object" && project.coverImage.url
+        ? {
+            url: project.coverImage.url,
+            focalPoint: {
+              focalX: project.coverImage.focalX,
+              focalY: project.coverImage.focalY,
+            },
+          }
+        : undefined,
+  }))
 }
 
 /**
