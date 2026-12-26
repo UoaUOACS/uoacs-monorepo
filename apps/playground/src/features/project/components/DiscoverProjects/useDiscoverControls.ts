@@ -57,7 +57,7 @@ export const useDiscoverControls = (loaded: ControlsState) => {
     setPicked({ tags: next.tags, sort: next.sort })
     const href = toHref(next)
     // e.g. a space typed between words, which the search ignores
-    if (href === sentHref) return
+    if (replace && href === sentHref) return
     setSentHref(href)
     startTransition(() => {
       if (replace) router.replace(href, { scroll: false })
