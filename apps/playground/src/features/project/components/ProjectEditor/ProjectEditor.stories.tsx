@@ -123,6 +123,21 @@ export const Edit: Story = {
 }
 
 /**
+ * Has no collaborators button until Anonymous is turned off
+ */
+export const Anonymous: Story = {
+  args: {
+    ...Edit.args,
+    initialValues: {
+      ...header,
+      anonymous: true,
+      unfinished: false,
+      pageContent: [textBlock(2, "UOACS")],
+    },
+  },
+}
+
+/**
  * A saved draft, which can be saved again or submitted. It has only a title so far.
  */
 export const Draft: Story = {
