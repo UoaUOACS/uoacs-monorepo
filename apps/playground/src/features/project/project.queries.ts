@@ -126,18 +126,17 @@ const getCurrentMemberSafe = async (): Promise<CurrentMemberResult> => {
 }
 
 export const getProjectByIDForViewer = async (id: string) => {
-  const [project, current] = await Promise.all([
-    getRawProjectByIDCached(id),
-    getCurrentMemberSafe(),
-  ])
+  const project = await getRawProjectByIDCached(id)
   if (!project) return null
+  if (!project.anonymous) return project
 
+  const current = await getCurrentMemberSafe()
   const isOwner =
     current.status === "authenticated" &&
     project.author != null &&
     String(current.member.id) === String(getRelationID(project.author))
 
-  if (project.anonymous && !isOwner) {
+  if (!isOwner) {
     return {
       ...project,
       author: "",

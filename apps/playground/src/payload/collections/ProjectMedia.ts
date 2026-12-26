@@ -10,6 +10,7 @@ import { CacheTags } from "@/lib/cache"
 import { getRelationID } from "@/lib/payload/getRelationID"
 import { Slugs } from "@/lib/payload/slugs"
 import { canReadProjectMediaUploader } from "../access/canReadProjectMediaUploader"
+import { guardAnonymousAttributionQuery } from "../hooks/guardAnonymousAttributionQuery"
 import { makeRevalidateHooks } from "../hooks/revalidate"
 
 const { afterChange, afterDelete } = makeRevalidateHooks([CacheTags.MEDIA], { skipCreate: true })
@@ -51,6 +52,7 @@ export const ProjectMedia: CollectionConfig = {
   // Payload then checks the file's content, not only the type the client sends
   upload: { mimeTypes: MEDIA_TYPES, resizeOptions: imageResizeOptions },
   hooks: {
+    beforeOperation: [guardAnonymousAttributionQuery],
     beforeValidate: [
       makeImageDimensionsHook({ minSide: MEDIA_MIN_DIMENSION, maxRatio: MEDIA_MAX_ASPECT_RATIO }),
     ],

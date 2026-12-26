@@ -8,7 +8,6 @@ import { getLikedProjectIDs } from "@/features/project/like.queries"
 import { getRelationID } from "@/lib/payload/getRelationID"
 import { Routes } from "@/lib/routes"
 import type { Project } from "@/payload/payload-types"
-import { isProjectAuthor } from "../../project.queries"
 
 // Liked state and the edit link are extras, so show the page without them rather than fail it
 const logSessionError = (err: unknown) => {
@@ -34,9 +33,8 @@ export const ProjectHeaderActions = async ({
   })
   const isAuthor =
     member.status === "authenticated" &&
-    (project.author
-      ? member.member.id === getRelationID(project.author)
-      : Boolean(project.anonymous) && (await isProjectAuthor(project.id, member.member.id)))
+    Boolean(project.author) &&
+    member.member.id === getRelationID(project.author)
   const isUnfinished = Boolean(project.unfinished)
 
   return (
