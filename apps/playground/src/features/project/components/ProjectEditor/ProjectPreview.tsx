@@ -44,7 +44,7 @@ const toSavedLink = (url: string, validate: (url: string) => true | string) => {
 }
 
 /**
- * The unsaved project as its page will show it, but with no author link
+ * The unsaved project as its page will show it, but with no author or tag links
  */
 export const ProjectPreview = withForm({
   ...projectFormOptions,
@@ -57,16 +57,25 @@ export const ProjectPreview = withForm({
     likeCount: 0,
   },
   render: function Render({ form, author, media, likeCount }) {
-    const { name, summary, collaborators, hackathon, github, website, pageContent, imageTitles } =
-      useSelector(form.store, (state) => state.values)
+    const {
+      name,
+      summary,
+      collaborators,
+      hackathon,
+      tags,
+      github,
+      website,
+      pageContent,
+      imageTitles,
+    } = useSelector(form.store, (state) => state.values)
 
     return (
       <article className={base()}>
         <ProjectHeader
           actions={<LikePreview likeCount={likeCount} />}
           collaborators={collaborators}
-          project={{ name, summary, hackathon: hackathon.trim() || null, author }}
-          removeAuthorLink
+          project={{ name, summary, hackathon: hackathon.trim() || null, tags, author }}
+          removeLinks
         />
         <div className={content()}>
           <ProjectLinks

@@ -72,6 +72,7 @@ const header = {
   website: "https://uoacs.co.nz/",
   coverImage: objectID(100),
   hackathon: "",
+  tags: [],
   collaborators: mockMemberSummaries.slice(0, 5),
   imageTitles: Object.fromEntries(Object.values(media).map((image) => [image.id, image.alt])),
 }
@@ -108,6 +109,7 @@ export const Edit: Story = {
     initialValues: {
       ...header,
       hackathon: "UOACS x DEV Hackathon 2026",
+      tags: ["Web App", "Next.js", "TypeScript"],
       pageContent: [
         textBlock(2, "UOACS"),
         textBlock(
