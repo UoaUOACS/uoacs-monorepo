@@ -25,6 +25,7 @@ import {
   deleteRemovedProjectMedia,
 } from "../hooks/deleteProjectMedia"
 import { guardAnonymousAttributionQuery } from "../hooks/guardAnonymousAttributionQuery"
+import { removeAnonymousCollaborators } from "../hooks/removeAnonymousCollaborators"
 import { makeRevalidateHooks, revalidateTags } from "../hooks/revalidate"
 import { stripAnonymousAuthor } from "../hooks/stripAnonymousAuthor"
 import type { Project as ProjectDoc } from "../payload-types"
@@ -187,6 +188,7 @@ export const Project: CollectionConfig = {
   ],
   hooks: {
     beforeOperation: [guardAnonymousAttributionQuery],
+    beforeChange: [removeAnonymousCollaborators],
     afterRead: [stripAnonymousAuthor],
     afterChange: [afterChange, revalidateRemovedMembers, deleteRemovedProjectMedia],
     beforeDelete: [makeDeleteLikesHook("project"), collectProjectMedia],

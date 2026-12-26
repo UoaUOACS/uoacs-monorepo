@@ -176,7 +176,8 @@ export const toSaveInput = (
     ...values,
     id,
     pageContent: pageContent.map(({ _key, ...block }) => block),
-    collaborators: collaborators.map((member) => member.id),
+    // The editor hides them while the project is anonymous
+    collaborators: values.anonymous ? [] : collaborators.map((member) => member.id),
     imageTitles: Object.fromEntries(
       pageContent
         .flatMap((block) => (block.blockType === Slugs.Blocks.IMAGE_GRID ? block.images : []))

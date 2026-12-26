@@ -66,6 +66,7 @@ export const ProjectPreview = withForm({
       website,
       pageContent,
       imageTitles,
+      anonymous,
       unfinished,
     } = useSelector(form.store, (state) => state.values)
 
@@ -73,7 +74,7 @@ export const ProjectPreview = withForm({
       <article className={base()}>
         <ProjectHeader
           actions={<LikePreview likeCount={likeCount} />}
-          collaborators={collaborators}
+          collaborators={anonymous ? [] : collaborators}
           project={{ name, summary, hackathon: hackathon.trim() || null, author, unfinished }}
           removeAuthorLink
         />

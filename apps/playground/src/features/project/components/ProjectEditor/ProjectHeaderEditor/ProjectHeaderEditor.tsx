@@ -91,7 +91,10 @@ export const ProjectHeaderEditor = withForm({
           )}
         </form.AppField>
 
-        <CollaboratorsEditor form={form} />
+        {/* Hidden rather than cleared, so turning Anonymous off brings the collaborators back */}
+        <form.Subscribe selector={(state) => state.values.anonymous}>
+          {(anonymous) => (anonymous ? null : <CollaboratorsEditor form={form} />)}
+        </form.Subscribe>
       </div>
     </div>
   ),
