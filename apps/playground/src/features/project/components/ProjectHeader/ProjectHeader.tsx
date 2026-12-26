@@ -20,7 +20,7 @@ export interface ProjectHeaderProps {
   /**
    * A project with its author and the author's profile picture populated
    */
-  project: Pick<Project, "name" | "summary" | "hackathon" | "anonymous"> & {
+  project: Pick<Project, "name" | "summary" | "hackathon" | "anonymous" | "unfinished"> & {
     author: string | ProjectAuthor
   }
   /**
@@ -46,7 +46,7 @@ export const ProjectHeader = ({
   removeAuthorLink,
   collaborators = [],
 }: ProjectHeaderProps) => {
-  const { name, summary, author, anonymous, hackathon } = project
+  const { name, summary, author, anonymous, hackathon, unfinished } = project
   // An unpopulated author is just an ID (e.g. deleted member), or null when anonymous
   const populatedAuthor = author !== null && typeof author === "object" ? author : null
 
@@ -121,6 +121,7 @@ export const ProjectHeader = ({
             <span className="paragraph truncate font-semibold">{hackathon}</span>
           </div>
         ) : null}
+        {unfinished && <span>Unfinished</span>}
       </div>
       <p className="text-pretty text-gray-600">{summary}</p>
     </header>

@@ -35,11 +35,9 @@ export const ProjectHeaderActions = async ({
     member.status === "authenticated" &&
     Boolean(project.author) &&
     member.member.id === getRelationID(project.author)
-  const isUnfinished = Boolean(project.unfinished)
 
   return (
     <div className="flex items-center justify-between gap-4 md:flex-row md:justify-end">
-      {isUnfinished && <span>Unfinished</span>}
       <LikeButton
         className="flex items-center gap-1"
         countClassName="text-gray-500 text-sm font-medium"
