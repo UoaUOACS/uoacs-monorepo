@@ -7,7 +7,7 @@ import { type MouseEvent, useEffect, useRef, useState } from "react"
 
 import { projectCardVariants } from "@/features/project/components/ProjectCard/ProjectCard.variants"
 import { Routes } from "@/lib/routes"
-import type { Project } from "@/payload/payload-types"
+import type { FeaturedProject } from "./FeaturedProjects.types"
 
 /**
  * How long a slide stays in focus before the carousel advances on its own
@@ -25,14 +25,16 @@ const DRAG_THRESHOLD_PX = 10
  * @param track The carousel's scrollable track.
  * @param index The index of the slide to scroll to.
  * @param smooth Whether to scroll smoothly, false for reduced-motion users.
+ * @returns How far the track scrolled, zero when it was already centred on the slide.
  */
 const scrollSlideToCentre = (track: HTMLElement, index: number, smooth: boolean) => {
   const slide = track.children[index]
-  if (!(slide instanceof HTMLElement)) return
+  if (!(slide instanceof HTMLElement)) return 0
   const trackRect = track.getBoundingClientRect()
   const slideRect = slide.getBoundingClientRect()
   const delta = slideRect.left + slideRect.width / 2 - (trackRect.left + trackRect.width / 2)
   track.scrollBy({ behavior: smooth ? "smooth" : "instant", left: delta })
+  return delta
 }
 
 /**
@@ -40,9 +42,9 @@ const scrollSlideToCentre = (track: HTMLElement, index: number, smooth: boolean)
  */
 export interface FeaturedProjectsCarouselProps {
   /**
-   * The featured projects, newest first
+   * The featured projects, newest first, stripped to the fields the carousel renders
    */
-  projects: Omit<Project, "pageContent">[]
+  projects: FeaturedProject[]
 }
 
 /**
@@ -57,6 +59,8 @@ export interface FeaturedProjectsCarouselProps {
 export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselProps) => {
   const trackRef = useRef<HTMLDivElement>(null)
   const dragStartRef = useRef<{ x: number; y: number } | null>(null)
+  // True while the track is scrolling to a slide the carousel chose itself
+  const programmaticRef = useRef(false)
   // The index the track is scrolling to, resynced with the settled slide below. Kept in a ref so
   // repeated arrow clicks build on it before the scroll has settled into a new active state.
   const targetIndexRef = useRef(0)
@@ -84,7 +88,10 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     targetIndexRef.current = index
     setFocusIndex(index)
-    scrollSlideToCentre(track, index, !reducedMotion)
+    // A scroll that lands where the track already is fires no scroll events or scrollend
+    if (Math.abs(scrollSlideToCentre(track, index, !reducedMotion)) > 1) {
+      programmaticRef.current = true
+    }
   }
 
   /**
@@ -114,13 +121,16 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
     }
   }
 
-  // Keep the active slide in sync with the track's settled scroll position, so swiping, keyboard
-  // scrolling and button navigation all update the arrows, bars and blurring.
+  // Keep the visible focus and the settled state in sync with the track's scroll. While the user
+  // scrolls themselves, a live pass moves the focus to the nearest slide so passing cards blur and
+  // sharpen; while the carousel scrolls to a slide it chose, that pass is skipped so the cards in
+  // between don't flash. A full resync runs when scrolling settles and on mount, which covers
+  // returning to a page that was left mid-scroll.
   useEffect(() => {
     const track = trackRef.current
     if (!track) return
 
-    const update = () => {
+    const nearestIndex = () => {
       const trackRect = track.getBoundingClientRect()
       const centre = trackRect.left + trackRect.width / 2
       let nearest = 0
@@ -135,25 +145,50 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
           nearest = i
         }
       }
+      return nearest
+    }
+
+    const update = () => {
+      const nearest = nearestIndex()
       setActiveIndex(nearest)
       targetIndexRef.current = nearest
       setFocusIndex(nearest)
+      programmaticRef.current = false
+    }
+
+    let frame: number | null = null
+    const onScroll = () => {
+      if (programmaticRef.current || frame !== null) return
+      frame = requestAnimationFrame(() => {
+        frame = null
+        setFocusIndex(nearestIndex())
+      })
     }
 
     // Scrollend fires once scrolling settles; fall back to debounced scroll where unsupported
     if ("onscrollend" in HTMLElement.prototype) {
       track.addEventListener("scrollend", update)
-      return () => track.removeEventListener("scrollend", update)
+      track.addEventListener("scroll", onScroll, { passive: true })
+      update()
+      return () => {
+        track.removeEventListener("scrollend", update)
+        track.removeEventListener("scroll", onScroll)
+        if (frame !== null) {
+          cancelAnimationFrame(frame)
+        }
+      }
     }
 
     let timeout: ReturnType<typeof setTimeout> | undefined
-    const onScroll = () => {
+    const onScrollDebounced = () => {
       clearTimeout(timeout)
+      onScroll()
       timeout = setTimeout(update, 100)
     }
-    track.addEventListener("scroll", onScroll, { passive: true })
+    track.addEventListener("scroll", onScrollDebounced, { passive: true })
+    update()
     return () => {
-      track.removeEventListener("scroll", onScroll)
+      track.removeEventListener("scroll", onScrollDebounced)
       clearTimeout(timeout)
     }
   }, [])
@@ -170,7 +205,10 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
       if (targetIndexRef.current !== activeIndex) return
       const next = (activeIndex + 1) % count
       setFocusIndex(next)
-      scrollSlideToCentre(track, next, true)
+      // Same guard as in goTo: an already-centred target fires no scroll to clear the flag
+      if (Math.abs(scrollSlideToCentre(track, next, true)) > 1) {
+        programmaticRef.current = true
+      }
       targetIndexRef.current = next
     }, AUTO_ADVANCE_MS)
     return () => clearInterval(id)
@@ -239,7 +277,7 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
           {projects.map((project, index) => {
             // Visual state keys on focusIndex, so the card grows while it slides into place
             const isFront = index === focusIndex
-            const image = typeof project.coverImage === "object" ? project.coverImage : undefined
+            const image = project.coverImage
             return (
               // biome-ignore lint/a11y/useSemanticElements: the WAI-ARIA carousel pattern marks each slide as a group
               <div
@@ -277,7 +315,7 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
                         isFront && "transition-transform duration-300 group-hover:scale-105",
                       )}
                       fill
-                      focalPoint={{ focalX: image.focalX, focalY: image.focalY }}
+                      focalPoint={image.focalPoint}
                       // The first slide is likely the section's largest paint
                       priority={index === 0}
                       sizes="(min-width: 45rem) 43rem, calc(100vw - 2rem)"
@@ -297,6 +335,11 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
                   >
                     <span className={title()}>{project.name}</span>
                   </div>
+                  {/* The focus ring paints above the image and gradient, which would cover it */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 hidden inset-ring-2 inset-ring-black group-has-focus-visible:block"
+                  />
                 </IntentPrefetchLink>
               </div>
             )

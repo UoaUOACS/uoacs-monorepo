@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
-import { mockProject, mockProjectCoverImage } from "@/features/project/mocks/Project.mock"
-import type { Project } from "@/payload/payload-types"
+import { mockProjectCoverImage } from "@/features/project/mocks/Project.mock"
+import type { FeaturedProject } from "./FeaturedProjects.types"
 import { FeaturedProjectsCarousel } from "./FeaturedProjectsCarousel"
 import { FeaturedProjectsSkeleton } from "./FeaturedProjectsSkeleton"
 
@@ -8,16 +8,13 @@ import { FeaturedProjectsSkeleton } from "./FeaturedProjectsSkeleton"
 const mockFeaturedProjects = ["Aurora Dashboard", "Campus Maps", "Study Buddy"].map(
   (name, index) =>
     ({
-      ...mockProject,
       id: String(index + 1),
       name,
       coverImage: {
-        ...mockProjectCoverImage,
-        id: `cover-${index + 1}`,
-        alt: name,
         url: `https://placehold.co/1200x840?text=${encodeURIComponent(name)}`,
+        focalPoint: { focalX: mockProjectCoverImage.focalX, focalY: mockProjectCoverImage.focalY },
       },
-    }) satisfies Omit<Project, "pageContent">,
+    }) satisfies FeaturedProject,
 )
 
 const meta = {
