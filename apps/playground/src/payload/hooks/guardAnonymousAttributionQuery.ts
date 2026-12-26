@@ -18,7 +18,14 @@ const touchesAttributionFilter = (where: unknown): boolean => {
   })
 }
 const ALLOWED_SORT_FIELDS: Record<string, ReadonlySet<string>> = {
-  [Slugs.Collections.PROJECT]: new Set(["id", "title", "createdAt", "updatedAt", "publishedAt"]),
+  [Slugs.Collections.PROJECT]: new Set([
+    "id",
+    "name",
+    "likeCount",
+    "createdAt",
+    "updatedAt",
+    "publishedAt",
+  ]),
   [Slugs.Collections.PROJECT_MEDIA]: new Set([
     "id",
     "filename",
