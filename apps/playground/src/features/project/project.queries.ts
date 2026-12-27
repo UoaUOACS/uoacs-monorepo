@@ -79,8 +79,6 @@ export const getFeaturedProjects = async (): Promise<FeaturedProject[]> => {
     ...projectCardQuery,
   })
 
-  // Only the fields the carousel renders are returned: the full records would carry the cover's
-  // uploadedBy member, which would leak a project's author once anonymous projects land
   return docs.map((project) => ({
     id: project.id,
     name: project.name,
