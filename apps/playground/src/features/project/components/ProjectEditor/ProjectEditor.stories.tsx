@@ -72,6 +72,7 @@ const header = {
   website: "https://uoacs.co.nz/",
   coverImage: objectID(100),
   hackathon: "",
+  tags: [],
   collaborators: mockMemberSummaries.slice(0, 5),
   imageTitles: Object.fromEntries(Object.values(media).map((image) => [image.id, image.alt])),
 }
@@ -108,6 +109,9 @@ export const Edit: Story = {
     initialValues: {
       ...header,
       hackathon: "UOACS x DEV Hackathon 2026",
+      anonymous: false,
+      unfinished: false,
+      tags: ["Web App", "Next.js", "TypeScript"],
       pageContent: [
         textBlock(2, "UOACS"),
         textBlock(
@@ -138,6 +142,8 @@ export const LongPage: Story = {
     ...Edit.args,
     initialValues: {
       ...header,
+      anonymous: false,
+      unfinished: false,
       pageContent: Array.from({ length: 35 }, (_, i) =>
         i % 3 === 2
           ? imageGridBlock(10 + i, [100 + (i % 6), 101 + (i % 5)])

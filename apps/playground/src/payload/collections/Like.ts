@@ -3,6 +3,7 @@ import { CacheTags } from "@/lib/cache"
 import { getRelationID } from "@/lib/payload/getRelationID"
 import { Slugs } from "@/lib/payload/slugs"
 import { adjustLikeCount } from "../hooks/adjustLikeCount"
+import { guardAnonymousAttributionQuery } from "../hooks/guardAnonymousAttributionQuery"
 import { makeRevalidateHooks, revalidateTags } from "../hooks/revalidate"
 import type { Like as LikeDoc } from "../payload-types"
 
@@ -46,6 +47,7 @@ export const Like: CollectionConfig = {
     },
   ],
   hooks: {
+    beforeOperation: [guardAnonymousAttributionQuery],
     afterChange: [
       async ({ doc, operation, req }) => {
         if (operation === "create") await adjustCount(req, doc, 1)

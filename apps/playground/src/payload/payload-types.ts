@@ -182,7 +182,76 @@ export interface Project {
   summary: string;
   author: string | Member;
   collaborators?: (string | Member)[] | null;
+  tags?:
+    | (
+        | 'Web App'
+        | 'Mobile App'
+        | 'Desktop App'
+        | 'Game'
+        | 'AI/ML'
+        | 'Data Science'
+        | 'Developer Tools'
+        | 'CLI'
+        | 'Browser Extension'
+        | 'Hardware'
+        | 'Robotics'
+        | 'AR/VR'
+        | 'Cybersecurity'
+        | 'JavaScript'
+        | 'TypeScript'
+        | 'Python'
+        | 'Java'
+        | 'C'
+        | 'C++'
+        | 'C#'
+        | 'Go'
+        | 'Rust'
+        | 'Swift'
+        | 'Kotlin'
+        | 'Dart'
+        | 'Ruby'
+        | 'PHP'
+        | 'Scala'
+        | 'R'
+        | 'MATLAB'
+        | 'Haskell'
+        | 'Lua'
+        | 'Bash'
+        | 'SQL'
+        | 'HTML/CSS'
+        | 'React'
+        | 'Next.js'
+        | 'Vue'
+        | 'Svelte'
+        | 'Angular'
+        | 'Tailwind CSS'
+        | 'Node.js'
+        | 'Express'
+        | 'Django'
+        | 'Flask'
+        | 'FastAPI'
+        | 'Spring Boot'
+        | 'React Native'
+        | 'Flutter'
+        | 'PyTorch'
+        | 'TensorFlow'
+        | 'LLMs'
+        | 'PostgreSQL'
+        | 'MongoDB'
+        | 'Firebase'
+        | 'Supabase'
+        | 'Docker'
+        | 'AWS'
+        | 'Unity'
+        | 'Unreal Engine'
+        | 'Arduino'
+        | 'Raspberry Pi'
+        | 'Figma'
+      )[]
+    | null;
   github?: string | null;
+  anonymous?: boolean | null;
+  unfinished?: boolean | null;
   website?: string | null;
   coverImage: string | ProjectMedia;
   /**
@@ -571,7 +640,10 @@ export interface ProjectSelect<T extends boolean = true> {
   summary?: T;
   author?: T;
   collaborators?: T;
+  tags?: T;
   github?: T;
+  anonymous?: T;
+  unfinished?: T;
   website?: T;
   coverImage?: T;
   likeCount?: T;

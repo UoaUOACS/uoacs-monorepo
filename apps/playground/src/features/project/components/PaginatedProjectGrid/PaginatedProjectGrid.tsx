@@ -22,7 +22,7 @@ interface PaginatedProjectGridProps extends ProjectGridProps {
 }
 
 /**
- * A page of projects with pagination below it. Shared by the Discover section and search.
+ * A page of projects with pagination below it, for the Discover section.
  */
 export const PaginatedProjectGrid = ({
   projects,

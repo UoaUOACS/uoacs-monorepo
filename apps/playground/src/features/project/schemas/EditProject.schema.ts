@@ -1,10 +1,12 @@
 import { z } from "zod"
+import { projectTags } from "@/features/project/constants/tags.constants"
 import { validateGithubURL, validateWebsiteURL } from "@/features/project/helpers/links"
 import {
   HACKATHON_NAME_MAX_LENGTH,
   IMAGE_TITLE_MAX_LENGTH,
   PROJECT_MAX_BLOCKS,
   PROJECT_MAX_COLLABORATORS,
+  PROJECT_MAX_TAGS,
   PROJECT_SUMMARY_MAX_LENGTH,
   PROJECT_TITLE_MAX_LENGTH,
 } from "@/features/project/project.constants"
@@ -40,6 +42,8 @@ export const editProjectSchema = z.object({
   summary: z.string().trim().min(1, "Add a summary").max(PROJECT_SUMMARY_MAX_LENGTH),
   github: optionalLink(validateGithubURL),
   website: optionalLink(validateWebsiteURL),
+  anonymous: z.boolean().default(false),
+  unfinished: z.boolean().default(false),
   coverImage: z.string("Add a cover image").pipe(objectIDSchema),
   // The hackathon's name, e.g. "UOACS x DEV Hackathon 2026". Empty saves as no hackathon.
   hackathon: z
@@ -47,6 +51,10 @@ export const editProjectSchema = z.object({
     .trim()
     .max(HACKATHON_NAME_MAX_LENGTH)
     .transform((name) => name || null),
+  tags: z
+    .array(z.enum(projectTags))
+    .max(PROJECT_MAX_TAGS, `A project can have ${PROJECT_MAX_TAGS} tags or fewer`)
+    .refine((tags) => new Set(tags).size === tags.length, "Add each tag only once"),
   pageContent: blocksSchema.min(1, "Add at least one section"),
   // By Member ID. The collection rejects the author.
   collaborators: z
