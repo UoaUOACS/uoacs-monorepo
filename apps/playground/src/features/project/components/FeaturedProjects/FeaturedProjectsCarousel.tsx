@@ -275,7 +275,6 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
           tabIndex={0}
         >
           {projects.map((project, index) => {
-            // Visual state keys on focusIndex, so the card grows while it slides into place
             const isFront = index === focusIndex
             const image = project.coverImage
             return (
