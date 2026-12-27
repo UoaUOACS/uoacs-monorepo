@@ -8,6 +8,7 @@ export const GET = async () => {
   const result = await getCurrentMember()
   if (result.status === "unauthenticated") redirectToLogin(Routes.PROFILE.ROOT)
   if (result.status === "unavailable") redirect(Routes.HOME)
-  if (result.isNew) redirect(Routes.PROFILE.SETUP(result.member.username))
+  // The edit page clears `isNew`, as a link's prefetch can also reach this handler
+  if (result.member.isNew) redirect(Routes.PROFILE.SETUP(result.member.username))
   redirect(Routes.PROFILE.USERNAME(result.member.username))
 }

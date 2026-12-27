@@ -73,6 +73,12 @@ export const Member: CollectionConfig = {
       options: skills.map((skill) => ({ label: skill, value: skill })),
     },
     ProfileLink,
+    // Set until the member has been sent to set up their profile
+    {
+      name: "isNew",
+      type: "checkbox",
+      admin: { readOnly: true },
+    },
   ],
   hooks: {
     afterChange: [afterChange],

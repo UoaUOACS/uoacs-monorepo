@@ -78,7 +78,7 @@ export const EditProfileForm = ({ member }: EditProfileFormProps) => {
         }
         toast.success({ description: "Profile updated" })
         // The old username's edit page no longer exists
-        if (value.username !== member.username) router.replace(Routes.PROFILE.EDIT(value.username))
+        if (value.username !== member.username) router.replace(Routes.PROFILE.SETUP(value.username))
       } catch (error) {
         console.error("[EditProfileForm] Failed to save the profile", { error })
         toast.error({ description: SAVE_ERROR_MESSAGES.server })

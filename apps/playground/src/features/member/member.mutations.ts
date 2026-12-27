@@ -30,6 +30,7 @@ export async function createMember(betterAuthUserId: string, names: AuthNames): 
           ...names,
           betterAuthUserId,
           username: buildUsername(names.firstName, names.lastName),
+          isNew: true,
         },
       })
     } catch (err) {
@@ -40,6 +41,20 @@ export async function createMember(betterAuthUserId: string, names: AuthNames): 
   throw new Error(
     `Could not find a free username for member ${betterAuthUserId} in ${USERNAME_ATTEMPTS} attempts`,
   )
+}
+
+/**
+ * Records that the member has been sent to set up their profile, so it only happens once.
+ * Skips revalidation, which throws mid-render, as no cached data shows `isNew`.
+ */
+export async function clearIsNew(id: Member["id"]): Promise<void> {
+  const payload = await getPayloadClient()
+  await payload.update({
+    collection: Slugs.Collections.MEMBER,
+    id,
+    data: { isNew: false },
+    context: { disableRevalidate: true },
+  })
 }
 
 /**

@@ -305,6 +305,7 @@ export interface Member {
         id?: string | null;
       }[]
     | null;
+  isNew?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -725,6 +726,7 @@ export interface MemberSelect<T extends boolean = true> {
         url?: T;
         id?: T;
       };
+  isNew?: T;
   updatedAt?: T;
   createdAt?: T;
 }

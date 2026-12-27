@@ -1,9 +1,11 @@
 import { AnimatedSuspense, Heading, SessionUnavailable } from "@uoacs/ui"
 import { notFound } from "next/navigation"
+import { after } from "next/server"
 import type { ReactNode } from "react"
 import { redirectToLogin } from "@/features/auth/auth.helpers"
 import { editAuthMemberDetails } from "@/features/member/actions/editAuthMemberDetails"
 import { MemberDetailsForm } from "@/features/member/components/MemberDetailsForm/MemberDetailsForm"
+import { clearIsNew } from "@/features/member/member.mutations"
 import {
   getCurrentAuthMember,
   getCurrentMember,
@@ -56,6 +58,7 @@ const EditProfileContent = async ({
   if (!member || current.member.id !== member.id || authMember.status !== "authenticated") {
     notFound()
   }
+  if (current.member.isNew) after(() => clearIsNew(current.member.id))
 
   return (
     <ProfileTabs
