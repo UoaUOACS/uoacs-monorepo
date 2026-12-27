@@ -61,6 +61,9 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
   const dragStartRef = useRef<{ x: number; y: number } | null>(null)
   // True while the track is scrolling to a slide the carousel chose itself
   const programmaticRef = useRef(false)
+  // True while the user is scrolling the track themselves: the rotation holds off until they
+  // settle, and settling restarts its timer
+  const [manualScroll, setManualScroll] = useState(false)
   // The index the track is scrolling to, resynced with the settled slide below. Kept in a ref so
   // repeated arrow clicks build on it before the scroll has settled into a new active state.
   const targetIndexRef = useRef(0)
@@ -154,11 +157,13 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
       targetIndexRef.current = nearest
       setFocusIndex(nearest)
       programmaticRef.current = false
+      setManualScroll(false)
     }
 
     let frame: number | null = null
     const onScroll = () => {
       if (programmaticRef.current || frame !== null) return
+      setManualScroll(true)
       frame = requestAnimationFrame(() => {
         frame = null
         setFocusIndex(nearestIndex())
@@ -194,7 +199,7 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
   }, [])
 
   useEffect(() => {
-    if (isPaused || count < 2) return
+    if (isPaused || manualScroll || count < 2) return
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const id = setInterval(() => {
       const track = trackRef.current
@@ -210,7 +215,7 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
       targetIndexRef.current = next
     }, AUTO_ADVANCE_MS)
     return () => clearInterval(id)
-  }, [activeIndex, count, isPaused])
+  }, [activeIndex, count, isPaused, manualScroll])
 
   // The home page hides the whole section under two projects; this only guards its own renders
   if (count === 0) return null
