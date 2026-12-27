@@ -1,4 +1,4 @@
-import type { Sort } from "payload"
+import type { Sort, Where } from "payload"
 import { ProjectSort } from "./types/enums"
 
 /**
@@ -13,16 +13,37 @@ export const UNKNOWN_AUTHOR_NAME = "Unknown author"
 
 export const DEFAULT_PROJECT_SORT = ProjectSort.POPULAR
 
+// Payload's `exists` still matches a text field saved as `null`, and an emptied one may be ""
+const isSet = (field: string): Where => ({
+  and: [
+    { [field]: { exists: true } },
+    { [field]: { not_equals: null } },
+    { [field]: { not_equals: "" } },
+  ],
+})
+
+const POPULAR_SORT: Sort = ["-likeCount", "-createdAt"]
+
 /**
- * Sort options in the order they appear in the sort dropdown, mapped to Payload's `sort` syntax.
- * Popular breaks ties by newest first, so projects with the same like count keep a stable order
- * across pages.
+ * Sort and filter options in the order they appear in the sort dropdown, mapped to Payload's
+ * `sort` syntax. Awards and Hackathons also filter, to projects with an award or a hackathon, and
+ * show the most liked of those first. Popular breaks ties by newest first, so projects with the
+ * same like count keep a stable order across pages.
  */
-export const PROJECT_SORT_OPTIONS: Record<ProjectSort, { label: string; payloadSort: Sort }> = {
-  [ProjectSort.POPULAR]: { label: "Popular", payloadSort: ["-likeCount", "-createdAt"] },
+export const PROJECT_SORT_OPTIONS: Record<
+  ProjectSort,
+  { label: string; payloadSort: Sort; where?: Where }
+> = {
+  [ProjectSort.POPULAR]: { label: "Popular", payloadSort: POPULAR_SORT },
   [ProjectSort.RECENT]: { label: "Recent", payloadSort: "-createdAt" },
   [ProjectSort.A_TO_Z]: { label: "A-Z", payloadSort: "name" },
   [ProjectSort.Z_TO_A]: { label: "Z-A", payloadSort: "-name" },
+  [ProjectSort.AWARDS]: { label: "Awards", payloadSort: POPULAR_SORT, where: isSet("awardType") },
+  [ProjectSort.HACKATHONS]: {
+    label: "Hackathons",
+    payloadSort: POPULAR_SORT,
+    where: isSet("hackathon"),
+  },
 }
 
 export const PROJECT_TITLE_MAX_LENGTH = 40
@@ -43,6 +64,11 @@ export const PROJECT_MAX_BLOCKS = 50
  * Most collaborators a project can credit, so only real collaborators are added
  */
 export const PROJECT_MAX_COLLABORATORS = 10
+
+/**
+ * Most tags a project can have, so its tags stay a useful summary
+ */
+export const PROJECT_MAX_TAGS = 10
 
 /**
  * Most collaborator pictures shown overlapping before the rest are only counted

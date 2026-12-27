@@ -56,7 +56,7 @@ export const HeroSection = () => {
             </Button>
           </Link>
 
-          <Link className="flex-1 md:flex-none" href={Routes.SEARCH}>
+          <Link className="flex-1 md:flex-none" href={Routes.DISCOVER}>
             <Button
               className="w-full text-xs whitespace-nowrap md:w-auto md:text-base"
               font="cartograph"
