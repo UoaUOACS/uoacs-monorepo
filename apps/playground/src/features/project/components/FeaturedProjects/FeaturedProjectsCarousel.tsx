@@ -305,7 +305,6 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
                       alt=""
                       className={cn(
                         "object-cover motion-safe:transition-[filter,opacity]",
-                        // Side slides sit heavily blurred, reading as out-of-focus blocks
                         isFront ? "" : "blur-2xl",
                       )}
                       containerClassName={cn(
