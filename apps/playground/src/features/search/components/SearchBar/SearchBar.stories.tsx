@@ -40,6 +40,32 @@ export const Controlled: Story = {
   },
 }
 
+const chip = (label: string) => (
+  <span
+    className="flex shrink-0 items-center rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-900"
+    key={label}
+  >
+    {label}
+  </span>
+)
+
+/** Content before the text, like the home page's picked tags. */
+export const WithStartContent: Story = {
+  name: "With start content",
+  args: { startContent: ["Web App", "Next.js"].map(chip), placeholder: "Search..." },
+}
+
+/** The bar grows onto more lines when its start content is wide. */
+export const WithWideStartContent: Story = {
+  name: "With wide start content",
+  args: {
+    startContent: ["Web App", "Next.js", "TypeScript", "Tailwind CSS", "PostgreSQL", "Docker"].map(
+      chip,
+    ),
+    placeholder: "Search...",
+  },
+}
+
 export const Disabled: Story = {
   args: { disabled: true, defaultValue: "hackathon" },
 }

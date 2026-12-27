@@ -6,13 +6,12 @@ import type { DiscoverState } from "@/features/project/helpers/discover"
 import { getProjectMemberIDs } from "@/features/project/helpers/projectMemberIDs"
 import { PROJECT_SORT_OPTIONS, PROJECTS_PER_PAGE } from "@/features/project/project.constants"
 import { objectIDSchema } from "@/features/project/schemas/objectID.schema"
-import type { ProjectSort } from "@/features/project/types/enums"
 import { CacheTags } from "@/lib/cache"
 import { Slugs } from "@/lib/payload"
 import { getPayloadClient } from "@/lib/payload/getPayloadClient"
 import { getRelationID } from "@/lib/payload/getRelationID"
 import type { Member, Project } from "@/payload/payload-types"
-import type { SearchState } from "../search/helpers/search"
+import type { CurrentMemberResult } from "../member/member.types"
 
 export interface ProjectsPage {
   projects: Omit<Project, "pageContent">[]
@@ -25,19 +24,24 @@ const projectCardQuery = {
   populate: { [Slugs.Collections.MEMBER]: { username: true } },
 } as const
 
-interface FindProjectsArgs {
-  where?: Where
-  sort: ProjectSort
-  page: number
-}
-
-const findProjects = async ({ where, sort, page }: FindProjectsArgs): Promise<ProjectsPage> => {
+/**
+ * Published projects matching the search text, with every tag, and in the sort's filter if it has
+ * one, e.g. only projects with an award
+ */
+const findProjects = async ({ q, tags, sort, page }: DiscoverState): Promise<ProjectsPage> => {
   const payload = await getPayloadClient()
+  const { payloadSort, where: sortWhere } = PROJECT_SORT_OPTIONS[sort]
+  const where: Where[] = [
+    { _status: { equals: "published" } },
+    ...(q ? [{ or: [{ name: { contains: q } }, { summary: { contains: q } }] }] : []),
+    ...(tags.length > 0 ? [{ tags: { all: tags } }] : []),
+    ...(sortWhere ? [sortWhere] : []),
+  ]
 
   const { docs, totalPages } = await payload.find({
     collection: Slugs.Collections.PROJECT,
-    where: { and: [{ _status: { equals: "published" } }, ...(where ? [where] : [])] },
-    sort: PROJECT_SORT_OPTIONS[sort].payloadSort,
+    where: { and: where },
+    sort: payloadSort,
     limit: PROJECTS_PER_PAGE,
     page,
     depth: 1,
@@ -46,15 +50,22 @@ const findProjects = async ({ where, sort, page }: FindProjectsArgs): Promise<Pr
   return { projects: docs, totalPages }
 }
 
-export const getProjectsCached = async (state: DiscoverState) => {
+/**
+ * A page of the Discover section without search text. Tags and sort have few combinations, so
+ * each is cached.
+ */
+export const getProjectsCached = async (state: Omit<DiscoverState, "q">) => {
   "use cache"
   cacheTag(CacheTags.PROJECTS.ROOT, CacheTags.MEDIA)
   cacheLife("max")
 
-  const result = await getProjects(state)
-  // The cards show each author's username, so refresh when an author changes it
+  const result = await findProjects({ ...state, q: "" })
+  // The cards show each author's username, so refresh when an author changes it. Anonymous projects
+  // have no author here.
   const authorTags = new Set(
-    result.projects.map((project) => CacheTags.MEMBERS.ID(getRelationID(project.author))),
+    result.projects.flatMap(({ author }) =>
+      author ? [CacheTags.MEMBERS.ID(getRelationID(author))] : [],
+    ),
   )
   if (authorTags.size > 0) {
     cacheTag(...authorTags)
@@ -62,36 +73,27 @@ export const getProjectsCached = async (state: DiscoverState) => {
   return result
 }
 
-export const getProjects = ({ sort, page }: DiscoverState) =>
-  findProjects({
-    sort,
-    page,
-  })
-
 /**
- * Not cached: open-ended queries rarely repeat, so caching them would only evict useful entries.
+ * A page of the Discover section for search text. Not cached: open-ended queries rarely repeat,
+ * so caching them would only evict useful entries.
  */
-export const searchProjects = async ({ q, sort, page }: SearchState) => {
+export const searchProjects = async (state: DiscoverState) => {
   // Payload reads the current time in find, so wait for a real request instead of prerendering
   await connection()
 
-  return findProjects({
-    where: q ? { name: { contains: q } } : undefined,
-    sort,
-    page,
-  })
+  return findProjects(state)
 }
 
-export const getProjectByID = async (id: string) => {
+export const getProjectByID = async (id: string, options?: { preserveAuthor?: boolean }) => {
   if (!objectIDSchema.safeParse(id).success) return null
 
   const payload = await getPayloadClient()
   const project = await payload.findByID({
     collection: Slugs.Collections.PROJECT,
     id,
-    // 2 so the author's profile picture is populated too
     depth: 2,
     disableErrors: true,
+    context: options?.preserveAuthor ? { preserveAuthor: true } : undefined,
     populate: {
       [Slugs.Collections.MEMBER]: {
         username: true,
@@ -102,6 +104,55 @@ export const getProjectByID = async (id: string) => {
     },
   })
   if (project?._status !== "published") return null
+  return project ?? null
+}
+const getRawProjectByIDCached = async (id: string) => {
+  "use cache"
+  cacheTag(CacheTags.PROJECTS.ID(id), CacheTags.MEDIA)
+  cacheLife("max")
+
+  const project = await getProjectByID(id, { preserveAuthor: true })
+  if (!project) return null
+
+  const memberTags = [
+    ...new Set(
+      [project.author, ...(project.collaborators ?? [])]
+        .filter((member): member is NonNullable<typeof member> => Boolean(member))
+        .map((member) => CacheTags.MEMBERS.ID(getRelationID(member))),
+    ),
+  ]
+  if (memberTags.length > 0) cacheTag(...memberTags)
+
+  return project
+}
+
+const getCurrentMemberSafe = async (): Promise<CurrentMemberResult> => {
+  try {
+    return await getCurrentMember()
+  } catch {
+    return { status: "unavailable" }
+  }
+}
+
+export const getProjectByIDForViewer = async (id: string) => {
+  const project = await getRawProjectByIDCached(id)
+  if (!project) return null
+  if (!project.anonymous) return project
+
+  const current = await getCurrentMemberSafe()
+  const isOwner =
+    current.status === "authenticated" &&
+    project.author != null &&
+    String(current.member.id) === String(getRelationID(project.author))
+
+  if (!isOwner) {
+    return {
+      ...project,
+      author: "",
+      collaborators: [],
+    }
+  }
+
   return project
 }
 
@@ -119,20 +170,49 @@ export const getProjectByIDCached = async (id: string) => {
   return project
 }
 
-export const getProjectsByMember = async (memberID: string) => {
+export const getProjectsByMember = async (
+  memberID: string,
+  { includeAnonymous = false }: { includeAnonymous?: boolean } = {},
+) => {
   const payload = await getPayloadClient()
+  const currentMemberResult = includeAnonymous ? await getCurrentMember() : null
+  const currentMember =
+    currentMemberResult?.status === "authenticated" ? currentMemberResult.member : null
+  const isOwner = Boolean(
+    includeAnonymous && currentMember && String(currentMember.id) === String(memberID),
+  )
+
+  const memberFilter: Where = {
+    or: [{ author: { equals: memberID } }, { collaborators: { contains: memberID } }],
+  }
+
   const { docs } = await payload.find({
     collection: Slugs.Collections.PROJECT,
-    where: {
-      and: [
-        { _status: { equals: "published" } },
-        { or: [{ author: { equals: memberID } }, { collaborators: { contains: memberID } }] },
-      ],
-    },
+    where: isOwner
+      ? {
+          and: [{ _status: { equals: "published" } }, memberFilter],
+        }
+      : {
+          and: [
+            { _status: { equals: "published" } },
+            { anonymous: { not_equals: true } },
+            memberFilter,
+          ],
+        },
     sort: "-createdAt",
     pagination: false,
     // 2 so the author's profile picture is populated too
     depth: 2,
+    ...(isOwner && currentMember
+      ? {
+          user: {
+            ...currentMember,
+            collection: Slugs.Collections.MEMBER,
+          },
+          overrideAccess: true,
+          context: { preserveAuthor: true },
+        }
+      : {}),
     ...projectCardQuery,
     populate: {
       [Slugs.Collections.MEMBER]: {
@@ -143,6 +223,7 @@ export const getProjectsByMember = async (memberID: string) => {
       },
     },
   })
+
   return docs
 }
 
@@ -150,10 +231,20 @@ export const getProjectsByMember = async (memberID: string) => {
  * The member's drafts, latest edit first. Show them only to that member.
  */
 export const getDraftsByAuthor = async (memberID: string) => {
+  const currentMember = await getCurrentMember()
+  if (
+    currentMember.status !== "authenticated" ||
+    String(currentMember.member.id) !== String(memberID)
+  ) {
+    return []
+  }
+
+  const { member } = currentMember
   const payload = await getPayloadClient()
   const { docs } = await payload.find({
     collection: Slugs.Collections.PROJECT,
-    where: { author: { equals: memberID }, _status: { equals: "draft" } },
+    where: { author: { equals: member.id }, _status: { equals: "draft" } },
+    user: { ...member, collection: Slugs.Collections.MEMBER },
     // The latest save of each draft, not its first
     draft: true,
     sort: "-updatedAt",
@@ -168,6 +259,9 @@ export const getDraftsByAuthor = async (memberID: string) => {
         lastName: true,
         profilePicture: true,
       },
+    },
+    context: {
+      preserveAuthor: true,
     },
   })
   return docs
@@ -189,6 +283,17 @@ export const getProjectsByMemberCached = async (memberID: string) => {
   )
   cacheTag(...memberTags)
   return projects
+}
+
+export const isProjectAuthor = async (projectID: string, memberID: string): Promise<boolean> => {
+  const payload = await getPayloadClient()
+  const { totalDocs } = await payload.count({
+    collection: Slugs.Collections.PROJECT,
+    where: {
+      and: [{ id: { equals: projectID } }, { author: { equals: memberID } }],
+    },
+  })
+  return totalDocs > 0
 }
 
 /** `not-found` also covers another member's project, so its ID stays hidden. */
@@ -215,6 +320,7 @@ export const getEditableProject = async (id: string): Promise<EditableProjectRes
     depth: 2,
     draft: true,
     disableErrors: true,
+    context: { preserveAuthor: true },
     // The editor shows each collaborator's name and picture
     populate: {
       [Slugs.Collections.MEMBER]: {
@@ -225,7 +331,7 @@ export const getEditableProject = async (id: string): Promise<EditableProjectRes
       },
     },
   })
-  if (!project || getRelationID(project.author) !== current.member.id) {
+  if (!project?.author || getRelationID(project.author) !== current.member.id) {
     return { status: "not-found" }
   }
 

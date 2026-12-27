@@ -160,6 +160,7 @@ export async function saveProject(
         ...publishOrDraft({ ...data, author: memberID }, publish),
         depth: 0,
         overrideAccess: true,
+        context: { preserveAuthor: true },
       })
       updateTag(CacheTags.PROJECTS.MEMBER(memberID))
       if (publish) updateTag(CacheTags.PROJECTS.ROOT)
@@ -169,11 +170,12 @@ export async function saveProject(
     const existing = await payload.findByID({
       collection: Slugs.Collections.PROJECT,
       id,
-      select: { author: true, _status: true },
+      select: { author: true, collaborators: true, _status: true },
       depth: 0,
       disableErrors: true,
+      context: { preserveAuthor: true },
     })
-    if (!existing || getRelationID(existing.author) !== memberID) {
+    if (!existing?.author || getRelationID(existing.author) !== memberID) {
       return { ok: false, error: "not-found" }
     }
     // Payload would keep a draft of a published project apart from it, where the editor does not
@@ -182,16 +184,27 @@ export async function saveProject(
     const invalid = await checkFields()
     if (invalid) return invalid
 
-    await payload.update({
+    const updated = await payload.update({
       collection: Slugs.Collections.PROJECT,
       id,
       ...publishOrDraft(data, publish),
       depth: 0,
       overrideAccess: true,
+      context: { preserveAuthor: true },
     })
     await saveImageTitles(payload, memberID, imageTitles)
+
+    const affectedMemberIDs = new Set([memberID])
+    for (const entry of [...(existing.collaborators ?? []), ...(updated.collaborators ?? [])]) {
+      const collaboratorID = getRelationID(entry)
+      if (collaboratorID) affectedMemberIDs.add(collaboratorID)
+    }
+
+    updateTag(CacheTags.PROJECTS.ROOT)
     updateTag(CacheTags.PROJECTS.ID(id))
-    updateTag(CacheTags.PROJECTS.MEMBER(memberID))
+    for (const affectedMemberID of affectedMemberIDs) {
+      updateTag(CacheTags.PROJECTS.MEMBER(affectedMemberID))
+    }
     if (publish) updateTag(CacheTags.PROJECTS.ROOT)
     return { ok: true, id }
   } catch (error) {

@@ -44,3 +44,11 @@ export const ZToA: Story = {
   name: "Z-A",
   args: { sort: ProjectSort.Z_TO_A },
 }
+
+export const Awards: Story = {
+  args: { sort: ProjectSort.AWARDS },
+}
+
+export const Hackathons: Story = {
+  args: { sort: ProjectSort.HACKATHONS },
+}
