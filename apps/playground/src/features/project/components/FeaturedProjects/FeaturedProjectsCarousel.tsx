@@ -193,8 +193,6 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
     }
   }, [])
 
-  // Advance to the next slide automatically, pausing while the section is hovered or focused.
-  // Reduced-motion users get no rotation at all, only the manual controls.
   useEffect(() => {
     if (isPaused || count < 2) return
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
