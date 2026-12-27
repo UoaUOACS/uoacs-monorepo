@@ -16,11 +16,14 @@ export const BaseProjectCard = ({
   isOwner,
   className,
 }: ProjectCardVariantProps) => {
-  const { id, name, author, coverImage, likeCount, awardType, awardEvent, hackathon } = project
-  const image = typeof coverImage === "object" ? coverImage : undefined
+  const { id, name, author, coverImage, likeCount, awardType, awardEvent, hackathon, anonymous } =
+    project
+  const image = coverImage !== null && typeof coverImage === "object" ? coverImage : undefined
   // Matches the profile card's "Awarded at …" line
   const awardLabel = awardType && awardEvent ? `${awardType}, awarded at ${awardEvent}` : awardType
-  const authorName = typeof author === "object" ? author.username : UNKNOWN_AUTHOR_NAME
+  const authorName =
+    author !== null && typeof author === "object" ? author.username : UNKNOWN_AUTHOR_NAME
+
   const {
     base,
     imageWrapper,
@@ -64,7 +67,7 @@ export const BaseProjectCard = ({
       <div className={footer()}>
         <div className={authorGroup()}>
           <UserIcon aria-hidden="true" className={cn(avatarIcon(), "h-4.5 w-4.5")} />
-          <span className={authorNameStyles()}>{authorName}</span>
+          <span className={authorNameStyles()}>{anonymous ? "Anonymous" : authorName}</span>
         </div>
 
         <div className={statsGroup()}>

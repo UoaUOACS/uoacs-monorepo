@@ -43,6 +43,7 @@ export async function submitProject(id: string): Promise<SubmitProjectResult> {
       draft: true,
       depth: 0,
       disableErrors: true,
+      context: { preserveAuthor: true },
     })
     if (!draft || getRelationID(draft.author) !== memberID) {
       return { ok: false, error: "not-found" }
@@ -56,9 +57,12 @@ export async function submitProject(id: string): Promise<SubmitProjectResult> {
       github: draft.github ?? "",
       website: draft.website ?? "",
       hackathon: draft.hackathon ?? "",
+      tags: draft.tags ?? [],
       coverImage: draft.coverImage,
       pageContent: draft.pageContent,
       collaborators: (draft.collaborators ?? []).map(getRelationID),
+      anonymous: draft.anonymous ?? false,
+      unfinished: draft.unfinished ?? false,
     })
     if (!parsed.success) return { ok: false, error: "invalid" }
 
@@ -68,6 +72,7 @@ export async function submitProject(id: string): Promise<SubmitProjectResult> {
       data: { ...parsed.data, _status: "published" },
       depth: 0,
       overrideAccess: true,
+      context: { preserveAuthor: true },
     })
     updateTag(CacheTags.PROJECTS.ROOT)
     updateTag(CacheTags.PROJECTS.ID(id))
