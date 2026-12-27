@@ -72,6 +72,7 @@ const header = {
   website: "https://uoacs.co.nz/",
   coverImage: objectID(100),
   hackathon: "",
+  tags: [],
   collaborators: mockMemberSummaries.slice(0, 5),
   imageTitles: Object.fromEntries(Object.values(media).map((image) => [image.id, image.alt])),
 }
@@ -102,11 +103,15 @@ export const Create: Story = {}
 export const Edit: Story = {
   args: {
     projectID: objectID(1),
+    isPublished: true,
     coverImageURL: "https://placehold.co/800x600",
     media,
     initialValues: {
       ...header,
       hackathon: "UOACS x DEV Hackathon 2026",
+      anonymous: false,
+      unfinished: false,
+      tags: ["Web App", "Next.js", "TypeScript"],
       pageContent: [
         textBlock(2, "UOACS"),
         textBlock(
@@ -120,6 +125,16 @@ export const Edit: Story = {
 }
 
 /**
+ * A saved draft, which can be saved again or submitted. It has only a title so far.
+ */
+export const Draft: Story = {
+  args: {
+    projectID: objectID(1),
+    initialValues: { ...projectFormOptions.defaultValues, name: "UOACS Socials" },
+  },
+}
+
+/**
  * Only the active block mounts an editor, so 35 blocks still load one Lexical editor
  */
 export const LongPage: Story = {
@@ -127,6 +142,8 @@ export const LongPage: Story = {
     ...Edit.args,
     initialValues: {
       ...header,
+      anonymous: false,
+      unfinished: false,
       pageContent: Array.from({ length: 35 }, (_, i) =>
         i % 3 === 2
           ? imageGridBlock(10 + i, [100 + (i % 6), 101 + (i % 5)])

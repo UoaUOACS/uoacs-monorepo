@@ -6,6 +6,7 @@ import { toGalleryImages } from "@uoacs/ui/utils"
 import type { z } from "zod"
 import { toMemberSummaries } from "@/features/member/helpers/toMemberSummaries"
 import type { MemberSummary } from "@/features/member/member.types"
+import type { ProjectTag } from "@/features/project/constants/tags.constants"
 import type { editProjectSchema } from "@/features/project/schemas/EditProject.schema"
 import { getRelationID } from "@/lib/payload/getRelationID"
 import { Slugs } from "@/lib/payload/slugs"
@@ -41,6 +42,7 @@ export type EditProjectValues = {
    * The hackathon's name, or an empty string for none
    */
   hackathon: string
+  tags: ProjectTag[]
   pageContent: BlockValue[]
   /**
    * The whole member, not just the ID, so the editor can show them
@@ -50,6 +52,8 @@ export type EditProjectValues = {
    * Image grid titles by Media ID, saved as each image's alt text
    */
   imageTitles: Record<string, string>
+  anonymous: boolean
+  unfinished: boolean
 }
 
 const defaultValues: EditProjectValues = {
@@ -59,12 +63,24 @@ const defaultValues: EditProjectValues = {
   website: "",
   coverImage: null,
   hackathon: "",
+  tags: [],
   pageContent: [],
   collaborators: [],
   imageTitles: {},
+  anonymous: false,
+  unfinished: false,
 }
 
-export const projectFormOptions = formOptions({ defaultValues })
+/**
+ * Whether a submit publishes the project or saves it as a draft
+ */
+export type ProjectSubmitMeta = { publish: boolean }
+
+export const projectFormOptions = formOptions({
+  defaultValues,
+  // A submit that does not say saves a draft, which keeps the project out of public view
+  onSubmitMeta: { publish: false } as ProjectSubmitMeta,
+})
 
 /**
  * Sets a failed save's messages keyed by field path, or clears them when called with none. Uses
@@ -105,8 +121,10 @@ export const toFormValues = (project: Project): EditProjectValues => ({
   summary: project.summary,
   github: project.github ?? "",
   website: project.website ?? "",
-  coverImage: getRelationID(project.coverImage),
+  // A draft may have no cover yet
+  coverImage: project.coverImage ? getRelationID(project.coverImage) : null,
   hackathon: project.hackathon ?? "",
+  tags: project.tags ?? [],
   pageContent: project.pageContent.map((block): BlockValue => {
     const id = block.id ?? undefined
     const _key = id ?? crypto.randomUUID()
@@ -118,6 +136,8 @@ export const toFormValues = (project: Project): EditProjectValues => ({
   imageTitles: Object.fromEntries(
     Object.values(toMediaLookup(project)).map((image) => [image.id, image.alt]),
   ),
+  anonymous: project.anonymous ?? false,
+  unfinished: project.unfinished ?? false,
 })
 
 /**

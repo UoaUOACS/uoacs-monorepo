@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { mocked } from "storybook/test"
 import { getCurrentMember } from "@/features/member/member.queries"
 import { mockMember } from "@/features/profile/mocks/Member.mock"
-import { mockProject } from "@/features/project/mocks/Project.mock"
+import { mockProject, mockProjectCollaborators } from "@/features/project/mocks/Project.mock"
 import type { Member, Project } from "@/payload/payload-types"
 import { ProfileProjectsSkeleton, ProfileProjectsView } from "./ProfileProjectsView"
 
@@ -26,13 +26,22 @@ const mockProjects: Project[] = [
     likeCount: 23,
     summary: "Every UOACS event in one place.",
   },
+  {
+    ...mockProject,
+    id: "3",
+    name: "Study Buddy",
+    likeCount: 12,
+    summary: "A project this member collaborated on, so it shows its author instead.",
+    author: mockProjectCollaborators[0],
+    collaborators: [mockMember],
+  },
 ]
 
 const meta = {
   title: "Profile/ProfileProjects",
   component: ProfileProjectsView,
   parameters: { layout: "padded" },
-  args: { projects: mockProjects, likedIDs: ["2"], isOwner: true },
+  args: { memberID: mockMember.id, projects: mockProjects, likedIDs: ["2"], isOwner: true },
   argTypes: { projects: { control: false } },
 } satisfies Meta<typeof ProfileProjectsView>
 

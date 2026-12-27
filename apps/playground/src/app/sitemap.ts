@@ -19,10 +19,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: projects[0]?.updatedAt,
       priority: 1,
     },
-    {
-      url: `${baseUrl}${Routes.SEARCH}`,
-      priority: 0.5,
-    },
     ...projects.map((project) => ({
       url: `${baseUrl}${Routes.PROJECTS.ID(project.id)}`,
       lastModified: project.updatedAt,

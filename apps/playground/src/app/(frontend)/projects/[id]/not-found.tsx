@@ -6,7 +6,7 @@ export default function ProjectNotFound() {
   return (
     <EmptyState
       action={
-        <Link href={Routes.SEARCH}>
+        <Link href={Routes.DISCOVER}>
           <Button>Search Projects</Button>
         </Link>
       }

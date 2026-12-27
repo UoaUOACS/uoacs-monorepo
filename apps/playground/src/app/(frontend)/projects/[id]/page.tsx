@@ -4,7 +4,6 @@ import { notFound } from "next/navigation"
 import { Suspense } from "react"
 import { toMemberSummaries } from "@/features/member/helpers/toMemberSummaries"
 import { BlockView } from "@/features/project/components/BlockViews/BlockView"
-import { ProjectCollaborators } from "@/features/project/components/ProjectCollaborators/ProjectCollaborators"
 import {
   ProjectHeader,
   ProjectHeaderActionsSkeleton,
@@ -13,14 +12,14 @@ import {
 import { ProjectHeaderActions } from "@/features/project/components/ProjectHeader/ProjectHeaderActions"
 import { ProjectLinks } from "@/features/project/components/ProjectLinks/ProjectLinks"
 import { projectPageVariants } from "@/features/project/components/ProjectPage/ProjectPage.variants"
-import { getProjectByIDCached } from "@/features/project/project.queries"
+import { getProjectByIDForViewer } from "@/features/project/project.queries"
 import { baseOpenGraph } from "@/lib/metadata"
 
 const { base, content, blocks } = projectPageVariants()
 
 export async function generateMetadata({ params }: PageProps<"/projects/[id]">): Promise<Metadata> {
   const { id } = await params
-  const project = await getProjectByIDCached(id)
+  const project = await getProjectByIDForViewer(id)
   if (!project) return { title: "Project not found" }
 
   const { coverImage } = project
@@ -31,7 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/projects/[id]">):
       ...baseOpenGraph,
       type: "article",
       images:
-        typeof coverImage === "object" && coverImage.url
+        typeof coverImage === "object" && coverImage?.url
           ? [
               {
                 url: coverImage.url,
@@ -47,7 +46,7 @@ export async function generateMetadata({ params }: PageProps<"/projects/[id]">):
 
 const ProjectContent = async ({ params }: Pick<PageProps<"/projects/[id]">, "params">) => {
   const { id } = await params
-  const project = await getProjectByIDCached(id)
+  const project = await getProjectByIDForViewer(id)
   if (!project) notFound()
 
   return (
@@ -58,6 +57,7 @@ const ProjectContent = async ({ params }: Pick<PageProps<"/projects/[id]">, "par
             <ProjectHeaderActions project={project} />
           </Suspense>
         }
+        collaborators={toMemberSummaries(project.collaborators)}
         project={project}
       />
       <div className={content()}>
@@ -68,7 +68,6 @@ const ProjectContent = async ({ params }: Pick<PageProps<"/projects/[id]">, "par
           ))}
         </div>
       </div>
-      <ProjectCollaborators collaborators={toMemberSummaries(project.collaborators)} />
     </article>
   )
 }

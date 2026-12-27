@@ -1,11 +1,13 @@
 import type { ReactNode } from "react"
 
 /**
- * A `// LABEL` section heading in the pink monospace style shared by profile sections.
+ * A `// LABEL` section heading in Cartograph CF, bolded black, with the `//` in the shared pink.
  */
 export const SectionLabel = ({ children }: { children: ReactNode }) => (
-  <p className="font-mono text-primary">
-    <span aria-hidden="true">/&#47; </span>
+  <p className="font-cartograph font-bold text-black">
+    <span aria-hidden="true" className="text-primary">
+      /&#47;{" "}
+    </span>
     {children}
   </p>
 )

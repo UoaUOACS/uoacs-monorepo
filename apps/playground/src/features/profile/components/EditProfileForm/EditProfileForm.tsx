@@ -17,13 +17,13 @@ import {
   MEDIA_TYPES,
   MEDIA_UPLOAD_MAX_DIMENSION,
 } from "@/features/project/project.constants"
+import { ChipSelect } from "@/lib/form/components/ChipSelect"
 import { submitForm, useIsUploading } from "@/lib/form/flush"
 import { getFieldError } from "@/lib/form/formContext"
 import { useAppForm } from "@/lib/form/useAppForm"
 import { getRelationID } from "@/lib/payload/getRelationID"
 import { Routes } from "@/lib/routes"
 import type { Member } from "@/payload/payload-types"
-import { ChipSelect } from "./ChipSelect/ChipSelect"
 
 const LINK_NAMES = Object.keys(links) as LinkName[]
 const LINK_OPTIONS = LINK_NAMES.map((value) => ({ label: links[value].name, value }))

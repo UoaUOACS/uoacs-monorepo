@@ -43,6 +43,11 @@ export interface DropdownOption {
    */
   onClick?: () => void
   /**
+   * Called when the option's link is about to navigate in this tab, but not when it opens in a
+   * new tab, e.g. on Ctrl or Cmd click
+   */
+  onNavigate?: (event: { preventDefault: () => void }) => void
+  /**
    * Marks this option as part of a selectable group (exposes `role="menuitemradio"` and
    * `aria-checked`, plus active styling and checkmark on `surface="panel"`).
    */
@@ -102,6 +107,7 @@ export const DropdownOptionItem = ({
   href,
   scroll,
   onClick,
+  onNavigate,
   active,
   tone = "default",
   disabled = false,
@@ -175,6 +181,7 @@ export const DropdownOptionItem = ({
         className={itemClasses}
         href={href}
         onClick={disabled ? (e) => e.preventDefault() : onClick}
+        onNavigate={onNavigate}
         ref={setRef}
         rel={isExternal ? "noopener noreferrer" : undefined}
         scroll={scroll}

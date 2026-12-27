@@ -64,9 +64,10 @@ const submitting = new WeakMap<AnyFormApi["store"], Promise<void>>()
 
 /**
  * Flushes pending field values and waits for uploads, then submits. Use this in place of
- * `form.handleSubmit()`, as Enter or a shortcut submits without blurring the field first.
+ * `form.handleSubmit()`, as Enter or a shortcut submits without blurring the field first. `meta`
+ * reaches `onSubmit`, or the form's `onSubmitMeta` when omitted.
  */
-export const submitForm = (form: AnyFormApi) => {
+export const submitForm = (form: AnyFormApi, meta?: unknown) => {
   const current = submitting.get(form.store)
   if (current) return current
   const submit = (async () => {
@@ -75,7 +76,7 @@ export const submitForm = (form: AnyFormApi) => {
       // Settled, not all, as each upload shows its own error and a failure must not stop the save
       Promise.allSettled(uploads.get(form.store) ?? []),
     ])
-    await form.handleSubmit()
+    await form.handleSubmit(meta)
   })().finally(() => submitting.delete(form.store))
   submitting.set(form.store, submit)
   return submit

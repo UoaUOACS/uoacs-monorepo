@@ -35,8 +35,9 @@ export async function deleteProject(id: string): Promise<DeleteProjectResult> {
       select: { author: true },
       depth: 0,
       disableErrors: true,
+      context: { preserveAuthor: true },
     })
-    if (!existing || getRelationID(existing.author) !== memberID) {
+    if (!existing?.author || getRelationID(existing.author) !== memberID) {
       return { ok: false, error: "not-found" }
     }
 
@@ -45,9 +46,10 @@ export async function deleteProject(id: string): Promise<DeleteProjectResult> {
       id,
       depth: 0,
       overrideAccess: true,
+      context: { preserveAuthor: true },
     })
     updateTag(CacheTags.PROJECTS.ID(id))
-    updateTag(CacheTags.PROJECTS.AUTHOR(memberID))
+    updateTag(CacheTags.PROJECTS.MEMBER(memberID))
   } catch (error) {
     console.error("[deleteProject] Failed to delete the project", { error, id })
     return { ok: false, error: "server" }

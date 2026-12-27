@@ -3,6 +3,7 @@ import { CacheTags } from "@/lib/cache"
 import { getRelationID } from "@/lib/payload/getRelationID"
 import { Slugs } from "@/lib/payload/slugs"
 import { adjustLikeCount } from "../hooks/adjustLikeCount"
+import { guardAnonymousAttributionQuery } from "../hooks/guardAnonymousAttributionQuery"
 import { makeRevalidateHooks, revalidateTags } from "../hooks/revalidate"
 import type { Like as LikeDoc } from "../payload-types"
 
@@ -13,10 +14,12 @@ const { afterChange, afterDelete } = makeRevalidateHooks((doc: LikeDoc) => [
   CacheTags.MEMBERS.LIKES(getRelationID(doc.member)),
 ])
 
-// The count also shows on the author's profile, so refresh their project list too
+// The count also shows on the author's and collaborators' profiles, so refresh their project lists
 const adjustCount = async (req: PayloadRequest, doc: LikeDoc, delta: 1 | -1) => {
-  const authorID = await adjustLikeCount(req, getRelationID(doc.project), delta)
-  if (authorID) revalidateTags([CacheTags.PROJECTS.AUTHOR(authorID)], req, `like ${doc.id} count`)
+  const memberIDs = await adjustLikeCount(req, getRelationID(doc.project), delta)
+  if (memberIDs) {
+    revalidateTags(memberIDs.map(CacheTags.PROJECTS.MEMBER), req, `like ${doc.id} count`)
+  }
 }
 
 export const Like: CollectionConfig = {
@@ -44,6 +47,7 @@ export const Like: CollectionConfig = {
     },
   ],
   hooks: {
+    beforeOperation: [guardAnonymousAttributionQuery],
     afterChange: [
       async ({ doc, operation, req }) => {
         if (operation === "create") await adjustCount(req, doc, 1)
