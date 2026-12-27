@@ -68,8 +68,8 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
   // The slide the carousel is focused on or moving to. Visual state (size, blur, title) keys on
   // this rather than the settled index, so a card is already at full size when it settles in.
   const [focusIndex, setFocusIndex] = useState(0)
-  // The pause lifts only while the centred card itself is hovered — hovering the blurred side
-  // cards doesn't stop the rotation. Keyboard focus pauses independently.
+  // Hovering pauses the rotation only on the centred card; hovering the blurred side cards
+  // doesn't stop it. Keyboard focus pauses independently.
   const [focused, setFocused] = useState(false)
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
   const isPaused = focused || hoveredIndex === focusIndex
