@@ -68,12 +68,6 @@ export const getProjectsCached = async (state: Omit<DiscoverState, "q">) => {
   return findProjects({ ...state, q: "" })
 }
 
-export const getProjects = ({ sort, page }: DiscoverState) =>
-  findProjects({
-    sort,
-    page,
-  })
-
 export const getFeaturedProjects = async (): Promise<FeaturedProject[]> => {
   const payload = await getPayloadClient()
 
