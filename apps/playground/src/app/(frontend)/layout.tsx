@@ -77,29 +77,33 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         switzer.variable,
         mono.variable,
         neulis.variable,
-        "overflow-x-clip",
+        // Phones show this colour past the end of the page, so it matches the footer
+        "overflow-x-clip pointer-coarse:bg-gray-800",
       )}
       lang="en"
     >
-      <body className="flex min-h-screen flex-col overflow-x-clip">
+      <body className="overflow-x-clip">
         <Providers>
-          <Suspense fallback={null}>
-            <ScrollToTopOnNavigate />
-          </Suspense>
-          <PlaygroundNavbar />
-          <div className="mx-auto flex w-full max-w-[1480px] grow flex-col px-4 pb-6 md:px-12 lg:px-20">
-            <main className="flex grow flex-col items-center gap-14 py-9 md:gap-30">
-              {children}
-            </main>
+          {/* The white is here because Safari would blend a body background over the html one */}
+          <div className="flex min-h-screen flex-col bg-white">
+            <Suspense fallback={null}>
+              <ScrollToTopOnNavigate />
+            </Suspense>
+            <PlaygroundNavbar />
+            <div className="mx-auto flex w-full max-w-[1480px] grow flex-col px-4 pb-6 md:px-12 lg:px-20">
+              <main className="flex grow flex-col items-center gap-14 py-9 md:gap-30">
+                {children}
+              </main>
+            </div>
+            <Footer
+              links={[
+                { label: "Home", href: Routes.HOME },
+                { label: "Meet The Team", href: `${process.env.NEXT_PUBLIC_WEBSITE_URL}/team` },
+                { label: "Our Sponsors", href: `${process.env.NEXT_PUBLIC_WEBSITE_URL}/sponsors` },
+                { label: "Events", href: `${process.env.NEXT_PUBLIC_WEBSITE_URL}/events` },
+              ]}
+            />
           </div>
-          <Footer
-            links={[
-              { label: "Home", href: Routes.HOME },
-              { label: "Meet The Team", href: `${process.env.NEXT_PUBLIC_WEBSITE_URL}/team` },
-              { label: "Our Sponsors", href: `${process.env.NEXT_PUBLIC_WEBSITE_URL}/sponsors` },
-              { label: "Events", href: `${process.env.NEXT_PUBLIC_WEBSITE_URL}/events` },
-            ]}
-          />
         </Providers>
       </body>
     </html>
