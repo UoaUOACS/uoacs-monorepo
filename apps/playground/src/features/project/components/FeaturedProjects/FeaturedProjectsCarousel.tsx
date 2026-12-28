@@ -266,6 +266,19 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
         <div
           aria-label="Slides"
           className="flex touch-manipulation snap-x snap-mandatory [scrollbar-width:none] items-center gap-24 overflow-x-auto overscroll-x-contain px-[max(1rem,calc((100%-43rem)/2))] py-4 [&::-webkit-scrollbar]:hidden"
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return
+            event.preventDefault()
+            const delta = event.key === "ArrowRight" ? 1 : -1
+            const next = (focusIndex + delta + count) % count
+            goTo(next)
+            // Focus follows the slide, so the ring and screen readers stay with the centred
+            // card; preventScroll keeps the browser from fighting the carousel's own centring
+            const link = trackRef.current?.children[next]?.querySelector("a")
+            if (link instanceof HTMLElement) {
+              link.focus({ preventScroll: true })
+            }
+          }}
           onPointerCancel={() => {
             dragStartRef.current = null
           }}
@@ -290,6 +303,16 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
                   isFront ? "" : "scale-y-80",
                 )}
                 key={project.id}
+                onFocus={(event) => {
+                  // Only keyboard focus centres the slide; a mouse click already did it, and
+                  // IntentPrefetchLink owns the link's own focus handlers
+                  if (
+                    event.target instanceof HTMLElement &&
+                    event.target.matches(":focus-visible")
+                  ) {
+                    goTo(index)
+                  }
+                }}
                 onPointerEnter={() => setHoveredIndex(index)}
                 onPointerLeave={() => {
                   setHoveredIndex((current) => (current === index ? null : current))
@@ -299,7 +322,7 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
                 <IntentPrefetchLink
                   className="block h-full w-full"
                   href={Routes.PROJECTS.ID(project.id)}
-                  onClick={(event) => handleSlideClick(event, index, isFront)}
+                  onClick={(event) => handleSlideClick(event, index, index === activeIndex)}
                 >
                   {/* The link's text names the slide, so the image itself is decorative */}
                   {image?.url && (
@@ -336,12 +359,17 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
                   >
                     <span className={title()}>{project.name}</span>
                   </div>
-                  {/* The focus ring paints above the image and gradient, which would cover it */}
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 hidden inset-ring-2 inset-ring-black group-has-focus-visible:block"
-                  />
                 </IntentPrefetchLink>
+                {/* The focus ring paints above the card's content and follows the front card while
+                    the user is keyboard-navigating, even when scrolling moves the deck without
+                    moving DOM focus */}
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "pointer-events-none absolute inset-0 hidden inset-ring-2 inset-ring-black",
+                    isFront && focused && "block",
+                  )}
+                />
               </div>
             )
           })}
