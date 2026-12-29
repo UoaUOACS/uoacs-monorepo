@@ -3,6 +3,7 @@
 import { useSelector } from "@tanstack/react-form"
 import { getTabPanelProps } from "@uoacs/ui"
 import { toast } from "@uoacs/ui/toast"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Activity, useEffect, useId, useLayoutEffect, useRef, useState, useTransition } from "react"
 import { type SaveProjectResult, saveProject } from "@/features/project/actions/saveProject"
@@ -233,7 +234,17 @@ const ProjectEditorForm = ({
       router.push(Routes.PROJECTS.ID(result.id))
       return
     }
-    toast.success({ description: "Draft saved" })
+    toast.success({
+      description: "Draft saved",
+      action: (
+        <Link
+          className="paragraph-sm font-medium text-gray-900 underline"
+          href={Routes.PROFILE.DRAFTS(author.username)}
+        >
+          View drafts
+        </Link>
+      ),
+    })
     // A draft has no public page, so keep editing it. A new one moves to its edit URL, so a reload
     // opens the draft rather than a blank project.
     if (!projectID) router.replace(Routes.PROJECTS.EDIT(result.id))
