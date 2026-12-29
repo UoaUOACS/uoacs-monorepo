@@ -86,7 +86,7 @@ export const getFeaturedProjects = async (): Promise<FeaturedProject[]> => {
     id: project.id,
     name: project.name,
     coverImage:
-      typeof project.coverImage === "object" && project.coverImage.url
+      typeof project.coverImage === "object" && project.coverImage?.url
         ? {
             url: project.coverImage.url,
             focalPoint: {
