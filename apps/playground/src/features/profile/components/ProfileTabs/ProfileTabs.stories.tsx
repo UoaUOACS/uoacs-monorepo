@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { EmptyState } from "@uoacs/ui"
 import { NuqsTestingAdapter } from "nuqs/adapters/testing"
-import { type ProfileTab, ProfileTabs } from "./ProfileTabs"
+import { ProfileTabs } from "./ProfileTabs"
 
 const meta = {
   title: "Profile/ProfileTabs",
@@ -43,17 +43,6 @@ export const WithDrafts: Story = {
       // The drafts page is not built yet, and only the owner sees the tab at all
       { id: "drafts", label: "Drafts", content: null },
     ],
-  },
-}
-
-export const StreamedDrafts: Story = {
-  name: "Owner (drafts streamed in)",
-  render: (args) => {
-    // Resolves long after the base tabs have rendered, so the drafts tab visibly appears
-    const moreTabs = new Promise<ProfileTab[]>((resolve) =>
-      setTimeout(() => resolve([{ id: "drafts", label: "Drafts", content: null }]), 3000),
-    )
-    return <ProfileTabs {...args} moreTabs={moreTabs} />
   },
 }
 
