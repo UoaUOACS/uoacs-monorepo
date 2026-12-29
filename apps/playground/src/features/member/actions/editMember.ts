@@ -8,12 +8,19 @@ import { editMemberSchema } from "@/features/member/schemas/editMember.schema"
 import { CacheTags } from "@/lib/cache"
 import { Slugs } from "@/lib/payload"
 import { getPayloadClient } from "@/lib/payload/getPayloadClient"
+import { getRelationID } from "@/lib/payload/getRelationID"
 
 export type EditMemberResult =
   | { ok: true }
   | {
       ok: false
-      error: "invalid" | "username-taken" | "unauthenticated" | "unavailable" | "server"
+      error:
+        | "invalid"
+        | "invalid-picture"
+        | "username-taken"
+        | "unauthenticated"
+        | "unavailable"
+        | "server"
     }
 
 /**
@@ -31,6 +38,18 @@ export async function editMember(input: unknown): Promise<EditMemberResult> {
     if (current.status !== "authenticated") return { ok: false, error: current.status }
 
     const payload = await getPayloadClient()
+    // A new picture must be one the member uploaded, as any image's ID would pass the schema. An
+    // unchanged one is kept, as pictures from before `uploadedBy` have none.
+    const { profilePicture } = parsed.data
+    const currentPicture = current.member.profilePicture
+    if (profilePicture && profilePicture !== (currentPicture && getRelationID(currentPicture))) {
+      const { totalDocs } = await payload.count({
+        collection: Slugs.Collections.MEDIA,
+        where: { id: { equals: profilePicture }, uploadedBy: { equals: current.member.id } },
+      })
+      if (totalDocs === 0) return { ok: false, error: "invalid-picture" }
+    }
+
     await payload.update({
       collection: Slugs.Collections.MEMBER,
       id: current.member.id,
