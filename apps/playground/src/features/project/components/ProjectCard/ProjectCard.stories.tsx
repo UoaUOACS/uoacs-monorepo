@@ -295,6 +295,16 @@ export const ProfileCollaborator: Story = {
   },
 }
 
+export const ProfileWithCollaborators: Story = {
+  name: "Profile with collaborators",
+  parameters: { layout: "padded" },
+  decorators: profileDecorators,
+  args: {
+    variant: "profile",
+    project: { ...mockProfileProject, collaborators: mockProjectCollaborators },
+  },
+}
+
 export const ProfileAnonymousCollaborator: Story = {
   name: "Profile on a collaborator's page (anonymous author)",
   parameters: { layout: "padded" },
