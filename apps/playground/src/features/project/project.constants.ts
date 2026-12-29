@@ -7,6 +7,11 @@ import { ProjectSort } from "./types/enums"
 export const PROJECTS_PER_PAGE = 9
 
 /**
+ * How many projects the home page's featured carousel shows.
+ */
+export const FEATURED_PROJECTS_COUNT = 3
+
+/**
  * Author name shown on a project card when the project's author can't be loaded.
  */
 export const UNKNOWN_AUTHOR_NAME = "Unknown author"

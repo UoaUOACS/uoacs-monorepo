@@ -2,10 +2,16 @@ import { cacheLife, cacheTag } from "next/cache"
 import { connection } from "next/server"
 import type { Where } from "payload"
 import { getCurrentMember } from "@/features/member/member.queries"
+import type { FeaturedProject } from "@/features/project/components/FeaturedProjects/FeaturedProjects.types"
 import type { DiscoverState } from "@/features/project/helpers/discover"
 import { getProjectMemberIDs } from "@/features/project/helpers/projectMemberIDs"
-import { PROJECT_SORT_OPTIONS, PROJECTS_PER_PAGE } from "@/features/project/project.constants"
+import {
+  FEATURED_PROJECTS_COUNT,
+  PROJECT_SORT_OPTIONS,
+  PROJECTS_PER_PAGE,
+} from "@/features/project/project.constants"
 import { objectIDSchema } from "@/features/project/schemas/objectID.schema"
+import { ProjectSort } from "@/features/project/types/enums"
 import { CacheTags } from "@/lib/cache"
 import { Slugs } from "@/lib/payload"
 import { getPayloadClient } from "@/lib/payload/getPayloadClient"
@@ -71,6 +77,47 @@ export const getProjectsCached = async (state: Omit<DiscoverState, "q">) => {
     cacheTag(...authorTags)
   }
   return result
+}
+
+export const getFeaturedProjects = async (): Promise<FeaturedProject[]> => {
+  const payload = await getPayloadClient()
+
+  const { docs } = await payload.find({
+    collection: Slugs.Collections.PROJECT,
+    // Drafts publish through the profile's drafts tab, and the Local API skips the
+    // collection's read-access filter, so published-only must be asked for here
+    where: { _status: { equals: "published" } },
+    sort: PROJECT_SORT_OPTIONS[ProjectSort.RECENT].payloadSort,
+    limit: FEATURED_PROJECTS_COUNT,
+    depth: 1,
+    ...projectCardQuery,
+  })
+
+  return docs.map((project) => ({
+    id: project.id,
+    name: project.name,
+    coverImage:
+      typeof project.coverImage === "object" && project.coverImage?.url
+        ? {
+            url: project.coverImage.url,
+            focalPoint: {
+              focalX: project.coverImage.focalX,
+              focalY: project.coverImage.focalY,
+            },
+          }
+        : undefined,
+  }))
+}
+
+/**
+ * The home page's featured projects: the newest ones, one card query each
+ */
+export const getFeaturedProjectsCached = async () => {
+  "use cache"
+  cacheTag(CacheTags.PROJECTS.ROOT, CacheTags.MEDIA)
+  cacheLife("max")
+
+  return getFeaturedProjects()
 }
 
 /**
