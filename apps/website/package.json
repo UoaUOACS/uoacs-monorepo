@@ -41,7 +41,7 @@
     "react-dom": "catalog:",
     "react-hook-form": "^7.71.2",
     "react-smart-ticker": "^1.6.7",
-    "sharp": "^0.34.4",
+    "sharp": "catalog:",
     "tailwind-variants": "catalog:",
     "zod": "catalog:",
     "zustand": "^5.0.12"
