@@ -1,13 +1,14 @@
-import { UserIcon } from "@heroicons/react/24/outline"
 import { LightBulbIcon } from "@heroicons/react/24/solid"
 import { IntentPrefetchLink, LazyImage } from "@uoacs/ui"
 import { cn } from "@uoacs/ui/utils"
+import { MemberAvatar } from "@/features/member/components/MemberAvatar/MemberAvatar"
 import AwardIcon from "@/features/project/components/AwardIcon/AwardIcon"
 import { LikeButton } from "@/features/project/components/LikeButton/LikeButton"
 import { UNKNOWN_AUTHOR_NAME } from "@/features/project/project.constants"
 import { Routes } from "@/lib/routes"
 import type { ProjectCardVariantProps } from "./ProjectCard.types"
 import { projectCardVariants } from "./ProjectCard.variants"
+import { ProjectCardAuthorLink } from "./ProjectCardAuthorLink"
 import { ProjectCardMenu } from "./ProjectCardMenu"
 
 export const BaseProjectCard = ({
@@ -18,8 +19,12 @@ export const BaseProjectCard = ({
 }: ProjectCardVariantProps) => {
   const { id, name, author, coverImage, likeCount, awardType, hackathon, anonymous } = project
   const image = coverImage !== null && typeof coverImage === "object" ? coverImage : undefined
-  const authorName =
-    author !== null && typeof author === "object" ? author.username : UNKNOWN_AUTHOR_NAME
+  const visibleAuthor =
+    !anonymous && author !== null && typeof author === "object" ? author : undefined
+  const authorName = anonymous ? "Anonymous" : (visibleAuthor?.username ?? UNKNOWN_AUTHOR_NAME)
+  const profilePicture = visibleAuthor?.profilePicture
+  const profilePictureURL =
+    typeof profilePicture === "object" ? (profilePicture?.url ?? undefined) : undefined
 
   const {
     base,
@@ -28,7 +33,7 @@ export const BaseProjectCard = ({
     title: titleStyles,
     footer,
     authorGroup,
-    avatarIcon,
+    avatar,
     authorName: authorNameStyles,
     statsGroup,
     awardIcon,
@@ -39,7 +44,7 @@ export const BaseProjectCard = ({
   } = projectCardVariants()
 
   return (
-    // Only the image links, as the like button cannot sit inside a link
+    // The image and author link separately, as the like button cannot sit inside a link
     <div className={base({ className })}>
       <IntentPrefetchLink className={imageWrapper()} href={Routes.PROJECTS.ID(id)}>
         {image?.url ? (
@@ -62,10 +67,10 @@ export const BaseProjectCard = ({
       <ProjectCardMenu className={menu()} isOwner={isOwner} projectID={id} />
 
       <div className={footer()}>
-        <div className={authorGroup()}>
-          <UserIcon aria-hidden="true" className={cn(avatarIcon(), "h-4.5 w-4.5")} />
-          <span className={authorNameStyles()}>{anonymous ? "Anonymous" : authorName}</span>
-        </div>
+        <ProjectCardAuthorLink className={authorGroup()} username={visibleAuthor?.username}>
+          <MemberAvatar className={avatar()} profilePictureURL={profilePictureURL} sizes="1.5rem" />
+          <span className={authorNameStyles()}>{authorName}</span>
+        </ProjectCardAuthorLink>
 
         <div className={statsGroup()}>
           {hackathon && (

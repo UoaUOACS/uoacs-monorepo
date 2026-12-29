@@ -170,12 +170,7 @@ export const CollaboratorsDialog = ({
 
 const MemberRow = ({ member, action }: { member: MemberSummary; action: ReactNode }) => (
   <li className="flex items-center gap-3 py-1">
-    <MemberAvatar
-      className="size-8"
-      name={member.name}
-      profilePictureURL={member.profilePictureURL}
-      sizes="32px"
-    />
+    <MemberAvatar className="size-8" profilePictureURL={member.profilePictureURL} sizes="32px" />
     <span className="flex min-w-0 flex-1 flex-col">
       <span className="truncate text-sm font-semibold text-gray-900">{member.name}</span>
       <span className="truncate text-xs text-gray-500">@{member.username}</span>

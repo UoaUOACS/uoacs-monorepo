@@ -32,7 +32,6 @@ export const MemberSearchResults = ({ members }: MemberSearchResultsProps) => {
               >
                 <MemberAvatar
                   className="size-10.5"
-                  name={member.name}
                   profilePictureURL={member.profilePictureURL}
                   sizes="42px"
                 />
