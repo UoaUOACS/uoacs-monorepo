@@ -17,7 +17,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
+        allow: ["/", "/payload/api/projectMedia/file/"],
         disallow: ["/payload/admin/", "/payload/api/", "/api/", "/profile/"],
       },
     ],

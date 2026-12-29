@@ -5,7 +5,7 @@ import { notFound } from "next/navigation"
 // Always throws, so there is no shell for instant-navigation validation to check.
 export const instant = false
 
-// Set here too, as Next only uses a `not-found.tsx`'s metadata at the app root, not in a group
+// Next ignores `not-found.tsx` metadata inside a route group
 export const metadata: Metadata = {
   title: "Page not found",
 }

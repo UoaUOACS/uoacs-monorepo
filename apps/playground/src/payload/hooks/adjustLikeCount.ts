@@ -3,17 +3,10 @@ import type { PayloadRequest } from "payload"
 import { Slugs } from "@/lib/payload/slugs"
 
 /**
- * Changes a project's cached like count with an atomic `$inc`
+ * Changes a project's like count with an atomic `$inc`, so concurrent likes cannot overwrite each
+ * other. The latest version changes too, as Payload's next update starts from it.
  *
- * This goes around Payload, so concurrent likes cannot overwrite each other and the Project
- * hooks do not run. It changes the latest version too, as Payload starts an update from that
- * version and writes all of it to the project, so its count would undo the likes since. It joins
- * the request's transaction, so a rolled-back like also rolls back the count.
- *
- * Payload validation does not run here, so the decrement filter keeps the count at 0 or more.
- *
- * Returns the IDs of the project's author and collaborators, or `null` when the count did not
- * change.
+ * Returns the author's and collaborators' IDs, or `null` when the count did not change.
  */
 export const adjustLikeCount = async (
   req: PayloadRequest,
@@ -28,7 +21,7 @@ export const adjustLikeCount = async (
     .findOneAndUpdate(
       delta === -1 ? { _id: projectID, likeCount: { $gt: 0 } } : { _id: projectID },
       { $inc: { likeCount: delta } },
-      { session, projection: { author: 1, collaborators: 1 } },
+      { session, projection: { author: 1, collaborators: 1 }, timestamps: false },
     )
     .lean<{ author?: unknown; collaborators?: unknown[] }>()
   if (!project) return null

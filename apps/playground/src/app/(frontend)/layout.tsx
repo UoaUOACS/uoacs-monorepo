@@ -69,7 +69,7 @@ export const metadata: Metadata = {
     template: `%s - ${SITE_NAME}`,
   },
   description:
-    "Welcome to Project Playground by UOACS, a space to showcase student projects, creativity, and innovation. Explore what our students have created and get inspired!. Share your own projects, from hackathon entries to personal projects.",
+    "Welcome to Project Playground by UOACS, a space to showcase student projects, creativity, and innovation. Explore what our students have created and get inspired! Share your own projects, from hackathon entries to personal projects.",
   openGraph: baseOpenGraph,
 }
 
