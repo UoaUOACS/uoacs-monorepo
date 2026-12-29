@@ -49,7 +49,7 @@ export async function uploadProfilePicture(
   try {
     const current = await getCurrentMember()
     if (current.status !== "authenticated") return { ok: false, error: current.status }
-    const { firstName, lastName } = current.member
+    const { id: memberID, firstName, lastName } = current.member
 
     const data = Buffer.from(await file.arrayBuffer())
     const mimetype = await detectImageType(data)
@@ -58,7 +58,7 @@ export async function uploadProfilePicture(
     const payload = await getPayloadClient()
     const media = await payload.create({
       collection: Slugs.Collections.MEDIA,
-      data: { alt: `${firstName} ${lastName}` },
+      data: { alt: `${firstName} ${lastName}`, uploadedBy: memberID },
       file: {
         data,
         mimetype,
