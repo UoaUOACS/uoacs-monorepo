@@ -43,3 +43,18 @@ export const LongContent: Story = {
     content: "The University of Auckland Computer Science Society Annual Winter Hackathon 2026",
   },
 }
+
+export const RichContent: Story = {
+  name: "Icons and different text sizes",
+  args: {
+    content: (
+      <span className="flex items-center gap-2">
+        <LightBulbIcon aria-hidden="true" className="size-4" />
+        <span className="flex flex-col">
+          <span className="text-sm">Best Design</span>
+          <span className="text-2xs text-gray-300">UOACS x DEV Hackathon 2026</span>
+        </span>
+      </span>
+    ),
+  },
+}

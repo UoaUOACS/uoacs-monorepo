@@ -1,6 +1,6 @@
 "use client"
 
-import { type ReactNode, useEffect, useState } from "react"
+import { type ReactNode, useEffect, useId, useState } from "react"
 import { cn } from "../../utils"
 import { type TooltipVariantProps, tooltipVariants } from "./Tooltip.variants"
 
@@ -9,9 +9,9 @@ import { type TooltipVariantProps, tooltipVariants } from "./Tooltip.variants"
  */
 export type TooltipProps = TooltipVariantProps & {
   /**
-   * The text shown in the tooltip, which is also the trigger's accessible name
+   * What the tooltip shows. Its text is also the trigger's accessible name.
    */
-  content: string
+  content: ReactNode
   /**
    * What the tooltip names, such as an icon. Hidden from screen readers, which read `content`.
    */
@@ -20,15 +20,15 @@ export type TooltipProps = TooltipVariantProps & {
 }
 
 /**
- * Names an icon or other non-text element with a short label that shows above it on hover or
- * keyboard focus. The trigger can be focused, so keyboard users can open it too, and a tap opens it
- * on touch screens. Escape closes it, and the pointer can move onto it without it closing.
+ * Names an icon or other non-text element with a tooltip above it. Opens on hover, keyboard focus
+ * or tap, and closes on Escape.
  *
- * @param content The label shown in the tooltip.
+ * @param content The text or elements shown in the tooltip.
  * @param children The element the tooltip names.
  * @param align Lines the tooltip up with the trigger's centre (default), left edge or right edge.
  */
 export const Tooltip = ({ content, children, align, className }: TooltipProps) => {
+  const contentID = useId()
   const [isHovered, setIsHovered] = useState(false)
   const [isFocused, setIsFocused] = useState(false)
   const isOpen = isHovered || isFocused
@@ -46,22 +46,29 @@ export const Tooltip = ({ content, children, align, className }: TooltipProps) =
   }, [isOpen])
 
   return (
-    // An image named by the label, as the trigger is a non-text element such as an icon. Focusable
-    // so keyboard users can open the tooltip, and a tap focuses it on touch screens.
     <span
-      aria-label={content}
+      aria-labelledby={contentID}
       className={cn(root(), className)}
       onBlur={() => setIsFocused(false)}
       onFocus={() => setIsFocused(true)}
       onPointerEnter={() => setIsHovered(true)}
-      onPointerLeave={() => setIsHovered(false)}
+      onPointerLeave={(event) => {
+        setIsHovered(false)
+        // A mouse click also focuses the trigger, but a tap needs focus to stay open
+        if (event.pointerType === "mouse") setIsFocused(false)
+      }}
       role="img"
       // biome-ignore lint/a11y/noNoninteractiveTabindex: focus is how keyboard users open a tooltip
       tabIndex={0}
     >
       {children}
-      {/* Hidden from screen readers, which already read the label as the trigger's name */}
-      <span aria-hidden="true" className={positioner()} data-open={isOpen || undefined}>
+      {/* Hidden from screen readers, which already read it as the trigger's name */}
+      <span
+        aria-hidden="true"
+        className={positioner()}
+        data-open={isOpen || undefined}
+        id={contentID}
+      >
         <span className={bubble()}>{content}</span>
       </span>
       <span aria-hidden="true" className={arrow()} data-open={isOpen || undefined} />
