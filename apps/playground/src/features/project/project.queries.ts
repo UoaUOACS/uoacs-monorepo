@@ -59,7 +59,18 @@ export const getProjectsCached = async (state: Omit<DiscoverState, "q">) => {
   cacheTag(CacheTags.PROJECTS.ROOT, CacheTags.MEDIA)
   cacheLife("max")
 
-  return findProjects({ ...state, q: "" })
+  const result = await findProjects({ ...state, q: "" })
+  // The cards show each author's username, so refresh when an author changes it. Anonymous projects
+  // have no author here.
+  const authorTags = new Set(
+    result.projects.flatMap(({ author }) =>
+      author ? [CacheTags.MEMBERS.ID(getRelationID(author))] : [],
+    ),
+  )
+  if (authorTags.size > 0) {
+    cacheTag(...authorTags)
+  }
+  return result
 }
 
 /**
