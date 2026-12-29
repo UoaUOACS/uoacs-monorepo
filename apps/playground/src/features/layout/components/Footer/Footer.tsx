@@ -94,7 +94,7 @@ export const Footer = ({ links }: FooterProps) => {
           <p className="paragraph-sm text-gray-400">Pages</p>
           {links.map(({ label, href }) => (
             <Link
-              className="paragraph-sm w-fit border-b border-transparent font-medium transition-colors hover:border-gray-300"
+              className="paragraph-sm w-fit font-medium after:block after:w-0 after:border-b after:border-gray-300 after:transition-[width] after:duration-300 after:ease-[cubic-bezier(0.25,0.1,0.35,1)] hover:after:w-full"
               href={href}
               key={label}
             >
