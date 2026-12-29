@@ -77,6 +77,9 @@ export const Member: CollectionConfig = {
     {
       name: "isNew",
       type: "checkbox",
+      access: {
+        read: ({ req: { user } }) => Boolean(user),
+      },
       admin: { readOnly: true },
     },
   ],
