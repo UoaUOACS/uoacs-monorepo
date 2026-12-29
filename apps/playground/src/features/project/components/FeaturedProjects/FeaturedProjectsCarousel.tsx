@@ -267,6 +267,8 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
           aria-label="Slides"
           className="flex touch-manipulation snap-x snap-mandatory [scrollbar-width:none] items-center gap-24 overflow-x-auto overscroll-x-contain px-[max(1rem,calc((100%-43rem)/2))] py-4 [&::-webkit-scrollbar]:hidden"
           onKeyDown={(event) => {
+            // Modified arrows belong to the browser, e.g. Alt/Cmd+Left goes back
+            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
             if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return
             event.preventDefault()
             const delta = event.key === "ArrowRight" ? 1 : -1
@@ -359,17 +361,13 @@ export const FeaturedProjectsCarousel = ({ projects }: FeaturedProjectsCarouselP
                   >
                     <span className={title()}>{project.name}</span>
                   </div>
+                  {/* The focus ring paints above the image and gradient, and shows while the
+                      slide's link has keyboard focus */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 hidden inset-ring-2 inset-ring-black group-has-focus-visible:block"
+                  />
                 </IntentPrefetchLink>
-                {/* The focus ring paints above the card's content and follows the front card while
-                    the user is keyboard-navigating, even when scrolling moves the deck without
-                    moving DOM focus */}
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "pointer-events-none absolute inset-0 hidden inset-ring-2 inset-ring-black",
-                    isFront && focused && "block",
-                  )}
-                />
               </div>
             )
           })}
