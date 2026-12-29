@@ -3,6 +3,7 @@
 import { updateTag } from "next/cache"
 import { redirect } from "next/navigation"
 import { getCurrentMember } from "@/features/member/member.queries"
+import { getProjectMemberIDs } from "@/features/project/helpers/projectMemberIDs"
 import { objectIDSchema } from "@/features/project/schemas/objectID.schema"
 import { CacheTags } from "@/lib/cache"
 import { Slugs } from "@/lib/payload"
@@ -32,7 +33,7 @@ export async function deleteProject(id: string): Promise<DeleteProjectResult> {
     const existing = await payload.findByID({
       collection: Slugs.Collections.PROJECT,
       id,
-      select: { author: true },
+      select: { author: true, collaborators: true },
       depth: 0,
       disableErrors: true,
       context: { preserveAuthor: true },
@@ -48,8 +49,13 @@ export async function deleteProject(id: string): Promise<DeleteProjectResult> {
       overrideAccess: true,
       context: { preserveAuthor: true },
     })
+    // The collection's hooks refresh these in the background, which would list the deleted project
+    // once more, so expire them now
     updateTag(CacheTags.PROJECTS.ID(id))
-    updateTag(CacheTags.PROJECTS.MEMBER(memberID))
+    for (const projectMemberID of getProjectMemberIDs(existing)) {
+      updateTag(CacheTags.PROJECTS.MEMBER(projectMemberID))
+    }
+    updateTag(CacheTags.PROJECTS.ROOT)
   } catch (error) {
     console.error("[deleteProject] Failed to delete the project", { error, id })
     return { ok: false, error: "server" }
