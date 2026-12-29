@@ -6,7 +6,7 @@ import { Routes } from "@/lib/routes"
 export const HeroSection = () => {
   return (
     <div className="mx-auto flex w-full max-w-full flex-col items-center justify-center gap-0 text-left md:-mt-9 md:min-h-[calc(100dvh-88px)] md:gap-0 lg:flex-row">
-      <div className="z-10 mx-auto flex w-min flex-col items-start gap-3 md:max-w-full">
+      <div className="z-10 mx-auto flex w-min flex-col items-start gap-3 md:max-w-full lg:shrink-0">
         <div className="flex w-max max-w-full flex-col items-start justify-start font-cartograph whitespace-nowrap sm:flex-row sm:gap-2">
           {/* Larger than heading-2's text-5xl below md, so the title is at least as wide as the
               buttons side by side and the column is flush */}
@@ -85,11 +85,12 @@ export const HeroSection = () => {
       </div>
 
       {/* Hugs the screen's right edge: the negative margin cancels the layout's lg:px-20, plus the
-          space beside the 1480px container on wider screens. The image fills the hero's height. */}
-      <div className="pointer-events-none relative ml-auto hidden shrink-0 items-center justify-end lg:-mr-[calc(5rem+max(0px,(100vw-1480px)/2))] lg:flex">
+          space beside the 1480px container on wider screens. The image fills the hero's height,
+          and shrinks on tall, narrow screens to leave room for the text. */}
+      <div className="pointer-events-none relative ml-auto hidden min-w-0 items-center justify-end lg:-mr-[calc(5rem+max(0px,(100vw-1480px)/2))] lg:flex">
         <Image
           alt=""
-          className="h-[calc(100dvh-88px)] w-auto max-w-none object-contain object-right"
+          className="h-[calc(100dvh-88px)] w-auto max-w-full object-contain object-right"
           height={889}
           loading="eager"
           preload
