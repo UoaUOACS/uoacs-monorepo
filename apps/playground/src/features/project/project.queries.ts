@@ -24,10 +24,16 @@ export interface ProjectsPage {
   totalPages: number
 }
 
-// Cards skip the page content and only show the author's username
+// `uploadedBy` is the project's author, so populating it would reveal who made an anonymous project
+const hideMediaUploader = { [Slugs.Collections.PROJECT_MEDIA]: { uploadedBy: false } } as const
+
+// Cards skip the page content. Profile cards also show the full name, so they override `populate`
 const projectCardQuery = {
   select: { pageContent: false },
-  populate: { [Slugs.Collections.MEMBER]: { username: true } },
+  populate: {
+    ...hideMediaUploader,
+    [Slugs.Collections.MEMBER]: { username: true, profilePicture: true },
+  },
 } as const
 
 /**
@@ -50,7 +56,7 @@ const findProjects = async ({ q, tags, sort, page }: DiscoverState): Promise<Pro
     sort: payloadSort,
     limit: PROJECTS_PER_PAGE,
     page,
-    depth: 1,
+    depth: 2,
     ...projectCardQuery,
   })
   return { projects: docs, totalPages }
@@ -66,8 +72,8 @@ export const getProjectsCached = async (state: Omit<DiscoverState, "q">) => {
   cacheLife("max")
 
   const result = await findProjects({ ...state, q: "" })
-  // The cards show each author's username, so refresh when an author changes it. Anonymous projects
-  // have no author here.
+  // The cards show each author's username and picture, so refresh when an author changes them.
+  // Anonymous projects have no author here.
   const authorTags = new Set(
     result.projects.flatMap(({ author }) =>
       author ? [CacheTags.MEMBERS.ID(getRelationID(author))] : [],
@@ -142,6 +148,7 @@ export const getProjectByID = async (id: string, options?: { preserveAuthor?: bo
     disableErrors: true,
     context: options?.preserveAuthor ? { preserveAuthor: true } : undefined,
     populate: {
+      ...hideMediaUploader,
       [Slugs.Collections.MEMBER]: {
         username: true,
         firstName: true,
@@ -256,12 +263,13 @@ export const getProjectsByMember = async (
             ...currentMember,
             collection: Slugs.Collections.MEMBER,
           },
+          // No `preserveAuthor`: a collaborator must not see who made an anonymous project
           overrideAccess: true,
-          context: { preserveAuthor: true },
         }
       : {}),
     ...projectCardQuery,
     populate: {
+      ...hideMediaUploader,
       [Slugs.Collections.MEMBER]: {
         username: true,
         firstName: true,
@@ -300,6 +308,7 @@ export const getDraftsByAuthor = async (memberID: string) => {
     depth: 2,
     ...projectCardQuery,
     populate: {
+      ...hideMediaUploader,
       [Slugs.Collections.MEMBER]: {
         username: true,
         firstName: true,

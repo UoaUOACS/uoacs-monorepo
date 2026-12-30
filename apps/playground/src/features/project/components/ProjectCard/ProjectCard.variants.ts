@@ -9,8 +9,8 @@ export const projectCardVariants = tv({
     title: "font-cartograph text-lg text-white",
     footer: "flex min-w-0 items-center justify-between px-2 py-3",
     authorGroup: "flex min-w-0 items-center gap-2",
-    avatarIcon: "shrink-0 stroke-2 text-gray-900",
-    authorName: "truncate font-inter text-sm font-semibold text-gray-900",
+    authorName:
+      "truncate font-inter text-sm font-semibold text-gray-900 group-hover/author:underline",
     statsGroup: "flex shrink-0 items-center gap-3",
     awardIcon: "shrink-0 stroke-2 text-gray-900",
     likesGroup: "flex items-center gap-1",
@@ -22,7 +22,8 @@ export const projectCardVariants = tv({
     awardGroup: "",
     awardTitle: "",
     awardSubtitle: "",
-    avatar: "",
+    authorLink: "",
+    avatar: "size-6",
     authorLabel: "",
     roleBadge: "",
     // Hover reveals it; focus keeps it open, and touch screens have no hover so always show it
@@ -47,6 +48,7 @@ export const projectCardVariants = tv({
         awardSubtitle: "paragraph-sm text-gray-400",
         footer: "flex-wrap gap-4 p-0",
         authorGroup: "gap-3",
+        authorLink: "flex min-w-0 items-center gap-3",
         avatar: "size-11",
         authorLabel: "paragraph-sm truncate text-gray-900",
         roleBadge:
