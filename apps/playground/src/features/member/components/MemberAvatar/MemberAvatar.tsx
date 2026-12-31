@@ -4,9 +4,10 @@ import { cn } from "@uoacs/ui/utils"
 
 interface MemberAvatarProps {
   /**
-   * The member's name, as the image's alt text
+   * The member's name, for the image's alt text. Leave it out when the name shows beside the
+   * avatar, so screen readers do not read it twice
    */
-  name: string
+  name?: string
   profilePictureURL?: string
   /**
    * The image's `sizes`, matching the size set in `className`
@@ -22,7 +23,7 @@ export const MemberAvatar = ({ name, profilePictureURL, sizes, className }: Memb
   <div className={cn("relative shrink-0 overflow-hidden rounded-full bg-gray-200", className)}>
     {profilePictureURL ? (
       <LazyImage
-        alt={`${name}'s profile picture`}
+        alt={name ? `${name}'s profile picture` : ""}
         className="object-cover!"
         containerClassName="h-full w-full"
         fill
