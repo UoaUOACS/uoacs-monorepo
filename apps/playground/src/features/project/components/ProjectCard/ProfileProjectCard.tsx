@@ -5,7 +5,10 @@ import { MemberAvatar } from "@/features/member/components/MemberAvatar/MemberAv
 import { toMemberSummaries } from "@/features/member/helpers/toMemberSummaries"
 import AwardIcon from "@/features/project/components/AwardIcon/AwardIcon"
 import { LikeButton } from "@/features/project/components/LikeButton/LikeButton"
-import { UNKNOWN_AUTHOR_NAME } from "@/features/project/project.constants"
+import {
+  COLLABORATORS_MAX_STACKED_AVATARS,
+  UNKNOWN_AUTHOR_NAME,
+} from "@/features/project/project.constants"
 import { getRelationID } from "@/lib/payload/getRelationID"
 import { Routes } from "@/lib/routes"
 import type { ProjectCardVariantProps } from "./ProjectCard.types"
@@ -35,6 +38,7 @@ export const ProfileProjectCard = ({
   // The author is null when an anonymous project shows to anyone but its author
   const [authorSummary] = toMemberSummaries(author ? [author] : [])
   const authorName = authorSummary?.name ?? (anonymous ? "Anonymous" : UNKNOWN_AUTHOR_NAME)
+  const collaborators = toMemberSummaries(project.collaborators)
   const isCollaboration =
     profileMemberID !== undefined && (!author || profileMemberID !== getRelationID(author))
   const image = coverImage !== null && typeof coverImage === "object" ? coverImage : undefined
@@ -59,7 +63,9 @@ export const ProfileProjectCard = ({
     footer,
     authorGroup,
     authorLink,
+    avatarStack,
     avatar,
+    collaboratorAvatar,
     authorLabel,
     roleBadge,
   } = projectCardVariants({ variant: "profile" })
@@ -140,13 +146,35 @@ export const ProfileProjectCard = ({
           )}
           <div className={authorGroup()}>
             <ProjectCardAuthorLink className={authorLink()} username={authorSummary?.username}>
-              <MemberAvatar
-                className={avatar()}
-                profilePictureURL={authorSummary?.profilePictureURL}
-                sizes="2.75rem"
-              />
+              <div className={avatarStack()}>
+                {/* Laid out in reverse, so the author comes first and on top */}
+                {collaborators
+                  .slice(0, COLLABORATORS_MAX_STACKED_AVATARS)
+                  .reverse()
+                  .map((member) => (
+                    <MemberAvatar
+                      className={collaboratorAvatar()}
+                      key={member.id}
+                      profilePictureURL={member.profilePictureURL}
+                      sizes="2rem"
+                    />
+                  ))}
+                <MemberAvatar
+                  className={avatar()}
+                  profilePictureURL={authorSummary?.profilePictureURL}
+                  sizes="2.75rem"
+                />
+              </div>
               <span className={authorLabel()}>
-                By <span className="font-semibold group-hover/author:underline">{authorName}</span>
+                <span className="truncate">
+                  By{" "}
+                  <span className="font-semibold group-hover/author:underline">{authorName}</span>
+                </span>
+                {collaborators.length > 0 ? (
+                  <span className="shrink-0">
+                    +{collaborators.length} other{collaborators.length === 1 ? "" : "s"}
+                  </span>
+                ) : null}
               </span>
             </ProjectCardAuthorLink>
             {/* The profile's member worked on someone else's project */}
