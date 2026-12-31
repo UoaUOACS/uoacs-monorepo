@@ -2,10 +2,16 @@ import { cacheLife, cacheTag } from "next/cache"
 import { connection } from "next/server"
 import type { Where } from "payload"
 import { getCurrentMember } from "@/features/member/member.queries"
+import type { FeaturedProject } from "@/features/project/components/FeaturedProjects/FeaturedProjects.types"
 import type { DiscoverState } from "@/features/project/helpers/discover"
 import { getProjectMemberIDs } from "@/features/project/helpers/projectMemberIDs"
-import { PROJECT_SORT_OPTIONS, PROJECTS_PER_PAGE } from "@/features/project/project.constants"
+import {
+  FEATURED_PROJECTS_COUNT,
+  PROJECT_SORT_OPTIONS,
+  PROJECTS_PER_PAGE,
+} from "@/features/project/project.constants"
 import { objectIDSchema } from "@/features/project/schemas/objectID.schema"
+import { ProjectSort } from "@/features/project/types/enums"
 import { CacheTags } from "@/lib/cache"
 import { Slugs } from "@/lib/payload"
 import { getPayloadClient } from "@/lib/payload/getPayloadClient"
@@ -18,10 +24,16 @@ export interface ProjectsPage {
   totalPages: number
 }
 
-// Cards skip the page content and only show the author's username
+// `uploadedBy` is the project's author, so populating it would reveal who made an anonymous project
+const hideMediaUploader = { [Slugs.Collections.PROJECT_MEDIA]: { uploadedBy: false } } as const
+
+// Cards skip the page content. Profile cards also show the full name, so they override `populate`
 const projectCardQuery = {
   select: { pageContent: false },
-  populate: { [Slugs.Collections.MEMBER]: { username: true } },
+  populate: {
+    ...hideMediaUploader,
+    [Slugs.Collections.MEMBER]: { username: true, profilePicture: true },
+  },
 } as const
 
 /**
@@ -44,7 +56,7 @@ const findProjects = async ({ q, tags, sort, page }: DiscoverState): Promise<Pro
     sort: payloadSort,
     limit: PROJECTS_PER_PAGE,
     page,
-    depth: 1,
+    depth: 2,
     ...projectCardQuery,
   })
   return { projects: docs, totalPages }
@@ -60,8 +72,8 @@ export const getProjectsCached = async (state: Omit<DiscoverState, "q">) => {
   cacheLife("max")
 
   const result = await findProjects({ ...state, q: "" })
-  // The cards show each author's username, so refresh when an author changes it. Anonymous projects
-  // have no author here.
+  // The cards show each author's username and picture, so refresh when an author changes them.
+  // Anonymous projects have no author here.
   const authorTags = new Set(
     result.projects.flatMap(({ author }) =>
       author ? [CacheTags.MEMBERS.ID(getRelationID(author))] : [],
@@ -71,6 +83,47 @@ export const getProjectsCached = async (state: Omit<DiscoverState, "q">) => {
     cacheTag(...authorTags)
   }
   return result
+}
+
+export const getFeaturedProjects = async (): Promise<FeaturedProject[]> => {
+  const payload = await getPayloadClient()
+
+  const { docs } = await payload.find({
+    collection: Slugs.Collections.PROJECT,
+    // Drafts publish through the profile's drafts tab, and the Local API skips the
+    // collection's read-access filter, so published-only must be asked for here
+    where: { _status: { equals: "published" } },
+    sort: PROJECT_SORT_OPTIONS[ProjectSort.RECENT].payloadSort,
+    limit: FEATURED_PROJECTS_COUNT,
+    depth: 1,
+    ...projectCardQuery,
+  })
+
+  return docs.map((project) => ({
+    id: project.id,
+    name: project.name,
+    coverImage:
+      typeof project.coverImage === "object" && project.coverImage?.url
+        ? {
+            url: project.coverImage.url,
+            focalPoint: {
+              focalX: project.coverImage.focalX,
+              focalY: project.coverImage.focalY,
+            },
+          }
+        : undefined,
+  }))
+}
+
+/**
+ * The home page's featured projects: the newest ones, one card query each
+ */
+export const getFeaturedProjectsCached = async () => {
+  "use cache"
+  cacheTag(CacheTags.PROJECTS.ROOT, CacheTags.MEDIA)
+  cacheLife("max")
+
+  return getFeaturedProjects()
 }
 
 /**
@@ -95,6 +148,7 @@ export const getProjectByID = async (id: string, options?: { preserveAuthor?: bo
     disableErrors: true,
     context: options?.preserveAuthor ? { preserveAuthor: true } : undefined,
     populate: {
+      ...hideMediaUploader,
       [Slugs.Collections.MEMBER]: {
         username: true,
         firstName: true,
@@ -209,12 +263,13 @@ export const getProjectsByMember = async (
             ...currentMember,
             collection: Slugs.Collections.MEMBER,
           },
+          // No `preserveAuthor`: a collaborator must not see who made an anonymous project
           overrideAccess: true,
-          context: { preserveAuthor: true },
         }
       : {}),
     ...projectCardQuery,
     populate: {
+      ...hideMediaUploader,
       [Slugs.Collections.MEMBER]: {
         username: true,
         firstName: true,
@@ -253,6 +308,7 @@ export const getDraftsByAuthor = async (memberID: string) => {
     depth: 2,
     ...projectCardQuery,
     populate: {
+      ...hideMediaUploader,
       [Slugs.Collections.MEMBER]: {
         username: true,
         firstName: true,

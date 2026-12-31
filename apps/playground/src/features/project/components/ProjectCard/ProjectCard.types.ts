@@ -2,8 +2,9 @@ import type { Project } from "@/payload/payload-types"
 
 export interface ProjectCardVariantProps {
   /**
-   * A project without its page content. Fetch it at `depth: 1` so the author and cover image show;
-   * an unpopulated author or cover image falls back to the unknown author and no image.
+   * A project without its page content. Fetch it at `depth: 2` so the author, their picture and
+   * the cover image show; an unpopulated author or cover image falls back to the unknown author and
+   * no image.
    */
   project: Omit<Project, "pageContent">
   /** Whether the signed-in member has liked the project */
