@@ -146,7 +146,7 @@ export const ProfileProjectCard = ({
           )}
           <div className={authorGroup()}>
             <ProjectCardAuthorLink className={authorLink()} username={authorSummary?.username}>
-              <span className={avatarStack()}>
+              <div className={avatarStack()}>
                 {/* Laid out in reverse, so the author comes first and on top */}
                 {collaborators
                   .slice(0, COLLABORATORS_MAX_STACKED_AVATARS)
@@ -164,7 +164,7 @@ export const ProfileProjectCard = ({
                   profilePictureURL={authorSummary?.profilePictureURL}
                   sizes="2.75rem"
                 />
-              </span>
+              </div>
               <span className={authorLabel()}>
                 <span className="truncate">
                   By{" "}
