@@ -137,6 +137,26 @@ export const searchProjects = async (state: DiscoverState) => {
   return findProjects(state)
 }
 
+/**
+ * Every published project's ID and when it last changed, for the sitemap
+ */
+export const getProjectSitemapEntriesCached = async () => {
+  "use cache"
+  cacheTag(CacheTags.PROJECTS.ROOT)
+  cacheLife("max")
+
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({
+    collection: Slugs.Collections.PROJECT,
+    where: { _status: { equals: "published" } },
+    sort: "-updatedAt",
+    pagination: false,
+    depth: 0,
+    select: { updatedAt: true },
+  })
+  return docs
+}
+
 export const getProjectByID = async (id: string, options?: { preserveAuthor?: boolean }) => {
   if (!objectIDSchema.safeParse(id).success) return null
 

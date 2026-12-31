@@ -1,4 +1,5 @@
 import { AnimatedSuspense } from "@uoacs/ui"
+import type { Metadata } from "next"
 import { notFound, unstable_rethrow } from "next/navigation"
 import { getCurrentMember, getMemberByUsernameCached } from "@/features/member/member.queries"
 import { ProfileAbout } from "@/features/profile/components/ProfileAbout/ProfileAbout"
@@ -18,6 +19,20 @@ const isProfileOwner = async (memberID: string) => {
     unstable_rethrow(error)
     console.error("[ProfilePage] Failed to check the profile owner", { memberID, error })
     return false
+  }
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/profile/[username]">): Promise<Metadata> {
+  const { username } = await params
+  const member = await getMemberByUsernameCached(username)
+  if (!member) return { title: "Profile not found" }
+
+  const name = `${member.firstName} ${member.lastName}`
+  return {
+    title: `${name} (@${member.username})`,
+    description: member.bio || `See the projects ${name} has built.`,
   }
 }
 

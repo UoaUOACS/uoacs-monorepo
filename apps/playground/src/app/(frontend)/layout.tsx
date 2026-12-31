@@ -7,6 +7,7 @@ import "../globals.css"
 import { Footer } from "@/features/layout/components/Footer/Footer"
 import { PlaygroundNavbar } from "@/features/layout/components/PlaygroundNavbar/PlaygroundNavbar"
 import { ScrollToTopOnNavigate } from "@/features/layout/components/ScrollToTopOnNavigate/ScrollToTopOnNavigate"
+import { baseOpenGraph, SITE_NAME } from "@/lib/metadata"
 import { Routes } from "@/lib/routes"
 
 const inter = localFont({
@@ -62,11 +63,14 @@ const neulis = localFont({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_PROJECTS_URL ?? "http://localhost:3001"),
   title: {
-    default: "UOACS Project Playground",
-    template: "%s - UOACS Project Playground",
+    default: SITE_NAME,
+    template: `%s - ${SITE_NAME}`,
   },
-  description: "A place for projects built by University of Auckland Computer Society members.",
+  description:
+    "Welcome to Project Playground by UOACS, a space to showcase student projects, creativity, and innovation. Explore what our students have created and get inspired! Share your own projects, from hackathon entries to personal projects.",
+  openGraph: baseOpenGraph,
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
