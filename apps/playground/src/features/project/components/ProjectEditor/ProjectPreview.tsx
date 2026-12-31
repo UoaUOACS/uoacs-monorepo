@@ -75,7 +75,7 @@ export const ProjectPreview = withForm({
       <article className={base()}>
         <ProjectHeader
           actions={<LikePreview likeCount={likeCount} />}
-          collaborators={collaborators}
+          collaborators={anonymous ? [] : collaborators}
           project={{
             name,
             summary,
