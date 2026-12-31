@@ -1,6 +1,6 @@
 "use client"
 
-import { type ReactNode, useEffect, useId, useState } from "react"
+import { type ReactNode, useEffect, useId, useRef, useState } from "react"
 import { cn } from "../../utils"
 import { type TooltipVariantProps, tooltipVariants } from "./Tooltip.variants"
 
@@ -21,7 +21,7 @@ export type TooltipProps = TooltipVariantProps & {
 
 /**
  * Names an icon or other non-text element with a tooltip above it. Opens on hover, keyboard focus
- * or tap, and closes on Escape.
+ * or tap, and closes on Escape or a press elsewhere.
  *
  * @param content The text or elements shown in the tooltip.
  * @param children The element the tooltip names.
@@ -29,6 +29,7 @@ export type TooltipProps = TooltipVariantProps & {
  */
 export const Tooltip = ({ content, children, align, className }: TooltipProps) => {
   const contentID = useId()
+  const triggerRef = useRef<HTMLSpanElement>(null)
   const [isHovered, setIsHovered] = useState(false)
   const [isFocused, setIsFocused] = useState(false)
   const isOpen = isHovered || isFocused
@@ -36,13 +37,22 @@ export const Tooltip = ({ content, children, align, className }: TooltipProps) =
 
   useEffect(() => {
     if (!isOpen) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return
+    const close = () => {
       setIsHovered(false)
       setIsFocused(false)
     }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close()
+    }
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !triggerRef.current?.contains(event.target)) close()
+    }
     document.addEventListener("keydown", onKeyDown)
-    return () => document.removeEventListener("keydown", onKeyDown)
+    document.addEventListener("pointerdown", onPointerDown)
+    return () => {
+      document.removeEventListener("keydown", onKeyDown)
+      document.removeEventListener("pointerdown", onPointerDown)
+    }
   }, [isOpen])
 
   return (
@@ -54,9 +64,14 @@ export const Tooltip = ({ content, children, align, className }: TooltipProps) =
       onPointerEnter={() => setIsHovered(true)}
       onPointerLeave={(event) => {
         setIsHovered(false)
-        // A mouse click also focuses the trigger, but a tap needs focus to stay open
+        // A mouse click also focuses the trigger, but a tap should keep it open
         if (event.pointerType === "mouse") setIsFocused(false)
       }}
+      onPointerUp={(event) => {
+        // iOS does not focus the trigger on tap, so open it here
+        if (event.pointerType === "touch") setIsFocused(true)
+      }}
+      ref={triggerRef}
       role="img"
       // biome-ignore lint/a11y/noNoninteractiveTabindex: focus is how keyboard users open a tooltip
       tabIndex={0}
