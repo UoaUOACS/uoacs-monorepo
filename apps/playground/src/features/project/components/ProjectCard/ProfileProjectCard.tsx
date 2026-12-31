@@ -5,11 +5,15 @@ import { MemberAvatar } from "@/features/member/components/MemberAvatar/MemberAv
 import { toMemberSummaries } from "@/features/member/helpers/toMemberSummaries"
 import AwardIcon from "@/features/project/components/AwardIcon/AwardIcon"
 import { LikeButton } from "@/features/project/components/LikeButton/LikeButton"
-import { UNKNOWN_AUTHOR_NAME } from "@/features/project/project.constants"
+import {
+  COLLABORATORS_MAX_STACKED_AVATARS,
+  UNKNOWN_AUTHOR_NAME,
+} from "@/features/project/project.constants"
 import { getRelationID } from "@/lib/payload/getRelationID"
 import { Routes } from "@/lib/routes"
 import type { ProjectCardVariantProps } from "./ProjectCard.types"
 import { projectCardVariants } from "./ProjectCard.variants"
+import { ProjectCardAuthorLink } from "./ProjectCardAuthorLink"
 import { ProjectCardMenu } from "./ProjectCardMenu"
 
 export const ProfileProjectCard = ({
@@ -31,8 +35,12 @@ export const ProfileProjectCard = ({
     hackathon,
     anonymous,
   } = project
-  const [authorSummary] = toMemberSummaries([author])
-  const isCollaboration = profileMemberID !== undefined && profileMemberID !== getRelationID(author)
+  // The author is null when an anonymous project shows to anyone but its author
+  const [authorSummary] = toMemberSummaries(author ? [author] : [])
+  const authorName = authorSummary?.name ?? (anonymous ? "Anonymous" : UNKNOWN_AUTHOR_NAME)
+  const collaborators = toMemberSummaries(project.collaborators)
+  const isCollaboration =
+    profileMemberID !== undefined && (!author || profileMemberID !== getRelationID(author))
   const image = coverImage !== null && typeof coverImage === "object" ? coverImage : undefined
   const isDraft = project._status === "draft"
   // A draft has no public page yet so it opens in the editor
@@ -54,7 +62,10 @@ export const ProfileProjectCard = ({
     awardSubtitle,
     footer,
     authorGroup,
+    authorLink,
+    avatarStack,
     avatar,
+    collaboratorAvatar,
     authorLabel,
     roleBadge,
   } = projectCardVariants({ variant: "profile" })
@@ -134,15 +145,38 @@ export const ProfileProjectCard = ({
             />
           )}
           <div className={authorGroup()}>
-            <MemberAvatar
-              className={avatar()}
-              name={authorSummary?.name ?? UNKNOWN_AUTHOR_NAME}
-              profilePictureURL={authorSummary?.profilePictureURL}
-              sizes="2.75rem"
-            />
-            <span className={authorLabel()}>
-              By <span className="font-semibold">{authorSummary?.name ?? UNKNOWN_AUTHOR_NAME}</span>
-            </span>
+            <ProjectCardAuthorLink className={authorLink()} username={authorSummary?.username}>
+              <div className={avatarStack()}>
+                {/* Laid out in reverse, so the author comes first and on top */}
+                {collaborators
+                  .slice(0, COLLABORATORS_MAX_STACKED_AVATARS)
+                  .reverse()
+                  .map((member) => (
+                    <MemberAvatar
+                      className={collaboratorAvatar()}
+                      key={member.id}
+                      profilePictureURL={member.profilePictureURL}
+                      sizes="2rem"
+                    />
+                  ))}
+                <MemberAvatar
+                  className={avatar()}
+                  profilePictureURL={authorSummary?.profilePictureURL}
+                  sizes="2.75rem"
+                />
+              </div>
+              <span className={authorLabel()}>
+                <span className="truncate">
+                  By{" "}
+                  <span className="font-semibold group-hover/author:underline">{authorName}</span>
+                </span>
+                {collaborators.length > 0 ? (
+                  <span className="shrink-0">
+                    +{collaborators.length} other{collaborators.length === 1 ? "" : "s"}
+                  </span>
+                ) : null}
+              </span>
+            </ProjectCardAuthorLink>
             {/* The profile's member worked on someone else's project */}
             {isCollaboration ? <span className={roleBadge()}>Collaborator</span> : null}
           </div>

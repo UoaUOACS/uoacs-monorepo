@@ -109,6 +109,25 @@ export const LongAuthorName: Story = {
   },
 }
 
+export const WithProfilePicture: Story = {
+  name: "With profile picture",
+  args: {
+    project: {
+      ...mockProject,
+      author:
+        mockProjectCollaborators.find(({ profilePicture }) => profilePicture) ??
+        mockProjectCollaborators[0],
+    },
+  },
+}
+
+export const Anonymous: Story = {
+  name: "Anonymous (no author link)",
+  args: {
+    project: { ...mockProject, anonymous: true },
+  },
+}
+
 export const LongTitle: Story = {
   name: "Long title",
   args: {
@@ -272,6 +291,32 @@ export const ProfileCollaborator: Story = {
       ...mockProfileProject,
       author: mockProjectCollaborators[0],
       collaborators: [mockMember],
+    },
+  },
+}
+
+export const ProfileWithCollaborators: Story = {
+  name: "Profile with collaborators",
+  parameters: { layout: "padded" },
+  decorators: profileDecorators,
+  args: {
+    variant: "profile",
+    project: { ...mockProfileProject, collaborators: mockProjectCollaborators },
+  },
+}
+
+export const ProfileAnonymousCollaborator: Story = {
+  name: "Profile on a collaborator's page (anonymous author)",
+  parameters: { layout: "padded" },
+  decorators: profileDecorators,
+  args: {
+    variant: "profile",
+    profileMemberID: mockMember.id,
+    project: {
+      ...mockProfileProject,
+      anonymous: true,
+      author: null as unknown as Project["author"],
+      collaborators: [],
     },
   },
 }

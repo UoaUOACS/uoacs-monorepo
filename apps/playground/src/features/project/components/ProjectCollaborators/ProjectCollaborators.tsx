@@ -40,7 +40,6 @@ export const ProjectCollaborators = ({
         icon: (
           <MemberAvatar
             className="size-11 border border-[#AFAFAF]"
-            name={member.name}
             profilePictureURL={member.profilePictureURL}
             sizes="2.75rem"
           />

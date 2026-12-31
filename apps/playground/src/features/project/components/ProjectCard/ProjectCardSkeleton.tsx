@@ -7,13 +7,22 @@ import { type ProjectCardVariants, projectCardVariants } from "./ProjectCard.var
  * layout classes so its footer is the same height as a real card's.
  */
 export const ProjectCardSkeleton = ({ variant }: ProjectCardVariants) => {
-  const { base, imageWrapper, content, textGroup, footer, authorGroup, authorName, likesGroup } =
-    projectCardVariants({ variant })
+  const {
+    base,
+    imageWrapper,
+    content,
+    textGroup,
+    footer,
+    authorGroup,
+    avatar,
+    authorName,
+    likesGroup,
+  } = projectCardVariants({ variant })
 
   if (variant === "profile") {
     return (
       <div className={base()}>
-        <Skeleton className={cn(imageWrapper(), "h-auto rounded-2xl")} />
+        <Skeleton className={cn(imageWrapper(), "h-auto")} />
         <div className={content()}>
           <div className={cn(textGroup(), "space-y-2")}>
             <Skeleton className="w-48 text-3xl" shape="text" />
@@ -27,10 +36,10 @@ export const ProjectCardSkeleton = ({ variant }: ProjectCardVariants) => {
 
   return (
     <div className="flex w-full max-w-sm flex-col">
-      <Skeleton className="aspect-4/3 h-auto rounded-2xl" />
+      <Skeleton className="aspect-4/3 h-auto rounded-sm" />
       <div className={footer()}>
         <div className={authorGroup()}>
-          <Skeleton className="size-4.5 shrink-0 rounded-sm" />
+          <Skeleton className={cn(avatar(), "shrink-0")} shape="circle" />
           <div className={authorName()}>
             <Skeleton className="inline-block w-28 align-middle" shape="text" />
           </div>

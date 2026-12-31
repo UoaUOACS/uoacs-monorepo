@@ -125,6 +125,21 @@ export const Edit: Story = {
 }
 
 /**
+ * Keeps its collaborators, but says they are hidden and leaves them out of the preview
+ */
+export const Anonymous: Story = {
+  args: {
+    ...Edit.args,
+    initialValues: {
+      ...header,
+      anonymous: true,
+      unfinished: false,
+      pageContent: [textBlock(2, "UOACS")],
+    },
+  },
+}
+
+/**
  * A saved draft, which can be saved again or submitted. It has only a title so far.
  */
 export const Draft: Story = {
