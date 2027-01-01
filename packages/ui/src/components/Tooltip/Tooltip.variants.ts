@@ -12,7 +12,7 @@ export const tooltipVariants = tv({
     positioner:
       "pointer-events-none invisible absolute bottom-full z-20 pb-2 opacity-0 data-open:pointer-events-auto data-open:visible data-open:opacity-100 motion-safe:transition-opacity motion-safe:duration-150",
     bubble:
-      "block w-max max-w-60 rounded-sm bg-gray-900 px-2 py-1 font-inter text-xs font-medium text-pretty text-white",
+      "block w-max max-w-52 rounded-sm bg-gray-900 px-2 py-1 font-inter text-xs font-medium text-pretty text-white",
     // A triangle in the gap below the bubble, centred on the trigger whatever the alignment. It
     // overlaps the bubble by 1px, so no seam shows between them at fractional pixel positions.
     arrow:
