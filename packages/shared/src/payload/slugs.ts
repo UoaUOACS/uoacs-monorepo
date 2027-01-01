@@ -10,3 +10,12 @@ export const AuthCollectionSlugs = {
 } as const
 
 export type AuthCollectionSlug = (typeof AuthCollectionSlugs)[keyof typeof AuthCollectionSlugs]
+
+/**
+ * Payload global slugs owned by the auth service.
+ */
+export const AuthGlobalSlugs = {
+  FEATURE_FLAGS: "feature-flags",
+} as const
+
+export type AuthGlobalSlug = (typeof AuthGlobalSlugs)[keyof typeof AuthGlobalSlugs]

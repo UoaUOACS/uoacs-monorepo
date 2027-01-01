@@ -9,7 +9,21 @@ export const Member: CollectionConfig = {
     useAsTitle: "email",
   },
   hooks: {
-    afterChange: [syncAccountName],
+    afterChange: [
+      syncAccountName,
+      async ({ doc, previousDoc, operation }) => {
+        if (operation === "update" && doc.betterAuthUserId !== previousDoc?.betterAuthUserId) {
+          const { invalidateFlagCache } = await import("@/services/flag.service")
+          invalidateFlagCache()
+        }
+      },
+    ],
+    afterDelete: [
+      async () => {
+        const { invalidateFlagCache } = await import("@/services/flag.service")
+        invalidateFlagCache()
+      },
+    ],
   },
   fields: [
     {

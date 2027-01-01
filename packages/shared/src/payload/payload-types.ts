@@ -97,8 +97,12 @@ export interface Config {
     defaultIDType: string;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'feature-flags': FeatureFlagsGlobal;
+  };
+  globalsSelect: {
+    'feature-flags': FeatureFlagsSelect<false> | FeatureFlagsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -699,6 +703,37 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "feature-flags".
+ */
+export interface FeatureFlagsGlobal {
+  id: string;
+  projectPlayground: {
+    mode: 'off' | 'allowlist' | 'public';
+    /**
+     * Members allowed access while in allowlist mode.
+     */
+    allowedMembers?: (string | Member)[] | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "feature-flags_select".
+ */
+export interface FeatureFlagsSelect<T extends boolean = true> {
+  projectPlayground?:
+    | T
+    | {
+        mode?: T;
+        allowedMembers?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

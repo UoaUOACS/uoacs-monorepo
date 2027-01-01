@@ -1,6 +1,7 @@
 import type { Decorator } from "@storybook/nextjs-vite"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import type { SessionResult } from "@uoacs/shared"
+import { DEFAULT_FEATURE_FLAGS, type FeatureFlagsResult, type SessionResult } from "@uoacs/shared"
+import { FeatureFlagsContext } from "@/context/FeatureFlagsContext"
 import { type Session, SessionContext } from "@/context/SessionContext"
 
 const queryClient = new QueryClient({
@@ -12,11 +13,17 @@ export const withProviders: Decorator = (Story, context) => {
   const result: SessionResult = session
     ? { status: "authenticated", session }
     : { status: "unauthenticated" }
+  const featureFlags = (context.parameters.featureFlags as FeatureFlagsResult | undefined) ?? {
+    status: "ok",
+    flags: DEFAULT_FEATURE_FLAGS,
+  }
   return (
     <SessionContext.Provider value={result}>
-      <QueryClientProvider client={queryClient}>
-        <Story />
-      </QueryClientProvider>
+      <FeatureFlagsContext.Provider value={featureFlags}>
+        <QueryClientProvider client={queryClient}>
+          <Story />
+        </QueryClientProvider>
+      </FeatureFlagsContext.Provider>
     </SessionContext.Provider>
   )
 }

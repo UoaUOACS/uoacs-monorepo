@@ -7,6 +7,8 @@
     ".": "./src/index.ts",
     "./auth": "./src/auth/index.ts",
     "./auth/server": "./src/auth/server/index.ts",
+    "./flags": "./src/flags/index.ts",
+    "./flags/server": "./src/flags/server.ts",
     "./payload": "./src/payload/index.ts",
     "./robots": "./src/utils/robots.ts"
   },
