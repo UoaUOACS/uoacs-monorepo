@@ -20,7 +20,6 @@
     "@payloadcms/email-resend": "catalog:payload",
     "@payloadcms/next": "catalog:payload",
     "@payloadcms/payload-cloud": "catalog:payload",
-    "@payloadcms/plugin-import-export": "catalog:payload",
     "@payloadcms/richtext-lexical": "catalog:payload",
     "@payloadcms/storage-s3": "catalog:payload",
     "@payloadcms/ui": "catalog:payload",
