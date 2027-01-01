@@ -86,16 +86,17 @@ export function PlaygroundNavbar({
   ]
 
   return (
-    // Above sticky page bars, like the editor toolbar, so the profile menu opens over them
+    // Above the page, so its content scrolls under the navbar and the profile menu opens over it
     <nav
       className={cn(
-        "sticky top-0 z-50 flex w-full flex-row items-center justify-between bg-white p-6 transition-shadow md:px-16",
+        "h-navbar sticky top-0 z-50 flex w-full flex-row items-center justify-between bg-white px-4 transition-shadow md:px-16",
         scrolled && "shadow-md",
       )}
     >
       <Link className="flex flex-row items-center gap-3" href={logoHref}>
         <Image
           alt="UOACS Logo"
+          className="h-9 w-auto"
           height={40}
           loading="eager"
           src="/uoacs-logo-black.svg"
@@ -131,7 +132,7 @@ export function PlaygroundNavbar({
           />
         </div>
       ) : (
-        <div className="flex flex-row items-center gap-3">
+        <div className="flex shrink-0 flex-row items-center gap-3 whitespace-nowrap">
           <AuthPageLink className="inline-flex" page={AuthPages.LOGIN}>
             <Button tabIndex={-1} theme="ghost">
               Log In

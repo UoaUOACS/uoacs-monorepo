@@ -8,6 +8,12 @@
   --font-neulis: var(--font-neulis);
 }
 
+@theme {
+  /* Fixed, so the navbar keeps its size when the signed-in buttons load, and the hero can fit the
+     space below it */
+  --spacing-navbar: 6.25rem;
+}
+
 @layer base {
   html {
     font-family: var(--font-switzer);

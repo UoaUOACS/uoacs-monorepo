@@ -24,7 +24,11 @@ export function AuthFooter() {
       </div>
       <nav aria-label="Footer navigation" className="flex flex-row gap-6">
         {links.map(({ label, href }) => (
-          <a className="paragraph-sm w-fit font-medium hover:underline" href={href} key={label}>
+          <a
+            className="paragraph-sm w-fit font-medium after:block after:w-0 after:border-b after:border-gray-300 after:transition-[width] after:duration-300 after:ease-[cubic-bezier(0.25,0.1,0.35,1)] hover:after:w-full"
+            href={href}
+            key={label}
+          >
             {label}
           </a>
         ))}

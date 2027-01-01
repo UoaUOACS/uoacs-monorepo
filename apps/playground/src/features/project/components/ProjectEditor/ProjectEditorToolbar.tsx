@@ -29,7 +29,7 @@ const MoreActionsMenu = ({ options }: { options: MenuOption[] }) => (
 export type EditorMode = "edit" | "reorder" | "preview"
 
 /**
- * Sticky actions above the editor: the editor mode, discard, save, and a menu with delete. A new
+ * Actions above the editor: the editor mode, discard, save, and a menu with delete. A new
  * project or a draft can be saved as a draft or submitted; a published one is updated.
  */
 export const ProjectEditorToolbar = withForm({
@@ -87,7 +87,7 @@ export const ProjectEditorToolbar = withForm({
       : []
 
     return (
-      <div className="sticky top-0 z-40 flex flex-wrap items-center gap-x-4 gap-y-2 bg-white py-3">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
         <form.Subscribe selector={(state) => state.values.pageContent.length}>
           {(blockCount) => (
             <Tabs
