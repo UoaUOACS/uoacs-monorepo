@@ -34,7 +34,8 @@ import {
 import { Component, type ReactNode, useEffect, useState } from "react"
 import { cn } from "../../utils"
 import { textAreaVariants } from "../TextArea/variants"
-import { RICH_TEXT_NODES, SUPPORTED_NODE_TYPES } from "./nodes"
+import { RICH_TEXT_NODES } from "./nodes"
+import { SUPPORTED_NODE_TYPES } from "./nodeTypes"
 import { RichTextToolbar } from "./RichTextToolbar"
 
 type SerializedNodeLike = SerializedLexicalNode & { children?: unknown }

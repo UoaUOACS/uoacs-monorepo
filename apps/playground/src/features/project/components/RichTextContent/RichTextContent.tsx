@@ -1,5 +1,5 @@
 import { RichText } from "@payloadcms/richtext-lexical/react"
-import { richTextConverters } from "@uoacs/ui"
+import { richTextConverters } from "@uoacs/ui/rich-text-converters"
 import { cn } from "@uoacs/ui/utils"
 import type { ComponentProps } from "react"
 

@@ -44,6 +44,8 @@ import { toast, Toaster } from "@uoacs/ui/toast"
 | `@uoacs/ui` | Components (see below) |
 | `@uoacs/ui/utils` | `cn()` — merges class names with `clsx` + `tailwind-merge` |
 | `@uoacs/ui/toast` | `toast` API and `<Toaster />`. Mount `<Toaster />` once or `toast()` does nothing |
+| `@uoacs/ui/rich-text-editor` | `RichTextEditor` (Lexical) |
+| `@uoacs/ui/rich-text-converters` | `richTextConverters` to render saved rich text with Payload's `RichText` |
 | `@uoacs/ui/styles/theme.css` | Brand colour tokens, typography and Tailwind theme |
 | `@uoacs/ui/styles/fonts.css` | Self-hosted font faces (Inter Tight, Switzer, IBM Plex Mono, Neulis Cursive) |
 | `@uoacs/ui/styles/cartograph.css` | Cartograph font from Adobe Fonts |
@@ -56,7 +58,8 @@ Icons, Input, LazyImage, MultiSelect, Pagination, PinInput, Radio, RichTextEdito
 Select, Skeleton, TextArea, Toast.
 
 Each lives in `src/components/<Name>/` with its component, variants and a Storybook story, and is
-re-exported from `src/components/index.ts`.
+re-exported from `src/components/index.ts`. RichTextEditor is the exception: import it and its
+converters from their own entry points above.
 
 ## What belongs here
 
