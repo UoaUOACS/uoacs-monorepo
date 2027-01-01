@@ -75,13 +75,6 @@ playground (port 6008) Storybooks:
 pnpm --filter @uoacs/website storybook
 ```
 
-The cursor tests of RichTextEditor are in `apps/website/src/stories`, because that app has Vitest.
-They need Playwright's Chromium:
-
-```bash
-pnpm --filter @uoacs/website exec vitest run RichTextEditorCursor
-```
-
 ## Scripts
 
 | Command | Description |
