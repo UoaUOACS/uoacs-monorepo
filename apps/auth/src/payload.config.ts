@@ -12,6 +12,7 @@ import { Admin } from "./payload/collections/Admin"
 import { EmailVerificationCode } from "./payload/collections/EmailVerificationCode"
 import { Media } from "./payload/collections/Media"
 import { Member } from "./payload/collections/Member"
+import { FeatureFlags } from "./payload/globals/FeatureFlags"
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -25,6 +26,7 @@ export default buildConfig({
     },
   },
   collections: [Admin, Media, Member, EmailVerificationCode],
+  globals: [FeatureFlags],
   editor: lexicalEditor({ features: richTextFeatures }),
   graphQL: {
     disable: true,

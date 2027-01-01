@@ -1,10 +1,14 @@
+import { FeatureFlags } from "@uoacs/shared"
 import { Toaster } from "@uoacs/ui/toast"
 import { cn } from "@uoacs/ui/utils"
 import type { Metadata } from "next"
 import localFont from "next/font/local"
+import { unstable_rethrow } from "next/navigation"
 import type React from "react"
 import { AuthFooter } from "@/components/AuthFooter/AuthFooter"
 import { AuthNavbar } from "@/components/AuthNavbar/AuthNavbar"
+import { getSession } from "@/lib/auth/auth-session"
+import { flagService } from "@/services/flag.service"
 import "../globals.css"
 
 const inter = localFont({
@@ -48,7 +52,17 @@ export const metadata: Metadata = {
   description: "Log in or sign up to the University of Auckland Computer Society.",
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  let showPlayground = false
+  try {
+    const session = await getSession()
+    const flags = await flagService.getFlagsForUser(session?.user.id ?? null)
+    showPlayground = flags[FeatureFlags.PROJECT_PLAYGROUND]
+  } catch (err) {
+    unstable_rethrow(err)
+    console.error("[RootLayout] Failed to resolve feature flags", { error: err })
+  }
+
   return (
     <html
       className={cn(inter.variable, switzer.variable, mono.variable, "overflow-x-hidden")}
@@ -57,10 +71,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="relative flex min-h-screen flex-col overflow-hidden">
         <Toaster />
         <div className="mx-auto flex w-full max-w-[1480px] grow flex-col px-4 py-6 md:gap-9 md:px-12 lg:px-20">
-          <AuthNavbar />
+          <AuthNavbar showPlayground={showPlayground} />
           <main className="flex w-full grow flex-col items-center py-9">{children}</main>
         </div>
-        <AuthFooter />
+        <AuthFooter showPlayground={showPlayground} />
       </body>
     </html>
   )

@@ -10,6 +10,7 @@ import { isAPIError } from "better-auth/api"
 import { NotFound, ValidationError } from "payload"
 import { auth } from "@/lib/auth/auth"
 import { getPayloadClient } from "@/lib/payload"
+import { invalidateFlagCache } from "@/services/flag.service"
 
 export class NoUnlinkedMemberError extends Error {
   constructor(public readonly email: string) {
@@ -114,6 +115,8 @@ export class MemberService {
       data: { betterAuthUserId },
     })
     if (!updated) throw new NoUnlinkedMemberError(email)
+
+    invalidateFlagCache()
 
     return { ...doc, betterAuthUserId }
   }

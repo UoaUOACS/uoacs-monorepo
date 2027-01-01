@@ -9,6 +9,7 @@
 export const AuthApiRoutes = {
   SESSION: "/api/auth/get-session",
   MEMBER_ME: "/api/member/me",
+  FLAGS: "/api/flags",
 } as const
 
 type RouteValue<T> = T extends (...args: never[]) => infer R ? R : T
