@@ -1,7 +1,8 @@
-import { redirect, unstable_rethrow } from "next/navigation"
+import { unstable_rethrow } from "next/navigation"
 import { clearIsNew } from "@/features/member/member.mutations"
 import { getCurrentAuthMember, getCurrentMember } from "@/features/member/member.queries"
 import { Routes } from "@/lib/routes"
+import { RedirectOnMount } from "./RedirectOnMount"
 
 /**
  * Sends a member to edit their profile on their first visit, so they don't keep the generated
@@ -15,9 +16,9 @@ export const FirstLoginRedirect = async () => {
       const authMember = await getCurrentAuthMember()
       if (authMember.status !== "authenticated") return null
 
-      // Before redirecting, as this also renders on the edit page and would redirect forever
+      // Before redirecting, so later renders of the layout don't send them here again
       await clearIsNew(current.member.id)
-      redirect(Routes.PROFILE.SETUP(current.member.username))
+      return <RedirectOnMount href={Routes.PROFILE.SETUP(current.member.username)} />
     }
   } catch (error) {
     unstable_rethrow(error)
