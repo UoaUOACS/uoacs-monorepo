@@ -17,7 +17,7 @@ export interface UsePopoverOptions {
   keepFocus?: boolean
   /**
    * Which item to focus when keyboard activation or ArrowDown opens a closed trigger.
-   * Defaults to `"first"`.
+   * Defaults to `"first"`. With `"selected"`, a pointer open also scrolls to that item.
    */
   openFocusTarget?: PopoverFocusTarget
   /**
@@ -131,6 +131,10 @@ export function usePopover({
     pendingFocusRef.current = null
 
     if (!target) {
+      if (openFocusTarget === "selected") {
+        const selected = itemRefs.current.find((el) => el?.matches(SELECTED_SELECTOR))
+        selected?.scrollIntoView({ block: "nearest" })
+      }
       if (!keepFocus) triggerRef.current?.focus({ preventScroll: true })
       return
     }

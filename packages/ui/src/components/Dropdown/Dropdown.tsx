@@ -142,7 +142,7 @@ export const Dropdown = ({
     onExitComplete,
     onTriggerClick,
     onKeyDown,
-  } = usePopover({ disabled, keepFocus })
+  } = usePopover({ disabled, keepFocus, openFocusTarget: "selected" })
 
   const reserveIconSlot = surface === "panel" && options.some((option) => Boolean(option.icon))
 
