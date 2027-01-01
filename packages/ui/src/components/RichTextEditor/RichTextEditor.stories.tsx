@@ -32,6 +32,13 @@ const sample = {
       },
       {
         ...element,
+        type: "paragraph",
+        textFormat: 0,
+        textStyle: "",
+        children: [text("Run "), text("pnpm dev", 16), text(" to start it.")],
+      },
+      {
+        ...element,
         type: "list",
         listType: "bullet",
         start: 1,

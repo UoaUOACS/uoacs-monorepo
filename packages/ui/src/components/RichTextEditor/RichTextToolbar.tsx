@@ -8,6 +8,7 @@ import {
   Bars3Icon,
   BoldIcon,
   ChatBubbleBottomCenterTextIcon,
+  CodeBracketIcon,
   ItalicIcon,
   ListBulletIcon,
   NumberedListIcon,
@@ -86,6 +87,7 @@ type ToolbarState = {
   /** `""` is no font, and `null` is more than one font. */
   fontFamily: string | null
   isBold: boolean
+  isCode: boolean
   isItalic: boolean
   isUnderline: boolean
 }
@@ -99,6 +101,7 @@ const initialState: ToolbarState = {
   canUndo: false,
   fontFamily: "",
   isBold: false,
+  isCode: false,
   isItalic: false,
   isUnderline: false,
 }
@@ -142,6 +145,7 @@ function useToolbarState() {
         blockType,
         fontFamily: font === "" ? null : font === NO_FONT ? "" : font,
         isBold: selection.hasFormat("bold"),
+        isCode: selection.hasFormat("code"),
         isItalic: selection.hasFormat("italic"),
         isUnderline: selection.hasFormat("underline"),
       }
@@ -288,6 +292,13 @@ export const RichTextToolbar = ({ disabled }: { disabled: boolean }) => {
           label="Underline"
           onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "underline")}
           pressed={state.isUnderline}
+        />
+        <ToolbarButton
+          disabled={disabled}
+          icon={CodeBracketIcon}
+          label="Inline code"
+          onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "code")}
+          pressed={state.isCode}
         />
       </ToolbarGroup>
       <ToolbarGroup label="Alignment">

@@ -3,6 +3,7 @@ import {
   BlockquoteFeature,
   BoldFeature,
   HeadingFeature,
+  InlineCodeFeature,
   InlineToolbarFeature,
   ItalicFeature,
   OrderedListFeature,
@@ -24,6 +25,7 @@ export const richTextFeatures = [
   BoldFeature(),
   ItalicFeature(),
   UnderlineFeature(),
+  InlineCodeFeature(),
   AlignFeature(),
   InlineToolbarFeature(),
 ]
