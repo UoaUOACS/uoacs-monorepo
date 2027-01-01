@@ -9,4 +9,5 @@ export const SUPPORTED_NODE_TYPES: ReadonlySet<string> = new Set([
   "quote",
   "list",
   "listitem",
+  "block",
 ])

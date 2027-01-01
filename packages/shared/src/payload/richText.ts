@@ -1,7 +1,9 @@
 import {
   AlignFeature,
   BlockquoteFeature,
+  BlocksFeature,
   BoldFeature,
+  CodeBlock,
   HeadingFeature,
   InlineCodeFeature,
   InlineToolbarFeature,
@@ -13,6 +15,7 @@ import {
 } from "@payloadcms/richtext-lexical"
 import type { SerializedEditorState } from "@payloadcms/richtext-lexical/lexical"
 import { z } from "zod"
+import { CODE_BLOCK_TYPE, CODE_LANGUAGE_LIST } from "../utils/richText"
 
 // Only the features RichTextEditor (@uoacs/ui) can edit. It cannot load other nodes.
 // Keep in sync with packages/ui/src/components/RichTextEditor/nodes.ts.
@@ -27,6 +30,14 @@ export const richTextFeatures = [
   UnderlineFeature(),
   InlineCodeFeature(),
   AlignFeature(),
+  BlocksFeature({
+    blocks: [
+      CodeBlock({
+        languages: Object.fromEntries(CODE_LANGUAGE_LIST.map(({ id, label }) => [id, label])),
+        slug: CODE_BLOCK_TYPE,
+      }),
+    ],
+  }),
   InlineToolbarFeature(),
 ]
 

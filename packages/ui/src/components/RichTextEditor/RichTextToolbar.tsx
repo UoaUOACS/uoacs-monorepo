@@ -17,6 +17,7 @@ import {
 import {
   INSERT_ORDERED_LIST_COMMAND,
   INSERT_UNORDERED_LIST_COMMAND,
+  ListItemNode,
   ListNode,
   type ListType,
   REMOVE_LIST_COMMAND,
@@ -33,7 +34,7 @@ import {
   $patchStyleText,
   $setBlocksType,
 } from "@lexical/selection"
-import { $getNearestNodeOfType, mergeRegister } from "@lexical/utils"
+import { $getNearestNodeOfType, $insertNodeToNearestRoot, mergeRegister } from "@lexical/utils"
 import {
   $createParagraphNode,
   $findMatchingParent,
@@ -55,6 +56,13 @@ import { type ComponentType, type ReactNode, type SVGProps, useEffect, useState 
 import { cn } from "../../utils"
 import { Button } from "../Button/Button"
 import { Dropdown } from "../Dropdown/Dropdown"
+import {
+  $createCodeBlockNode,
+  $getOrCreateLineAfter,
+  $getSelectedCodeBlock,
+  $replaceCodeBlockWith,
+  $replaceSelectionWithCodeBlock,
+} from "./CodeBlockNode"
 import { FONTS } from "./fonts"
 
 const TEXT_STYLES = [
@@ -69,7 +77,7 @@ const TEXT_STYLES = [
 
 type TextStyle = (typeof TEXT_STYLES)[number]["value"]
 
-type BlockType = TextStyle | "quote" | ListType
+type BlockType = TextStyle | "code" | "quote" | ListType
 
 const ALIGNMENTS = [
   { icon: Bars3BottomLeftIcon, label: "Align left", value: "left" },
@@ -113,6 +121,18 @@ function useToolbarState() {
   useEffect(() => {
     // Runs inside a read or update, so the $ helpers have an active editor state.
     const readSelection = () => {
+      if ($getSelectedCodeBlock()) {
+        setState((prev) => ({
+          ...prev,
+          alignment: "left",
+          blockType: "code",
+          isBold: false,
+          isCode: false,
+          isItalic: false,
+          isUnderline: false,
+        }))
+        return
+      }
       const selection = $getSelection()
       if (!$isRangeSelection(selection)) return
 
@@ -153,7 +173,10 @@ function useToolbarState() {
     }
 
     return mergeRegister(
-      editor.registerUpdateListener(({ editorState }) => editorState.read(readSelection)),
+      editor.registerUpdateListener(({ editorState }) =>
+        // $getSelectedCodeBlock reads the DOM, which needs the editor.
+        editorState.read(readSelection, { editor }),
+      ),
       editor.registerCommand(
         SELECTION_CHANGE_COMMAND,
         () => {
@@ -199,11 +222,16 @@ export const RichTextToolbar = ({ disabled }: { disabled: boolean }) => {
 
   const setTextStyle = (style: TextStyle) => {
     editor.update(() => {
+      const create = () =>
+        style === "paragraph" ? $createParagraphNode() : $createHeadingNode(style)
+      const codeBlock = $getSelectedCodeBlock()
+      if (codeBlock) {
+        $replaceCodeBlockWith(codeBlock, create())
+        return
+      }
       const selection = $getSelection()
       if (!$isRangeSelection(selection)) return
-      $setBlocksType(selection, () =>
-        style === "paragraph" ? $createParagraphNode() : $createHeadingNode(style),
-      )
+      $setBlocksType(selection, create)
     })
     editor.focus()
   }
@@ -217,6 +245,26 @@ export const RichTextToolbar = ({ disabled }: { disabled: boolean }) => {
     editor.focus()
   }
 
+  // Inside one list item, the block goes after the list so the list is not split.
+  const makeCodeBlock = () =>
+    editor.update(() => {
+      if ($getSelectedCodeBlock()) return
+      const selection = $getSelection()
+      if (
+        !$isRangeSelection(selection) ||
+        (selection.isCollapsed() && $isRootNode(selection.anchor.getNode()))
+      ) {
+        $insertNodeToNearestRoot($createCodeBlockNode())
+        return
+      }
+      const [anchorItem, focusItem] = [selection.anchor, selection.focus].map((point) =>
+        $getNearestNodeOfType(point.getNode(), ListItemNode),
+      )
+      const list = anchorItem?.is(focusItem) ? anchorItem.getTopLevelElement() : null
+      if (list) $getOrCreateLineAfter(list.insertAfter($createCodeBlockNode()))
+      else $replaceSelectionWithCodeBlock(selection)
+    })
+
   const toggleList = (type: Exclude<ListType, "check">) => {
     if (state.blockType === type) {
       editor.dispatchCommand(REMOVE_LIST_COMMAND, undefined)
@@ -229,7 +277,12 @@ export const RichTextToolbar = ({ disabled }: { disabled: boolean }) => {
 
   // Blocks with no text style, such as quotes and lists, show the placeholder.
   const textStyleLabel =
-    TEXT_STYLES.find((style) => style.value === state.blockType)?.label ?? "Text style"
+    state.blockType === "code"
+      ? "Code block"
+      : (TEXT_STYLES.find((style) => style.value === state.blockType)?.label ?? "Text style")
+
+  // Text formatting does not apply to plain code.
+  const textControlsDisabled = disabled || state.blockType === "code"
 
   // More than one font matches no option, so it shows the placeholder.
   const fontLabel = FONTS.find((font) => font.value === state.fontFamily)?.label ?? "Font"
@@ -245,7 +298,7 @@ export const RichTextToolbar = ({ disabled }: { disabled: boolean }) => {
         <Dropdown
           align="start"
           className="h-9 text-sm font-semibold disabled:opacity-50 md:h-9"
-          disabled={disabled}
+          disabled={textControlsDisabled}
           keepFocus
           label={<span className="w-16 truncate text-left">{fontLabel}</span>}
           options={FONTS.map((font) => ({
@@ -263,38 +316,45 @@ export const RichTextToolbar = ({ disabled }: { disabled: boolean }) => {
           disabled={disabled}
           keepFocus
           label={<span className="w-20 truncate text-left">{textStyleLabel}</span>}
-          options={TEXT_STYLES.map((style) => ({
-            active: style.value === state.blockType,
-            label: style.label,
-            onClick: () => setTextStyle(style.value),
-          }))}
+          options={[
+            ...TEXT_STYLES.map((style) => ({
+              active: style.value === state.blockType,
+              label: style.label,
+              onClick: () => setTextStyle(style.value),
+            })),
+            {
+              active: state.blockType === "code",
+              label: "Code block",
+              onClick: makeCodeBlock,
+            },
+          ]}
           theme="ghost"
         />
       </ToolbarGroup>
       <ToolbarGroup label="Text format">
         <ToolbarButton
-          disabled={disabled}
+          disabled={textControlsDisabled}
           icon={BoldIcon}
           label="Bold"
           onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "bold")}
           pressed={state.isBold}
         />
         <ToolbarButton
-          disabled={disabled}
+          disabled={textControlsDisabled}
           icon={ItalicIcon}
           label="Italic"
           onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "italic")}
           pressed={state.isItalic}
         />
         <ToolbarButton
-          disabled={disabled}
+          disabled={textControlsDisabled}
           icon={UnderlineIcon}
           label="Underline"
           onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "underline")}
           pressed={state.isUnderline}
         />
         <ToolbarButton
-          disabled={disabled}
+          disabled={textControlsDisabled}
           icon={CodeBracketIcon}
           label="Inline code"
           onClick={() => editor.dispatchCommand(FORMAT_TEXT_COMMAND, "code")}
@@ -304,7 +364,7 @@ export const RichTextToolbar = ({ disabled }: { disabled: boolean }) => {
       <ToolbarGroup label="Alignment">
         {ALIGNMENTS.map(({ icon, label, value }) => (
           <ToolbarButton
-            disabled={disabled}
+            disabled={textControlsDisabled}
             icon={icon}
             key={value}
             label={label}
@@ -315,21 +375,21 @@ export const RichTextToolbar = ({ disabled }: { disabled: boolean }) => {
       </ToolbarGroup>
       <ToolbarGroup label="Blocks">
         <ToolbarButton
-          disabled={disabled}
+          disabled={textControlsDisabled}
           icon={ChatBubbleBottomCenterTextIcon}
           label="Quote"
           onClick={() => setBlock("quote", $createQuoteNode)}
           pressed={state.blockType === "quote"}
         />
         <ToolbarButton
-          disabled={disabled}
+          disabled={textControlsDisabled}
           icon={ListBulletIcon}
           label="Bulleted list"
           onClick={() => toggleList("bullet")}
           pressed={state.blockType === "bullet"}
         />
         <ToolbarButton
-          disabled={disabled}
+          disabled={textControlsDisabled}
           icon={NumberedListIcon}
           label="Numbered list"
           onClick={() => toggleList("number")}
