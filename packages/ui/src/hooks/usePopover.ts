@@ -117,11 +117,12 @@ export function usePopover({
 
     document.addEventListener("pointerdown", onPointerDown)
     document.addEventListener("focusin", onFocusIn)
-    document.addEventListener("keydown", onDocumentKeyDown)
+    // Capture, because a rich text code block stops keydown from bubbling to the document
+    document.addEventListener("keydown", onDocumentKeyDown, true)
     return () => {
       document.removeEventListener("pointerdown", onPointerDown)
       document.removeEventListener("focusin", onFocusIn)
-      document.removeEventListener("keydown", onDocumentKeyDown)
+      document.removeEventListener("keydown", onDocumentKeyDown, true)
     }
   }, [open])
 
