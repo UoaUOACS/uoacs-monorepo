@@ -95,4 +95,9 @@
   & .th-variable {
     color: #953800;
   }
+
+  /* A selection that starts and ends at code blocks, which the browser does not show */
+  &:focus ::highlight(rich-text-selection) {
+    background-color: Highlight;
+  }
 }

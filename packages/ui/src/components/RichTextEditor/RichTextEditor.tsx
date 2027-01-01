@@ -115,6 +115,9 @@ const TRANSFORMERS = [
 
 // Underline renders as a plain span, and bold with italic renders as one <strong>, so the text formats still need classes.
 const theme: EditorThemeClasses = {
+  // Lexical adds this line where the cursor is on the root. The margins keep the blocks still.
+  blockCursor:
+    "pointer-events-none mt-1! -mb-2 h-1 w-5 border-t-2 border-black first:mt-2! last:mb-2",
   text: { bold: "font-bold", italic: "italic", underline: "underline" },
 }
 
