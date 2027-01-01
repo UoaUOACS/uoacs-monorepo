@@ -61,15 +61,13 @@ export const Tooltip = ({ content, children, align, className }: TooltipProps) =
       className={cn(root(), className)}
       onBlur={() => setIsFocused(false)}
       onFocus={() => setIsFocused(true)}
+      // Stops a click from focusing the trigger, which would keep it open after the mouse leaves
+      onMouseDown={(event) => event.preventDefault()}
       onPointerEnter={() => setIsHovered(true)}
-      onPointerLeave={(event) => {
-        setIsHovered(false)
-        // A mouse click also focuses the trigger, but a tap should keep it open
-        if (event.pointerType === "mouse") setIsFocused(false)
-      }}
+      onPointerLeave={() => setIsHovered(false)}
       onPointerUp={(event) => {
-        // iOS does not focus the trigger on tap, so open it here
-        if (event.pointerType === "touch") setIsFocused(true)
+        // A tap does not focus the trigger, so open it here
+        if (event.pointerType !== "mouse") setIsFocused(true)
       }}
       ref={triggerRef}
       role="img"
