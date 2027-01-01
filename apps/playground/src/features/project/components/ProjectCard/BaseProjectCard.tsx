@@ -1,5 +1,5 @@
 import { LightBulbIcon } from "@heroicons/react/24/solid"
-import { IntentPrefetchLink, LazyImage } from "@uoacs/ui"
+import { IntentPrefetchLink, LazyImage, Tooltip } from "@uoacs/ui"
 import { cn } from "@uoacs/ui/utils"
 import { MemberAvatar } from "@/features/member/components/MemberAvatar/MemberAvatar"
 import AwardIcon from "@/features/project/components/AwardIcon/AwardIcon"
@@ -17,8 +17,11 @@ export const BaseProjectCard = ({
   isOwner,
   className,
 }: ProjectCardVariantProps) => {
-  const { id, name, author, coverImage, likeCount, awardType, hackathon, anonymous } = project
+  const { id, name, author, coverImage, likeCount, awardType, awardEvent, hackathon, anonymous } =
+    project
   const image = coverImage !== null && typeof coverImage === "object" ? coverImage : undefined
+  // Matches the profile card's "Awarded at …" line
+  const awardLabel = awardType && awardEvent ? `${awardType}, awarded at ${awardEvent}` : awardType
   const visibleAuthor =
     !anonymous && author !== null && typeof author === "object" ? author : undefined
   const authorName = anonymous ? "Anonymous" : (visibleAuthor?.username ?? UNKNOWN_AUTHOR_NAME)
@@ -74,9 +77,15 @@ export const BaseProjectCard = ({
 
         <div className={statsGroup()}>
           {hackathon && (
-            <LightBulbIcon aria-hidden="true" className={cn(awardIcon(), "h-4.5 w-4.5")} />
+            <Tooltip align="end" content={hackathon}>
+              <LightBulbIcon aria-hidden="true" className={cn(awardIcon(), "h-4.5 w-4.5")} />
+            </Tooltip>
           )}
-          {awardType && <AwardIcon className={cn(awardIcon(), "h-4.5 w-4.5")} />}
+          {awardLabel && (
+            <Tooltip align="end" content={awardLabel}>
+              <AwardIcon className={cn(awardIcon(), "h-4.5 w-4.5")} />
+            </Tooltip>
+          )}
           <LikeButton
             className={likesGroup()}
             countClassName={likesCount()}
