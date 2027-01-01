@@ -21,6 +21,9 @@ catalogs:
     '@tailwindcss/postcss':
       specifier: ^4
       version: 4.3.3
+    '@tanstack/highlight':
+      specifier: 1.2.12
+      version: 1.2.12
     '@tanstack/react-form':
       specifier: 1.33.5
       version: 1.33.5
@@ -569,6 +572,12 @@ importers:
       '@lexical/utils':
         specifier: catalog:lexical
         version: 0.41.0
+      '@tanstack/highlight':
+        specifier: 'catalog:'
+        version: 1.2.12
+      '@uoacs/shared':
+        specifier: workspace:*
+        version: link:../shared
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -606,9 +615,6 @@ importers:
       '@uoacs/config':
         specifier: workspace:*
         version: link:../config
-      '@uoacs/shared':
-        specifier: workspace:*
-        version: link:../shared
       next:
         specifier: 'catalog:'
         version: 16.5.0(@babel/core@7.29.0(supports-color@7.2.0))(@opentelemetry/api@1.9.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4)
@@ -2674,6 +2680,10 @@ packages:
 
   '@tanstack/form-core@1.33.5':
     resolution: {integrity: sha512-3dfx9MBP0aq5sXKteikG629X9oviptrQj0IFRk9YGcb+lB7Kv5x8S17oOSk1wUWgjQZ4xVJEMbKwOAODymocgA==}
+
+  '@tanstack/highlight@1.2.12':
+    resolution: {integrity: sha512-5QTL7DhqmzcVFVZhQmdrZyywI2L6hy0MX/lU1BJJarDrs7lARJnmt10MkZ9qHiPri8FSiHOtfjRSGnHOd6xnpw==}
+    engines: {node: '>=18'}
 
   '@tanstack/pacer-lite@0.1.1':
     resolution: {integrity: sha512-y/xtNPNt/YeyoVxE/JCx+T7yjEzpezmbb+toK8DDD1P4m7Kzs5YR956+7OKexG3f8aXgC3rLZl7b1V+yNUSy5w==}
@@ -7982,6 +7992,8 @@ snapshots:
       '@tanstack/devtools-event-client': 0.4.4
       '@tanstack/pacer-lite': 0.1.1
       '@tanstack/store': 0.11.2
+
+  '@tanstack/highlight@1.2.12': {}
 
   '@tanstack/pacer-lite@0.1.1': {}
 
