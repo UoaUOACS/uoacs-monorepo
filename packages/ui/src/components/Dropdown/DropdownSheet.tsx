@@ -96,12 +96,11 @@ export const DropdownSheet = ({
     const sheet = sheetRef.current
     if (!anchor || !sheet) return
 
+    const { scrollTop } = sheet
     // Clear any prior inline clamp before reading natural/CSS-capped layout dimensions
-    const prevMaxHeight = sheet.style.maxHeight
     sheet.style.maxHeight = ""
     const sheetHeight = sheet.offsetHeight
     const sheetWidth = sheet.offsetWidth
-    sheet.style.maxHeight = prevMaxHeight
 
     const anchorRect = anchor.getBoundingClientRect()
     const spaceBelow = Math.max(
@@ -114,6 +113,10 @@ export const DropdownSheet = ({
 
     const availableSpace = Math.max(120, Math.floor(side === "top" ? spaceAbove : spaceBelow))
     const maxHeight = sheetHeight > availableSpace ? availableSpace : undefined
+    // Applied here too, because the popover scrolls to the selected item before the next render
+    sheet.style.maxHeight = maxHeight ? `${maxHeight}px` : ""
+    // Without the clamp, the sheet can scroll less far
+    sheet.scrollTop = scrollTop
 
     let resolvedAlign: DropdownAlign = targetAlign
     if (
