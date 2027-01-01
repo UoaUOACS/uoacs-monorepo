@@ -183,7 +183,7 @@ configure Biome yourself,  contributions of config files are welcome.
 - **UI** — [Tailwind CSS](https://tailwindcss.com/), [tailwind-variants](https://www.tailwind-variants.org/), [Motion](https://motion.dev/), [Lexical](https://lexical.dev/)
 - **Forms & state** — [React Hook Form](https://react-hook-form.com/), [Zod](https://zod.dev/), [Zustand](https://zustand-demo.pmnd.rs/), [TanStack Query](https://tanstack.com/query), [nuqs](https://nuqs.dev/)
 - **Integrations** — [AWS S3](https://aws.amazon.com/s3/) (media), [Resend](https://resend.com/) (email), [Google Wallet](https://developers.google.com/wallet) (membership passes), Discord widget
-- **Tooling** — [Turborepo](https://turborepo.com/), [pnpm](https://pnpm.io/), [Biome](https://biomejs.dev/), [Lefthook](https://lefthook.dev/), [Storybook](https://storybook.js.org/), [Vitest](https://vitest.dev/)
+- **Tooling** — [Turborepo](https://turborepo.com/), [pnpm](https://pnpm.io/), [Biome](https://biomejs.dev/), [Lefthook](https://lefthook.dev/), [Storybook](https://storybook.js.org/)
 - **Hosting** — [Fly.io](https://fly.io/) + [Docker](https://www.docker.com/)
 
 ## 📚 Learn More

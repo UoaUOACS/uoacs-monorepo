@@ -40,13 +40,7 @@
     {
       "description": "Group Storybook related dependencies",
       "groupName": "Storybook",
-      "matchPackageNames": ["storybook", "@storybook/**", "@chromatic-com/storybook"],
-      "prPriority": 7
-    },
-    {
-      "description": "Group Vitest related dependencies",
-      "groupName": "Vitest",
-      "matchPackageNames": ["vitest", "@vitest/**"],
+      "matchPackageNames": ["storybook", "@storybook/**"],
       "prPriority": 7
     },
     {

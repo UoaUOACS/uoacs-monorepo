@@ -48,11 +48,6 @@ catalogs:
   storybook:
     storybook: ^10.6.3
     "@storybook/nextjs-vite": ^10.6.3
-    "@storybook/addon-a11y": ^10.6.3
-    "@storybook/addon-docs": ^10.6.3
-    "@storybook/addon-onboarding": ^10.6.3
-    "@storybook/addon-vitest": ^10.6.3
-    "@chromatic-com/storybook": ^5.0.0
 
 allowBuilds:
   "@tailwindcss/oxide": true

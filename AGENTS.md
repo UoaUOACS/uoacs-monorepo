@@ -39,10 +39,11 @@ pnpm + Turborepo monorepo. See `README.md` for setup and each app/package README
 - Packages ship raw TypeScript, so there is no package build step.
 - Commits use Conventional Commits; branch names follow `CONTRIBUTING.md`.
 - Don't read or edit `.env` files; `.env.example` lists the variables each app needs.
+- Storybook is for visual previews only (no test runner, Vitest, Playwright, or docs addon is configured). Don't add `play` functions, interaction assertions, `.mdx` docs, or `autodocs` tags to stories; `storybook/test` is only used for `sb.mock`/`fn`/`mocked` stubs.
 - For Payload work, follow `.agents/skills/payload/SKILL.md`.
 
 ## Keep it simple
 
 - Do what was asked in the simplest way that fits this repo's conventions and the user's expectations.
 - Don't add features, abstractions, config options, files or refactors that weren't requested. Mention them at the end instead.
-- Before reporting done, run a real check on what you changed (`pnpm types:check`, the app's build, or its Storybook tests), or say which check you couldn't run.
+- Before reporting done, run a real check on what you changed (`pnpm types:check`, the app's build, or `pnpm storybook:build`), or say which check you couldn't run.
