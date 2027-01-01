@@ -1,5 +1,6 @@
 import { RichText } from "@payloadcms/richtext-lexical/react"
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
+import { CODE_BLOCK_TYPE, CodeLanguages } from "@uoacs/shared"
 import type { RichTextValue } from "@uoacs/shared/payload"
 import { useState } from "react"
 import { richTextConverters } from "./converters"
@@ -16,6 +17,13 @@ const text = (value: string, format = 0) => ({
 })
 
 const element = { direction: "ltr", format: "", indent: 0, version: 1 } as const
+
+const codeBlock = (language: string, code: string) => ({
+  type: "block",
+  format: "",
+  version: 2,
+  fields: { blockType: CODE_BLOCK_TYPE, language, code },
+})
 
 const sample = {
   root: {
@@ -37,6 +45,10 @@ const sample = {
         textStyle: "",
         children: [text("Run "), text("pnpm dev", 16), text(" to start it.")],
       },
+      codeBlock(
+        CodeLanguages.TYPESCRIPT.id,
+        'const greet = (name: string) => "Hello, " + name\nconsole.log(greet("UOACS"))',
+      ),
       {
         ...element,
         type: "list",
@@ -49,6 +61,24 @@ const sample = {
         ],
       },
       { ...element, type: "quote", children: [text("Ship early, ship often.")] },
+      codeBlock(
+        CodeLanguages.PYTHON.id,
+        'def greet(name):\n    # Say hello\n    return f"Hello, {name}!"',
+      ),
+    ],
+  },
+} as unknown as RichTextValue
+
+const onlyCodeBlocks = {
+  root: {
+    ...element,
+    type: "root",
+    children: [
+      codeBlock(CodeLanguages.SHELL.id, "pnpm install\npnpm dev"),
+      codeBlock(
+        CodeLanguages.TYPESCRIPT.id,
+        `const members = ${JSON.stringify(Array.from({ length: 20 }, (_, index) => `Member ${index + 1}`))}\nconsole.log(members.length)`,
+      ),
     ],
   },
 } as unknown as RichTextValue
@@ -68,6 +98,11 @@ export const Empty: Story = {}
 
 export const WithContent: Story = {
   args: { defaultValue: sample },
+}
+
+/** Wide code scrolls sideways, and there is no text before, between or after the blocks */
+export const OnlyCodeBlocks: Story = {
+  args: { defaultValue: onlyCodeBlocks },
 }
 
 export const Disabled: Story = {

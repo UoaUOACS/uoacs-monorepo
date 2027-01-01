@@ -9,6 +9,7 @@ import {
   INLINE_CODE,
   ITALIC_STAR,
   ITALIC_UNDERSCORE,
+  type MultilineElementTransformer,
   ORDERED_LIST,
   QUOTE,
   UNORDERED_LIST,
@@ -23,22 +24,29 @@ import { ListPlugin } from "@lexical/react/LexicalListPlugin"
 import { MarkdownShortcutPlugin } from "@lexical/react/LexicalMarkdownShortcutPlugin"
 import { OnChangePlugin } from "@lexical/react/LexicalOnChangePlugin"
 import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin"
+import { CODE_BLOCK_TYPE, findCodeLanguageByIdOrAlias } from "@uoacs/shared"
 import type { RichTextValue } from "@uoacs/shared/payload"
 import {
   $getRoot,
   createEditor,
   type EditorState,
   type EditorThemeClasses,
+  HISTORY_MERGE_TAG,
   type SerializedLexicalNode,
 } from "lexical"
-import { Component, type ReactNode, useEffect, useState } from "react"
+import { Component, type ReactNode, useEffect, useEffectEvent, useState } from "react"
 import { cn } from "../../utils"
 import { textAreaVariants } from "../TextArea/variants"
+import { $replaceWithCodeBlock, CODE_EDIT_TAG, CodeBlockNode } from "./CodeBlockNode"
+import { registerCodeBlockCursor } from "./codeBlockCursor"
 import { RICH_TEXT_NODES } from "./nodes"
 import { SUPPORTED_NODE_TYPES } from "./nodeTypes"
 import { RichTextToolbar } from "./RichTextToolbar"
 
-type SerializedNodeLike = SerializedLexicalNode & { children?: unknown }
+type SerializedNodeLike = SerializedLexicalNode & {
+  children?: unknown
+  fields?: { blockType?: unknown; code?: unknown; language?: unknown }
+}
 
 const findUnsupportedTypes = (node: unknown, found = new Set<string>()) => {
   if (
@@ -49,8 +57,16 @@ const findUnsupportedTypes = (node: unknown, found = new Set<string>()) => {
     found.add("invalid node")
     return found
   }
-  const { children, type } = node as SerializedNodeLike
+  const { children, fields, type } = node as SerializedNodeLike
   if (!SUPPORTED_NODE_TYPES.has(type)) found.add(type)
+  // Payload saves every block as a "block" node, and the editor only supports the code block.
+  if (type === "block") {
+    if (fields?.blockType !== CODE_BLOCK_TYPE) found.add(`${String(fields?.blockType)} block`)
+    // Payload accepts any type of code, and code and language can be missing.
+    else if ([fields.code, fields.language].some((field) => typeof (field ?? "") !== "string")) {
+      found.add("invalid code block")
+    }
+  }
   if (Array.isArray(children)) for (const child of children) findUnsupportedTypes(child, found)
   return found
 }
@@ -98,8 +114,27 @@ const toValue = (state: EditorState) =>
     ? null
     : (state.toJSON() as RichTextValue)
 
+// ``` or ```ts, then a space or Enter, makes a code block from the text after the caret.
+// Other words stay as text, because the block would not show them.
+const CODE_BLOCK: MultilineElementTransformer = {
+  dependencies: [CodeBlockNode],
+  export: () => null,
+  // + and # allow c++ and c#.
+  regExpStart: /^```([\w+#]*) ?/,
+  replace: (parentNode, children, startMatch) => {
+    const language = findCodeLanguageByIdOrAlias(startMatch[1])
+    if (startMatch[1] && !language) return false
+    $replaceWithCodeBlock(parentNode, {
+      code: children?.map((child) => child.getTextContent()).join("") ?? "",
+      ...(language && { language: language.id }),
+    })
+  },
+  type: "multiline-element",
+}
+
 // Only the formats the toolbar offers. Their nodes must be in RICH_TEXT_NODES.
 const TRANSFORMERS = [
+  CODE_BLOCK,
   HEADING,
   QUOTE,
   UNORDERED_LIST,
@@ -202,7 +237,6 @@ export const RichTextEditor = ({
                     disabled && "cursor-not-allowed opacity-50",
                   )}
                   id={id}
-                  onBlur={onBlur}
                   placeholder={
                     <div className="pointer-events-none absolute top-2.25 left-3.25 leading-relaxed text-gray-400">
                       {placeholder}
@@ -217,8 +251,20 @@ export const RichTextEditor = ({
         <HistoryPlugin />
         <ListPlugin />
         <MarkdownShortcutPlugin transformers={TRANSFORMERS} />
-        <OnChangePlugin ignoreSelectionChange onChange={(state) => onChange?.(toValue(state))} />
+        {onChange && (
+          <OnChangePlugin
+            ignoreHistoryMergeTagChange={false}
+            ignoreSelectionChange
+            onChange={(state, _editor, tags) => {
+              // Code edits can carry the merge tag too, but they are real changes.
+              if (tags.has(HISTORY_MERGE_TAG) && !tags.has(CODE_EDIT_TAG)) return
+              onChange(toValue(state))
+            }}
+          />
+        )}
+        <CodeBlockCursorPlugin />
         <EditablePlugin editable={!disabled} />
+        {onBlur && <BlurPlugin onBlur={onBlur} />}
         {autoFocus && <AutoFocusPlugin />}
       </LexicalComposer>
     </EditorErrorBoundary>
@@ -264,5 +310,33 @@ const EditablePlugin = ({ editable }: { editable: boolean }) => {
   useEffect(() => {
     editor.setEditable(editable)
   }, [editor, editable])
+  return null
+}
+
+const CodeBlockCursorPlugin = () => {
+  const [editor] = useLexicalComposerContext()
+  useEffect(() => registerCodeBlockCursor(editor), [editor])
+  return null
+}
+
+// Code boxes render through portals, so a React onBlur on the content editable misses them.
+const BlurPlugin = ({ onBlur }: { onBlur: () => void }) => {
+  const [editor] = useLexicalComposerContext()
+  const onFocusOut = useEffectEvent((event: FocusEvent) => {
+    const nextFocus = event.relatedTarget
+    if (nextFocus instanceof Node && editor.getRootElement()?.contains(nextFocus)) return
+    onBlur()
+  })
+  useEffect(() => {
+    const listener = (event: FocusEvent) => onFocusOut(event)
+    const unregister = editor.registerRootListener((root, prevRoot) => {
+      prevRoot?.removeEventListener("focusout", listener)
+      root?.addEventListener("focusout", listener)
+    })
+    return () => {
+      unregister()
+      editor.getRootElement()?.removeEventListener("focusout", listener)
+    }
+  }, [editor])
   return null
 }
