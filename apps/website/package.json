@@ -29,7 +29,7 @@
     "babel-plugin-react-compiler": "^1.0.0",
     "better-auth": "catalog:",
     "dayjs": "^1.11.21",
-    "google-auth-library": "^10.6.2",
+    "google-auth-library": "^11.0.0",
     "graphql": "^16.11.0",
     "jsonwebtoken": "^9.0.3",
     "mongodb": "catalog:",
