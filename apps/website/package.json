@@ -47,12 +47,7 @@
     "zustand": "^5.0.12"
   },
   "devDependencies": {
-    "@chromatic-com/storybook": "catalog:storybook",
     "@googleapis/walletobjects": "^11.2.0",
-    "@storybook/addon-a11y": "catalog:storybook",
-    "@storybook/addon-docs": "catalog:storybook",
-    "@storybook/addon-onboarding": "catalog:storybook",
-    "@storybook/addon-vitest": "catalog:storybook",
     "@storybook/nextjs-vite": "catalog:storybook",
     "@tailwindcss/postcss": "catalog:",
     "@types/jsonwebtoken": "^9.0.10",
@@ -60,14 +55,9 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@uoacs/config": "workspace:*",
-    "@vitest/browser": "^4.0.18",
-    "@vitest/browser-playwright": "^4.0.18",
-    "@vitest/coverage-v8": "^4.0.18",
-    "playwright": "^1.58.1",
     "storybook": "catalog:storybook",
     "tailwindcss": "catalog:",
     "tsx": "^4.21.0",
-    "typescript": "catalog:",
-    "vitest": "^4.0.18"
+    "typescript": "catalog:"
   }
 }

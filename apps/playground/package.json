@@ -38,7 +38,6 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@storybook/addon-docs": "catalog:storybook",
     "@storybook/nextjs-vite": "catalog:storybook",
     "@tailwindcss/postcss": "catalog:",
     "@types/node": "catalog:",
