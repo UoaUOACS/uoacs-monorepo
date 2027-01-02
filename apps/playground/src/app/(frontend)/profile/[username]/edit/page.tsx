@@ -1,9 +1,11 @@
 import { AnimatedSuspense, Heading, SessionUnavailable } from "@uoacs/ui"
 import { notFound } from "next/navigation"
+import { after } from "next/server"
 import type { ReactNode } from "react"
 import { redirectToLogin } from "@/features/auth/auth.helpers"
 import { editAuthMemberDetails } from "@/features/member/actions/editAuthMemberDetails"
 import { MemberDetailsForm } from "@/features/member/components/MemberDetailsForm/MemberDetailsForm"
+import { clearIsNew } from "@/features/member/member.mutations"
 import {
   getCurrentAuthMember,
   getCurrentMember,
@@ -37,8 +39,10 @@ const EditProfileSection = ({ label, heading, children }: EditProfileSectionProp
 
 const EditProfileContent = async ({
   params,
-}: Pick<PageProps<"/profile/[username]/edit">, "params">) => {
+  searchParams,
+}: PageProps<"/profile/[username]/edit">) => {
   const { username } = await params
+  const { tab } = await searchParams
 
   const current = await getCurrentMember()
   if (current.status === "unauthenticated") redirectToLogin(Routes.PROFILE.EDIT(username))
@@ -54,9 +58,11 @@ const EditProfileContent = async ({
   if (!member || current.member.id !== member.id || authMember.status !== "authenticated") {
     notFound()
   }
+  if (current.member.isNew) after(() => clearIsNew(current.member.id))
 
   return (
     <ProfileTabs
+      defaultTabId={typeof tab === "string" ? tab : undefined}
       orientation="vertical"
       tabs={[
         {
@@ -82,11 +88,14 @@ const EditProfileContent = async ({
   )
 }
 
-export default function EditProfilePage({ params }: PageProps<"/profile/[username]/edit">) {
+export default function EditProfilePage({
+  params,
+  searchParams,
+}: PageProps<"/profile/[username]/edit">) {
   // Fills the screen while the page loads so the footer doesn't jump
   return (
     <AnimatedSuspense fallback={<div className="min-h-screen" />}>
-      <EditProfileContent params={params} />
+      <EditProfileContent params={params} searchParams={searchParams} />
     </AnimatedSuspense>
   )
 }
