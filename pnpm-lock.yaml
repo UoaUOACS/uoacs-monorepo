@@ -349,9 +349,6 @@ importers:
       '@payloadcms/payload-cloud':
         specifier: catalog:payload
         version: 3.86.0(payload@3.86.0(graphql@16.13.2)(supports-color@7.2.0)(typescript@7.0.2))
-      '@payloadcms/plugin-import-export':
-        specifier: catalog:payload
-        version: 3.86.0(@payloadcms/ui@3.86.0(@types/react@19.3.0)(monaco-editor@0.55.1)(next@16.5.0(@babel/core@7.29.0(supports-color@7.2.0))(@opentelemetry/api@1.9.1)(@types/node@24.13.3)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(sass@1.77.4))(payload@3.86.0(graphql@16.13.2)(supports-color@7.2.0)(typescript@7.0.2))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(supports-color@7.2.0)(typescript@7.0.2))(payload@3.86.0(graphql@16.13.2)(supports-color@7.2.0)(typescript@7.0.2))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@payloadcms/richtext-lexical':
         specifier: catalog:payload
         version: 3.86.0(7bab18d4cc8cc9d5f1f7bd1d82b0e6ea)
