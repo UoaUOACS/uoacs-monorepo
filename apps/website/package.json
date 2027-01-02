@@ -46,7 +46,7 @@
     "zustand": "^5.0.12"
   },
   "devDependencies": {
-    "@googleapis/walletobjects": "^11.2.0",
+    "@googleapis/walletobjects": "^18.0.0",
     "@storybook/nextjs-vite": "catalog:storybook",
     "@tailwindcss/postcss": "catalog:",
     "@types/jsonwebtoken": "^9.0.10",
